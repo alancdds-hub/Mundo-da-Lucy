@@ -20,6 +20,7 @@
 | src/main.js | Renderizador, câmera e loop |
 | src/mundo/ceu-chao.js | Céu, névoa, luz e gramado |
 | src/mundo/casa.js | Casa |
+| src/mundo/plantas.js | Árvore, canteiros, flores, pinheirinhos e cerca |
 | src/jogador/controles.js | Andar e olhar (teclado, mouse, toque) |
 | src/mundo/fonte.js | Fonte com água animada |
 | src/personagens/marcador.js | Marcador com nome, no lugar do modelo 3D |
@@ -27,5 +28,4 @@
 ## Previsto na Etapa 1 (ainda não existe)
 | Caminho | Para quê |
 |---|---|
-| src/mundo/plantas.js | Árvore, flores e cerca |
 | src/jogador/colisao.js | Impedir atravessar objetos |
