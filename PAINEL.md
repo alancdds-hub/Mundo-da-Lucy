@@ -3,12 +3,12 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P1.4 — Casa
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
-ULTIMO_COMMIT_DA_PARTE: —
+BASE: 8b3b65a5b4663d633214c9fac13601932433268c
+ARQUIVOS: src/mundo/casa.js, src/main.js
+ULTIMO_COMMIT_DA_PARTE: nenhum
 
 Etapa atual: **1 — Jardim andável** ([plano](docs/ETAPA-1.md))
 
