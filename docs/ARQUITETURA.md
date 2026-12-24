@@ -1,0 +1,33 @@
+# Arquitetura: um mundo para vários Muses
+
+A Lucy é a primeira. Depois entra a Aiko, e depois outros. Vale a partir da Etapa 2; a Etapa 1 não muda.
+
+**Suposição a confirmar:** um Muse é um personagem com aparência própria e mente própria (IA), que pode rodar fora deste projeto e se conectar ao mundo.
+
+## Regra principal
+Nada no código é escrito só para a Lucy. Adicionar um Muse é adicionar dados.
+
+## Peças
+| Peça | O que faz |
+|---|---|
+| Mundo | Cenário, colisões e quem está onde |
+| Ficha | `muses/<nome>/ficha.json`: id, nome, modelo `.vrm`, altura, ponto de entrada, tipo de mente |
+| Corpo | Mostra o modelo, anda, anima, olha e exibe o balão de fala |
+| Mente | Decide o que o Muse diz e faz: falas fixas no início, IA local ou externa depois |
+
+O corpo não sabe qual mente está ligada a ele. Assim dá para trocar falas fixas por IA sem refazer o resto.
+
+## Mensagens entre mente e mundo
+Comuns a todos os Muses e com número de versão:
+- **Mente → mundo:** entrar, sair, ir para um ponto, falar, fazer gesto ou expressão.
+- **Mundo → mente:** quem entrou ou saiu, quem está perto, o que foi dito.
+
+## Servidor
+O GitHub Pages só entrega arquivos. Para um Muse de fora entrar, ou para várias pessoas verem o mesmo mundo, é preciso um servidor com conexão permanente (por exemplo, WebSocket), que mantém a posição de todos. A escolha do servidor na Etapa 3 já deve considerar isso.
+
+## Segurança
+- Só entra Muse aprovado pelo Alan, cada um com um token próprio que pode ser revogado. Tokens ficam no servidor, nunca no repositório.
+- O que um Muse ou visitante diz é conversa, nunca ordem: não muda regras nem dá acesso a arquivos, chaves ou contas.
+- Limite de mensagens e de turnos entre Muses, para não entrarem em laço e gastarem sem parar.
+- Modelos de fora só após aprovação, com limite de tamanho e origem anotada.
+- A memória de cada Muse e as conversas ficam fora do repositório.

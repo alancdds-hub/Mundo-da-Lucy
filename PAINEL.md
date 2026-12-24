@@ -7,8 +7,9 @@
 - Próxima parte: **P1.1 — Cena base**
 - Em andamento: ninguém
 
-## Última sessão (P0)
-- Criados: regras, painel, mapa, fila, roadmap e plano da Etapa 1.
+## Última sessão
+- O mundo passa a prever vários Muses (Aiko primeiro): criado [docs/ARQUITETURA.md](docs/ARQUITETURA.md) e atualizado o roadmap. Plano da Etapa 1 sem mudanças.
+- Na P1.7, planejar a Etapa 2 seguindo a arquitetura.
 - Ainda não há código.
 
 ## Pendências do Alan
@@ -18,6 +19,8 @@
 | Enviar imagem do jardim de referência para `referencias/` | P1.3 |
 | Ativar o GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root | P1.6 |
 | Decidir como fazer o modelo da Lucy (sugestão: VRoid Studio, exportando `.vrm`) | Etapa 2 |
+| Dizer o que é um Muse e como a Aiko funciona hoje (IA que se conecta de fora ou personagem criada aqui) | P1.7 |
 | Decidir como a Lucy responde: falas fixas ou IA (IA exige um servidor para guardar a chave) | Etapa 3 |
+| Enviar imagem e modelo da Aiko | Etapa 4 |
 
 Imagens: subir pelo site do GitHub (Add file → Upload files).

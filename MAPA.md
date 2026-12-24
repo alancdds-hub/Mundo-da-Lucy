@@ -10,6 +10,7 @@
 | FILA.md | Partes, em ordem |
 | ROADMAP.md | Etapas |
 | docs/ETAPA-1.md | Plano detalhado da Etapa 1 |
+| docs/ARQUITETURA.md | Mundo para vários Muses (a partir da Etapa 2) |
 
 ## Previsto na Etapa 1 (ainda não existe)
 | Caminho | Para quê |
