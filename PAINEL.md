@@ -3,12 +3,12 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P1.5 — Árvore, flores e cerca
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
-ULTIMO_COMMIT_DA_PARTE: —
+BASE: 61973ea39c9740d741bc6c7b08b02ce7e0f9cd60
+ARQUIVOS: src/mundo/plantas.js, src/main.js
+ULTIMO_COMMIT_DA_PARTE: nenhum
 
 Etapa atual: **1 — Jardim andável** ([plano](docs/ETAPA-1.md))
 
