@@ -3,12 +3,12 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P1.3 — Fonte e marcador da Lucy
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
-ULTIMO_COMMIT_DA_PARTE: —
+BASE: 0272b24a421a3983086765f02508d381d7a4392e
+ARQUIVOS: src/mundo/fonte.js, src/main.js
+ULTIMO_COMMIT_DA_PARTE: nenhum
 
 Etapa atual: **1 — Jardim andável** ([plano](docs/ETAPA-1.md))
 
