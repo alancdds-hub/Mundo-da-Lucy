@@ -3,9 +3,14 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-- Etapa atual: **1 — Jardim andável** ([plano](docs/ETAPA-1.md))
-- Próxima parte: **P1.2 — Andar e olhar**
-- Em andamento: —
+ESTADO: LIVRE
+PARTE: P1.2 — Andar e olhar
+ESFORCO: Alto
+BASE: —
+ARQUIVOS: —
+ULTIMO_COMMIT_DA_PARTE: —
+
+Etapa atual: **1 — Jardim andável** ([plano](docs/ETAPA-1.md))
 
 ## Última sessão
 - **P1.1 feita:** `index.html`, `estilo.css`, `src/main.js`, `src/mundo/ceu-chao.js` (céu, névoa, gramado, luz do sol com sombras prontas para os objetos).

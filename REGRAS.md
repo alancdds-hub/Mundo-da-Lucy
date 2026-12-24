@@ -1,24 +1,27 @@
 # Regras de revezamento
 
-Várias contas trabalham neste projeto, uma de cada vez. **O GitHub é a única memória.**
+Várias contas trabalham neste projeto, uma de cada vez. **O GitHub é a única memória.** Cada conversa pode acabar (limite) a qualquer momento.
 
 ## Ao começar
-1. Ler REGRAS.md, PAINEL.md, MAPA.md e FILA.md e olhar os últimos commits.
-2. Pegar **a primeira parte não concluída** da FILA.md. Uma parte por conversa.
-3. Reservar a parte no PAINEL.md (campo "Em andamento": parte, data e hora, conta) e gravar **antes** de trabalhar. Gravar informando o `sha` atual do arquivo; se falhar, outra conta gravou: ler de novo.
-4. Se já houver reserva com menos de 24 h, parar e avisar o Alan. Com mais de 24 h, pode assumir, depois de conferir os commits.
+1. Pegar o hash da `main`: é a **base** desta conversa.
+2. Ler REGRAS.md, PAINEL.md, MAPA.md e FILA.md (pelo hash, para não vir cópia velha) e olhar os últimos commits.
+3. `ESTADO: LIVRE` no PAINEL.md: pegar **a primeira parte não concluída** da FILA.md. Uma parte por conversa.
+4. `ESTADO: TRAVA`: a conversa anterior parou. **Retomar a parte na hora**, seguindo [docs/regras/recuperacao.md](docs/regras/recuperacao.md). Não há prazo de espera.
+5. Gravar a trava **antes** de trabalhar, num commit só do PAINEL.md: `ESTADO: TRAVA`, `PARTE`, `ESFORCO`, `BASE` (hash da `main`), `ARQUIVOS` (os da parte), `ULTIMO_COMMIT_DA_PARTE: nenhum`. Se a gravação falhar, ler de novo: outra conversa pode ter gravado.
 
 ## Durante
 - Gravar e juntar direto na `main`, sem perguntar. Sem branch nem PR.
 - Commits pequenos, com o código da parte na mensagem (`P1.2: andar com teclado`).
+- Depois de cada commit da parte, anotar o hash em `ULTIMO_COMMIT_DA_PARTE`.
 - A `main` deve sempre abrir sem erro. Não gravar código pela metade que quebre a página.
 - Ler o arquivo atual antes de sobrescrever. Nunca forçar push.
 - Não mudar a ordem da fila nem as decisões registradas sem o Alan pedir.
 
 ## Ao terminar (ou se o limite da conta estiver acabando)
-1. FILA.md: marcar a parte (ou anotar onde parou).
-2. PAINEL.md: o que foi feito, o que foi testado e como, próximo passo, pendências; limpar "Em andamento".
-3. MAPA.md: registrar arquivos novos, removidos ou movidos.
+1. FILA.md: marcar a parte. Se não terminou, não marcar.
+2. PAINEL.md: o que foi feito, o que foi testado e como, próximo passo, pendências.
+3. Parte terminada: tirar a trava (`ESTADO: LIVRE`, `PARTE` e `ESFORCO` da próxima, demais campos `—`). Parte incompleta: **manter** `ESTADO: TRAVA` e escrever o próximo passo exato.
+4. MAPA.md: registrar arquivos novos, removidos ou movidos.
 
 ## Sempre
 - **Conta Pro** (a do mesmo e-mail dos commits do Alan): **nunca para pesquisa**, só o trabalho autorizado. Se faltar uma informação que exige pesquisa, anotar como pendência.

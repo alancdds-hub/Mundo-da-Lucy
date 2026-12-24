@@ -5,10 +5,11 @@
 |---|---|
 | README.md | Apresentação |
 | REGRAS.md | Revezamento entre contas |
-| PAINEL.md | Estado atual e pendências |
+| PAINEL.md | Estado atual (trava) e pendências |
 | MAPA.md | Este mapa |
 | FILA.md | Partes, em ordem |
 | ROADMAP.md | Etapas |
+| docs/regras/recuperacao.md | Como retomar uma parte com trava aberta |
 | docs/ETAPA-1.md | Plano detalhado da Etapa 1 |
 | docs/ARQUITETURA.md | Mundo para vários Muses (a partir da Etapa 2) |
 | index.html | Página e import map do Three.js |
