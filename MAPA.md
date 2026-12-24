@@ -11,14 +11,14 @@
 | ROADMAP.md | Etapas |
 | docs/ETAPA-1.md | Plano detalhado da Etapa 1 |
 | docs/ARQUITETURA.md | Mundo para vários Muses (a partir da Etapa 2) |
+| index.html | Página e import map do Three.js |
+| estilo.css | Tela cheia e aviso de carregamento |
+| src/main.js | Renderizador, câmera e loop |
+| src/mundo/ceu-chao.js | Céu, névoa, luz e gramado |
 
 ## Previsto na Etapa 1 (ainda não existe)
 | Caminho | Para quê |
 |---|---|
-| index.html | Página e import map do Three.js |
-| estilo.css | Tela cheia e controles de toque |
-| src/main.js | Renderizador, cena e loop |
-| src/mundo/ceu-chao.js | Céu, luz e gramado |
 | src/mundo/fonte.js | Fonte |
 | src/mundo/casa.js | Casa |
 | src/mundo/plantas.js | Árvore, flores e cerca |
