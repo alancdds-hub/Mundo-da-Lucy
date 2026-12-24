@@ -5,7 +5,7 @@
 ## Estado
 - Etapa atual: **1 — Jardim andável** ([plano](docs/ETAPA-1.md))
 - Próxima parte: **P1.1 — Cena base**
-- Em andamento: ninguém
+- Em andamento: **P1.1**, desde 24/12/2026 18:39 UTC, Claude no chat (conector GitHub alancdds-hub)
 
 ## Última sessão
 - O mundo passa a prever vários Muses (Aiko primeiro): criado [docs/ARQUITETURA.md](docs/ARQUITETURA.md) e atualizado o roadmap. Plano da Etapa 1 sem mudanças.
