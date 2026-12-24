@@ -10,6 +10,7 @@
 | FILA.md | Partes, em ordem |
 | ROADMAP.md | Etapas |
 | docs/INSTRUCOES-DO-PROJETO.md | Texto das instruções do projeto do Claude (um por conta) |
+| docs/MONITOR.md | Roteiro da IA monitora |
 | docs/regras/recuperacao.md | Como retomar uma parte com trava aberta |
 | docs/ETAPA-1.md | Plano detalhado da Etapa 1 |
 | docs/ARQUITETURA.md | Mundo para vários Muses (a partir da Etapa 2) |
