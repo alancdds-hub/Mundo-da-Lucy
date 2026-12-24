@@ -3,6 +3,7 @@ import { criarCeuChao } from './mundo/ceu-chao.js';
 import { criarControles } from './jogador/controles.js';
 import { criarFonte } from './mundo/fonte.js';
 import { criarCasa } from './mundo/casa.js';
+import { criarPlantas } from './mundo/plantas.js';
 import { criarMarcador } from './personagens/marcador.js';
 
 const aviso = document.getElementById('aviso');
@@ -17,6 +18,7 @@ function iniciar() {
   const cena = new THREE.Scene();
   criarCeuChao(cena);
   criarCasa(cena, 0, -10);
+  criarPlantas(cena, -8, -2);
   // Posições da planta em docs/ETAPA-1.md.
   const animados = [
     criarFonte(cena, 0, 0),
