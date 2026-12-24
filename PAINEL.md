@@ -3,12 +3,12 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P1.2 — Andar e olhar
 ESFORCO: Alto
-BASE: —
-ARQUIVOS: —
-ULTIMO_COMMIT_DA_PARTE: —
+BASE: 846febe3a940db794bb27cb7422860310bb7f390
+ARQUIVOS: src/jogador/controles.js, src/main.js, estilo.css
+ULTIMO_COMMIT_DA_PARTE: nenhum
 
 Etapa atual: **1 — Jardim andável** ([plano](docs/ETAPA-1.md))
 
