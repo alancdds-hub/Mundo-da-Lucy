@@ -2,7 +2,6 @@
 // No toque, a metade esquerda da tela é o joystick e a direita gira a visão.
 
 const VELOCIDADE = 3; // metros por segundo
-const LIMITE = 14.5; // a cerca fica em ±15
 const GIRO_MOUSE = 0.004; // radianos por pixel
 const GIRO_TOQUE = 0.006;
 const INCLINACAO_MAXIMA = (80 * Math.PI) / 180;
@@ -18,7 +17,7 @@ const TECLAS = {
 
 const limitar = (v, min, max) => Math.min(max, Math.max(min, v));
 
-export function criarControles(camera, tela) {
+export function criarControles(camera, tela, colisao) {
   camera.rotation.order = 'YXZ'; // primeiro vira para os lados, depois inclina
 
   const teclas = new Set();
@@ -132,9 +131,11 @@ export function criarControles(camera, tela) {
     const passo = VELOCIDADE * segundos;
     const sen = Math.sin(camera.rotation.y);
     const cos = Math.cos(camera.rotation.y);
-    const p = camera.position;
-    p.x = limitar(p.x + (lado * cos - frente * sen) * passo, -LIMITE, LIMITE);
-    p.z = limitar(p.z - (lado * sen + frente * cos) * passo, -LIMITE, LIMITE);
+    colisao.mover(
+      camera.position,
+      (lado * cos - frente * sen) * passo,
+      -(lado * sen + frente * cos) * passo
+    );
   }
 
   return { atualizar };
