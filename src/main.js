@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { criarCeuChao } from './mundo/ceu-chao.js';
 import { criarControles } from './jogador/controles.js';
+import { criarFonte } from './mundo/fonte.js';
+import { criarMarcador } from './personagens/marcador.js';
 
 const aviso = document.getElementById('aviso');
 
@@ -13,6 +15,11 @@ function iniciar() {
 
   const cena = new THREE.Scene();
   criarCeuChao(cena);
+  // Posições da planta em docs/ETAPA-1.md.
+  const animados = [
+    criarFonte(cena, 0, 0),
+    criarMarcador(cena, { nome: 'Lucy', cor: 0xffd23f, x: 2.5, z: 2 }),
+  ];
 
   // Início do visitante: olhos a 1,6 m, olhando para a casa (-z).
   const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 300);
@@ -33,7 +40,9 @@ function iniciar() {
 
   renderizador.setAnimationLoop(() => {
     // Teto de 0,25 s: depois de uma pausa longa o visitante não dá um salto.
-    controles.atualizar(Math.min(relogio.getDelta(), 0.25));
+    const dt = Math.min(relogio.getDelta(), 0.25);
+    controles.atualizar(dt);
+    for (const animado of animados) animado.atualizar(dt);
     renderizador.render(cena, camera);
   });
   aviso.hidden = true;

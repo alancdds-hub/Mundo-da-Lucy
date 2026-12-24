@@ -73,6 +73,7 @@ export function criarCeuChao(cena) {
   sol.position.set(12, 20, 10);
   sol.castShadow = true;
   sol.shadow.mapSize.set(1024, 1024);
+  sol.shadow.normalBias = 0.09; // evita riscos de sombra em superfícies curvas
   Object.assign(sol.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 60 });
   cena.add(sol);
 }
