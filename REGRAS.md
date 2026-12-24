@@ -2,6 +2,9 @@
 
 Várias contas trabalham neste projeto, uma de cada vez. **O GitHub é a única memória.** Cada conversa pode acabar (limite) a qualquer momento.
 
+## Projeto do Claude: um por conta
+O projeto do Claude é **por conta**: não passa de uma para outra. Cada conta precisa da **sua própria cópia** do projeto "Mundo da Lucy", criada na primeira conversa da conta com o texto exato de [docs/INSTRUCOES-DO-PROJETO.md](docs/INSTRUCOES-DO-PROJETO.md). O Claude lembra o Alan disso se a conversa estiver fora do projeto.
+
 ## Ao começar
 1. Pegar o hash da `main`: é a **base** desta conversa.
 2. Ler REGRAS.md, PAINEL.md, MAPA.md e FILA.md (pelo hash, para não vir cópia velha) e olhar os últimos commits.
