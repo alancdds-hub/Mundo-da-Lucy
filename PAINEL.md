@@ -3,12 +3,12 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P1.6 — Colisões, teste no celular e publicação
 ESFORCO: Alto
-BASE: —
-ARQUIVOS: —
-ULTIMO_COMMIT_DA_PARTE: —
+BASE: 4c01fca4c5891843d9220d152fb563ff9f264bdf
+ARQUIVOS: src/jogador/colisao.js, src/jogador/controles.js, src/main.js, index.html, estilo.css
+ULTIMO_COMMIT_DA_PARTE: nenhum
 
 Etapa atual: **1 — Jardim andável** ([plano](docs/ETAPA-1.md))
 
