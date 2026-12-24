@@ -15,9 +15,10 @@
 | docs/ETAPA-1.md | Plano detalhado da Etapa 1 |
 | docs/ARQUITETURA.md | Mundo para vários Muses (a partir da Etapa 2) |
 | index.html | Página e import map do Three.js |
-| estilo.css | Tela cheia e aviso de carregamento |
+| estilo.css | Tela cheia, joystick e aviso de carregamento |
 | src/main.js | Renderizador, câmera e loop |
 | src/mundo/ceu-chao.js | Céu, névoa, luz e gramado |
+| src/jogador/controles.js | Andar e olhar (teclado, mouse, toque) |
 
 ## Previsto na Etapa 1 (ainda não existe)
 | Caminho | Para quê |
@@ -25,6 +26,5 @@
 | src/mundo/fonte.js | Fonte |
 | src/mundo/casa.js | Casa |
 | src/mundo/plantas.js | Árvore, flores e cerca |
-| src/jogador/controles.js | Andar e olhar (teclado, mouse, toque) |
 | src/jogador/colisao.js | Impedir atravessar objetos |
 | referencias/ | Imagens de referência |
