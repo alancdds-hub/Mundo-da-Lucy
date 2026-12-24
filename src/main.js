@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { criarCeuChao } from './mundo/ceu-chao.js';
+import { criarControles } from './jogador/controles.js';
 
 const aviso = document.getElementById('aviso');
 
@@ -27,7 +28,14 @@ function iniciar() {
   window.addEventListener('resize', ajustar);
   ajustar();
 
-  renderizador.setAnimationLoop(() => renderizador.render(cena, camera));
+  const controles = criarControles(camera, renderizador.domElement);
+  const relogio = new THREE.Clock();
+
+  renderizador.setAnimationLoop(() => {
+    // Teto de 0,25 s: depois de uma pausa longa o visitante não dá um salto.
+    controles.atualizar(Math.min(relogio.getDelta(), 0.25));
+    renderizador.render(cena, camera);
+  });
   aviso.hidden = true;
 }
 
