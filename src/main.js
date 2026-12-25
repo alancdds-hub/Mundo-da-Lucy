@@ -44,23 +44,20 @@ function iniciar() {
 
   const cena = new THREE.Scene();
   criarCeuChao(cena);
-  criarCasa(cena, 0, -10);
-  criarPlantas(cena, -8, -2);
   // Posições da planta em docs/ETAPA-1.md.
-  const animados = [
+  const casa = criarCasa(cena, 0, -10);
+  const jardim = criarPlantas(cena, -8, -2);
+  const objetos = [
+    casa,
+    jardim,
     criarFonte(cena, 0, 0),
     criarMarcador(cena, { nome: 'Lucy', cor: 0xffd23f, x: 2.5, z: 2 }),
   ];
-  // O que não pode ser atravessado. Canteiros, flores e pinheirinhos são baixos e ficam de fora.
   const colisao = criarColisao({
-    limite: 14.5, // a cerca fica em ±15
-    colisores: [
-      { x: 0, z: -10, largura: 6, fundo: 4.5 }, // casa
-      { x: -8, z: -2, raio: 0.42 }, // tronco da árvore
-      { x: 0, z: 0, raio: 1.9 }, // borda da fonte
-      { x: 2.5, z: 2, raio: 0.45 }, // Lucy
-    ],
+    limite: jardim.limite,
+    colisores: objetos.flatMap((o) => o.colisores ?? []),
   });
+  colisao.adicionar({ x: 2.5, z: 2, raio: 0.45 }); // Lucy (sai daqui na P2.6)
 
   // Início do visitante: olhos a 1,6 m, olhando para a casa (-z).
   const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 300);
@@ -85,7 +82,7 @@ function iniciar() {
     // Teto de 0,25 s: depois de uma pausa longa o visitante não dá um salto.
     const dt = Math.min(relogio.getDelta(), 0.25);
     controles.atualizar(dt);
-    for (const animado of animados) animado.atualizar(dt);
+    for (const objeto of objetos) objeto.atualizar?.(dt);
     renderizador.render(cena, camera);
     medir();
   });

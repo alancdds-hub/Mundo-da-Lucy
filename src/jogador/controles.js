@@ -1,6 +1,8 @@
 // Andar e olhar em primeira pessoa: teclado, mouse e toque.
 // No toque, a metade esquerda da tela é o joystick e a direita gira a visão.
 
+import { limitar } from '../comum/numeros.js';
+
 const VELOCIDADE = 3; // metros por segundo
 const GIRO_MOUSE = 0.004; // radianos por pixel
 const GIRO_TOQUE = 0.006;
@@ -14,8 +16,6 @@ const TECLAS = {
   KeyA: 'esquerda', ArrowLeft: 'esquerda',
   KeyD: 'direita', ArrowRight: 'direita',
 };
-
-const limitar = (v, min, max) => Math.min(max, Math.max(min, v));
 
 export function criarControles(camera, tela, colisao) {
   camera.rotation.order = 'YXZ'; // primeiro vira para os lados, depois inclina

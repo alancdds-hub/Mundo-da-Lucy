@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { material, malha, caixa } from '../comum/formas.js';
 
 // Cores tiradas de referencias/jardim-referencia.jpg.
 const PAREDE = 0xf1e6cf;
@@ -11,32 +12,19 @@ const LARGURA = 6;
 const FUNDO = 4.5;
 const PAREDE_ALTURA = 3;
 const TELHADO_ALTURA = 1.8;
-
-// emissive clareia a frente, que recebe pouco sol.
-const material = (color) =>
-  new THREE.MeshLambertMaterial({ color, emissive: new THREE.Color(color).multiplyScalar(0.22) });
-
-function peca(grupo, geometria, mat, x, y, z) {
-  const malha = new THREE.Mesh(geometria, mat);
-  malha.position.set(x, y, z);
-  malha.castShadow = malha.receiveShadow = true;
-  grupo.add(malha);
-  return malha;
-}
-
-const caixa = (grupo, l, a, f, mat, x, y, z) =>
-  peca(grupo, new THREE.BoxGeometry(l, a, f), mat, x, y, z);
+// A casa é um pouco mais clara que o resto do cenário.
+const BRILHO = 0.22;
 
 // Casa com a porta virada para +z (para a fonte). (x, z) é o centro.
 export function criarCasa(cena, x = 0, z = -10) {
   const grupo = new THREE.Group();
   grupo.position.set(x, 0, z);
 
-  const parede = material(PAREDE);
-  const telhado = material(TELHADO);
-  const madeira = material(MADEIRA);
-  const vidro = material(VIDRO);
-  const branco = material(BRANCO);
+  const parede = material(PAREDE, BRILHO);
+  const telhado = material(TELHADO, BRILHO);
+  const madeira = material(MADEIRA, BRILHO);
+  const vidro = material(VIDRO, BRILHO);
+  const branco = material(BRANCO, BRILHO);
   const frente = FUNDO / 2;
 
   caixa(grupo, LARGURA, PAREDE_ALTURA, FUNDO, parede, 0, PAREDE_ALTURA / 2, 0);
@@ -47,7 +35,7 @@ export function criarCasa(cena, x = 0, z = -10) {
     .lineTo(LARGURA / 2, 0)
     .lineTo(0, TELHADO_ALTURA);
   const sotao = new THREE.ExtrudeGeometry(triangulo, { depth: FUNDO, bevelEnabled: false });
-  peca(grupo, sotao, parede, 0, PAREDE_ALTURA, -frente);
+  malha(grupo, sotao, parede, 0, PAREDE_ALTURA, -frente);
 
   // Duas águas com beiral.
   const inclinacao = Math.atan2(TELHADO_ALTURA, LARGURA / 2);
@@ -64,7 +52,7 @@ export function criarCasa(cena, x = 0, z = -10) {
   // Porta de 2,2 m, com moldura, maçaneta e degrau.
   caixa(grupo, 1.3, 2.3, 0.08, branco, 0, 1.15, frente);
   caixa(grupo, 1.1, 2.2, 0.14, madeira, 0, 1.1, frente);
-  peca(grupo, new THREE.SphereGeometry(0.07, 12, 8), material(0xf4c95d), 0.35, 1.05, frente + 0.12);
+  malha(grupo, new THREE.SphereGeometry(0.07, 12, 8), material(0xf4c95d, BRILHO), 0.35, 1.05, frente + 0.12);
   caixa(grupo, 1.7, 0.12, 0.6, branco, 0, 0.06, frente + 0.3);
 
   // Janelas: duas na frente e uma em cada lado, na altura dos olhos.
@@ -86,5 +74,9 @@ export function criarCasa(cena, x = 0, z = -10) {
   }
 
   cena.add(grupo);
-  return { grupo };
+  return {
+    grupo,
+    colisores: [{ x, z, largura: LARGURA, fundo: FUNDO }],
+    tapaVisao: [grupo],
+  };
 }

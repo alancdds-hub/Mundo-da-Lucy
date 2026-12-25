@@ -1,25 +1,24 @@
 import * as THREE from 'three';
+import { textura } from '../comum/formas.js';
 
 const PEDRA = 0xe8ded0;
 const AGUA = 0x63c3e6;
 const GOTAS = 360;
 const JATOS = 12;
+const RAIO = 1.8;
+const BORDA = 1.05; // a borda passa um pouco do raio da bacia
 
-// Gota redonda desenhada em código (sem arquivo de imagem).
-function texturaGota() {
-  const tela = document.createElement('canvas');
-  tela.width = tela.height = 32;
-  const ctx = tela.getContext('2d');
+// Gota redonda desenhada em código.
+const texturaGota = () => textura(32, 32, (ctx) => {
   ctx.fillStyle = '#fff';
   ctx.arc(16, 16, 15, 0, Math.PI * 2);
   ctx.fill();
-  return new THREE.CanvasTexture(tela);
-}
+});
 
 // Bacia: perfil girado em torno do eixo, com borda e interior.
 function bacia(raio, altura, material) {
   const perfil = [
-    [0, 0], [raio * 0.82, 0], [raio, altura * 0.8], [raio * 1.05, altura],
+    [0, 0], [raio * 0.82, 0], [raio, altura * 0.8], [raio * BORDA, altura],
     [raio * 0.9, altura], [raio * 0.84, altura * 0.45], [0, altura * 0.45],
   ].map(([x, y]) => new THREE.Vector2(x, y));
   const malha = new THREE.Mesh(new THREE.LatheGeometry(perfil, 40), material);
@@ -42,7 +41,7 @@ export function criarFonte(cena, x = 0, z = 0) {
   const pedra = new THREE.MeshLambertMaterial({ color: PEDRA, side: THREE.DoubleSide, emissive: 0x37322a });
   const agua = new THREE.MeshLambertMaterial({ color: AGUA, transparent: true, opacity: 0.85 });
 
-  grupo.add(bacia(1.8, 0.6, pedra), disco(1.56, 0.48, agua));
+  grupo.add(bacia(RAIO, 0.6, pedra), disco(1.56, 0.48, agua));
 
   const coluna = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 1.1, 20), pedra);
   coluna.position.y = 0.75;
@@ -83,5 +82,6 @@ export function criarFonte(cena, x = 0, z = 0) {
   }
   atualizar(0);
 
-  return { grupo, atualizar };
+  // Sem tapaVisao: é baixa e a câmera vê por cima.
+  return { grupo, colisores: [{ x, z, raio: RAIO * BORDA }], atualizar };
 }

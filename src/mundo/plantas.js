@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { material, malha, instancias, sorteador } from '../comum/formas.js';
 
 // Cores e formas tiradas de referencias/jardim-referencia.jpg.
 const TRONCO = 0x8a5530;
@@ -10,6 +11,8 @@ const TERRA = 0x9a7350;
 const CERCA = 0xfdf6ea;
 
 const BORDA = 15; // a cerca fica em ±15
+const FOLGA_DA_CERCA = 0.5; // quanto antes da cerca se para
+const RAIO_TRONCO = 0.42; // na base, que é a parte mais larga
 
 // Canteiros: [x, z, raio, quantidade de flores]. Longe da fonte, da porta e do início.
 const CANTEIROS = [
@@ -17,56 +20,23 @@ const CANTEIROS = [
   [-7, 7, 1.3, 36], [8, 8, 1.1, 28],
 ];
 
-// Sorteio com semente: o jardim sai igual em toda visita.
-function sorteador(semente) {
-  let s = semente;
-  return () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
-}
-
-const material = (color) =>
-  new THREE.MeshLambertMaterial({ color, emissive: new THREE.Color(color).multiplyScalar(0.18) });
-
-function malha(grupo, geometria, mat, x, y, z) {
-  const m = new THREE.Mesh(geometria, mat);
-  m.position.set(x, y, z);
-  m.castShadow = m.receiveShadow = true;
-  grupo.add(m);
-  return m;
-}
-
-// Uma só chamada de desenho para muitos itens iguais. itens: [{x, y, z, escala, giro, cor}]
-function instancias(grupo, geometria, mat, itens, sombra = true) {
-  const m = new THREE.InstancedMesh(geometria, mat, itens.length);
-  const molde = new THREE.Object3D();
-  const cor = new THREE.Color();
-  itens.forEach(({ x, y, z, escala = 1, giro = 0, cor: c }, i) => {
-    molde.position.set(x, y, z);
-    molde.rotation.y = giro;
-    molde.scale.setScalar(escala);
-    molde.updateMatrix();
-    m.setMatrixAt(i, molde.matrix);
-    if (c !== undefined) m.setColorAt(i, cor.set(c));
-  });
-  m.castShadow = sombra;
-  m.receiveShadow = true;
-  grupo.add(m);
-  return m;
-}
-
-function arvore(grupo, x, z) {
-  malha(grupo, new THREE.CylinderGeometry(0.28, 0.42, 2.4, 14), material(TRONCO), x, 1.2, z);
+// Em grupo próprio: é a única planta que a câmera não pode atravessar.
+function arvore(pai, x, z) {
+  const grupo = new THREE.Group();
+  grupo.position.set(x, 0, z);
+  pai.add(grupo);
+  malha(grupo, new THREE.CylinderGeometry(0.28, RAIO_TRONCO, 2.4, 14), material(TRONCO), 0, 1.2, 0);
   // Copa em bolas: [dx, y, dz, raio, tom].
   const copa = [
     [0, 4, 0, 1.6, 1], [-1.2, 3.1, 0.3, 1, 0], [1.2, 3.2, 0.2, 1, 2],
     [0.2, 3, 1, 0.95, 1], [-0.2, 3.3, -1.1, 1, 0], [0.1, 5.1, 0, 1, 2],
   ];
-  const tons = FOLHAS.map(material);
+  // Seta: o map passaria o índice como brilho.
+  const tons = FOLHAS.map((cor) => material(cor));
   for (const [dx, y, dz, raio, tom] of copa) {
-    malha(grupo, new THREE.SphereGeometry(raio, 24, 16), tons[tom], x + dx, y, z + dz);
+    malha(grupo, new THREE.SphereGeometry(raio, 24, 16), tons[tom], dx, y, dz);
   }
+  return grupo;
 }
 
 function flores(grupo, sortear) {
@@ -149,10 +119,16 @@ function cerca(grupo) {
 export function criarPlantas(cena, arvoreX = -8, arvoreZ = -2) {
   const grupo = new THREE.Group();
   const sortear = sorteador(20261224);
-  arvore(grupo, arvoreX, arvoreZ);
+  const arvoreGrupo = arvore(grupo, arvoreX, arvoreZ);
   flores(grupo, sortear);
   pinheirinhos(grupo, sortear);
   cerca(grupo);
   cena.add(grupo);
-  return { grupo };
+  // Canteiros, flores e pinheirinhos são baixos: não têm colisor.
+  return {
+    grupo,
+    colisores: [{ x: arvoreX, z: arvoreZ, raio: RAIO_TRONCO }],
+    tapaVisao: [arvoreGrupo],
+    limite: BORDA - FOLGA_DA_CERCA,
+  };
 }
