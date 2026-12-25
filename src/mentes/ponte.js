@@ -6,10 +6,17 @@ const BATIDA = 25000; // ms entre um "ping" e outro
 const SEM_RESPOSTA = 10000; // ms para o "pong" chegar
 const TENTATIVAS = [1000, 2000, 4000, 8000, 15000, 30000]; // ms até tentar de novo
 const PENSANDO_DEMAIS = 180000;
+const ACABOU = new Set(['fechada', 'recusada', 'sozinho']); // daqui não se tenta de novo
 const ENTRE_CHEGADAS = 600000; // "chegou perto" no máximo a cada 10 minutos por Muse
 
+const GENTE = new Set(['ola', 'chegou', 'foi', 'onde', 'fez', 'anfitriao', 'chamar', 'murmurio']);
+
+// chave: sem ela, entra como visita, que vê e é vista mas não conversa.
 // aoMudar(): mudou a ligação ou a presença de alguém. aoFalarDepois(id, texto): fala que chegou durante uma queda.
-export function criarPonte({ endereco, chave, aoMudar = () => {}, aoFalarDepois = () => {}, Conexao = globalThis.WebSocket }) {
+// aoGente(m): notícia sobre quem está no jardim.
+export function criarPonte({
+  endereco, chave, aoMudar = () => {}, aoFalarDepois = () => {}, aoGente = () => {}, Conexao = globalThis.WebSocket,
+}) {
   const destinos = new Map(); // muse → enviar(pedido, para) do corpo dela; para: a outra Muse, se a fala é entre elas
   const muses = new Map(); // muse → { ligada, faltam }
   const porConfirmar = new Map(); // ref → mensagem ainda não recebida pela ponte
@@ -80,17 +87,18 @@ export function criarPonte({ endereco, chave, aoMudar = () => {}, aoFalarDepois 
       porConfirmar.delete(ref);
       if (para && ligada) pensando(para, true);
     },
-    recusado() { mudar('recusada'); },
+    recusado() { mudar(chave ? 'recusada' : 'sozinho'); },
+    cheio() { mudar('sozinho'); },
   };
 
   function ligar() {
     clearTimeout(novaTentativa);
-    if (estado === 'fechada' || estado === 'recusada' || (conexao && conexao.readyState < 2)) return;
+    if (ACABOU.has(estado) || (conexao && conexao.readyState < 2)) return;
     if (estado === 'pausada') estado = 'ligando';
     const esta = new Conexao(`${endereco.replace(/^http/, 'ws')}/v1/mundo`);
     conexao = esta;
     esta.onopen = () => {
-      mandar({ tipo: 'entrar', chave });
+      mandar(chave ? { tipo: 'entrar', chave } : { tipo: 'entrar', visita: true });
       batida = setInterval(() => {
         esta.send('ping');
         prazo ??= setTimeout(() => esta.close(), SEM_RESPOSTA); // linha muda: melhor ligar de novo
@@ -103,6 +111,7 @@ export function criarPonte({ endereco, chave, aoMudar = () => {}, aoFalarDepois 
       let m;
       try { m = JSON.parse(data); } catch { return; }
       if (Object.hasOwn(RECEBER, m?.tipo)) RECEBER[m.tipo](m);
+      if (GENTE.has(m?.tipo)) aoGente(m);
     };
     esta.onclose = () => {
       if (conexao !== esta) return;
@@ -110,7 +119,7 @@ export function criarPonte({ endereco, chave, aoMudar = () => {}, aoFalarDepois 
       clearTimeout(prazo);
       prazo = null;
       conexao = null;
-      if (estado === 'fechada' || estado === 'recusada' || estado === 'pausada') return;
+      if (ACABOU.has(estado) || estado === 'pausada') return;
       for (const id of destinos.keys()) pensando(id, false);
       const pausa = TENTATIVAS[Math.min(tentativa++, TENTATIVAS.length - 1)];
       novaTentativa = setTimeout(ligar, pausa * (0.8 + Math.random() * 0.4));
@@ -136,6 +145,7 @@ export function criarPonte({ endereco, chave, aoMudar = () => {}, aoFalarDepois 
         }
       },
       descartar() { destinos.delete(id); },
+      conversa: Boolean(chave), // a visita vê os gestos dela, mas não conversa
       get ligada() { return estado === 'aberta' && Boolean(muses.get(id)?.ligada); },
     };
   }
@@ -149,13 +159,15 @@ export function criarPonte({ endereco, chave, aoMudar = () => {}, aoFalarDepois 
   return {
     mente,
     fez,
+    mandar,
+    podeConversar: Boolean(chave),
     // Pede de novo quem está ligada e quanto falta cada uma guardar; a resposta vem por aoMudar().
     perguntar() { mandar({ tipo: 'situacao' }); },
     // Voltou para a aba ou a internet voltou: não esperar a próxima tentativa.
     tentarJa() { if (estado === 'caiu' || estado === 'pausada') ligar(); },
     // Aba escondida há um tempo: a visita acabou, e as Muses podem guardar o que viveram. tentarJa() volta.
     pausar() {
-      if (estado === 'fechada' || estado === 'recusada') return;
+      if (ACABOU.has(estado)) return;
       clearTimeout(novaTentativa);
       estado = 'pausada';
       conexao?.close();

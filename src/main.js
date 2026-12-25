@@ -16,7 +16,9 @@ import { criarLigacaoDosGestos } from './ligacao-gestos.js';
 import { criarLigacaoDaPonte } from './ligacao-ponte.js';
 import { criarLembrancas } from './ligacao-lembrancas.js';
 import { criarEscolha } from './ligacao-escolha.js';
+import { criarLigacaoDaGente } from './ligacao-gente.js';
 import { criarBaloes } from './interface/balao.js';
+import { criarMedidor } from './interface/medidor.js';
 import { PONTE, VERSAO, VISITANTE } from './config.js';
 
 const aviso = document.getElementById('aviso');
@@ -34,26 +36,6 @@ const parametros = new URLSearchParams(location.search);
 // Outra ponte (ou "nenhuma") só neste computador, para os testes. Num link público, isto entregaria a chave a um estranho.
 const ponteDoTeste = location.hostname === 'localhost' ? parametros.get('ponte') : null;
 const enderecoDaPonte = ponteDoTeste === 'nenhuma' ? null : ponteDoTeste ?? PONTE;
-
-// Abrir com ?fps no fim do endereço mostra quadros por segundo, versão e chamadas de desenho.
-function criarMedidor(renderizador) {
-  if (!parametros.has('fps')) return () => {};
-  const caixa = document.createElement('div');
-  caixa.id = 'fps';
-  caixa.textContent = '… fps';
-  document.body.appendChild(caixa);
-  let quadros = 0;
-  let inicio = performance.now();
-  return () => {
-    quadros++;
-    const agora = performance.now();
-    if (agora - inicio < 1000) return;
-    const fps = Math.round((quadros * 1000) / (agora - inicio));
-    caixa.textContent = `${fps} fps · ${VERSAO} · ${renderizador.info.render.calls} desenhos`;
-    quadros = 0;
-    inicio = agora;
-  };
-}
 
 function iniciar(renderizador) {
   renderizador.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -104,7 +86,7 @@ function iniciar(renderizador) {
   ajustar();
 
   const entrada = criarEntrada(renderizador.domElement);
-  const medir = criarMedidor(renderizador);
+  const medir = parametros.has('fps') ? criarMedidor(renderizador, VERSAO) : () => {};
   const muses = []; // enche quando as fichas chegam
   const escolha = criarEscolha({ muses, camera });
   const escolhida = () => escolha.escolhida;
@@ -112,11 +94,16 @@ function iniciar(renderizador) {
     muses, visitante, entrada, tela: renderizador.domElement, camera: terceiraPessoa, tapaVisao, escolhida,
   });
   const baloes = criarBaloes();
-  const ligacao = criarLigacaoDaPonte({ endereco: enderecoDaPonte, muses, conversa });
+  const gente = criarLigacaoDaGente({
+    cena, muses, visitante, camera, aoMurmurar: (muse) => baloes.mostrar(muse.id, '💬', 3),
+  });
+  const ligacao = criarLigacaoDaPonte({ endereco: enderecoDaPonte, muses, conversa, aoGente: gente.receber });
+  gente.ligar(ligacao.ponte);
   const lugares = Object.assign({}, ...objetos.map((o) => o.lugares));
   const lembrancas = criarLembrancas({ ponte: ligacao.ponte, visitante, lugares });
   const passeio = criarLigacaoDoPasseio({
     muses, visitante, colisao, camera, escolhida, conversaAberta: () => conversa.aberta, aoChamar: lembrancas.chamou, aoIr: lembrancas.foiAte,
+    chamarDeLonge: gente.chamar,
   });
   const gestos = criarLigacaoDosGestos({
     muses, visitante, camera: terceiraPessoa, conversaAberta: () => conversa.aberta, aoFazer: lembrancas.fezGesto,
@@ -163,6 +150,7 @@ function iniciar(renderizador) {
     conversa.atualizar(dt);
     gestos.atualizar(dt);
     lembrancas.atualizar(dt);
+    gente.atualizar(dt);
     terceiraPessoa.atualizar(dt, visitante.posicao, tapaVisao);
     visitante.corpo.raiz.visible = terceiraPessoa.mostraCorpo;
     renderizador.render(cena, camera);
@@ -174,7 +162,10 @@ function iniciar(renderizador) {
 
   // O jardim já está na tela; os Muses entram quando as fichas chegarem.
   const comum = { ...aoMuse, colisao, lugares, ponte: ligacao.ponte, falasFixas: !enderecoDaPonte };
-  chamarMuses(cena, muses, comum, ligacao.mostrar);
+  chamarMuses(cena, muses, comum, () => {
+    gente.chegouMuse();
+    ligacao.mostrar();
+  });
 }
 
 async function chamarMuses(cena, muses, comum, aoChegar) {

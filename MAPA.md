@@ -82,6 +82,12 @@
 | testes/ligada.mjs, pagina.mjs | Jardim, cabine e ponte juntos (`node ligada.mjs`) |
 | testes/duas.mjs | Duas Muses no mesmo jardim (`node duas.mjs`) |
 | testes/separar.test.js | Teste dos balões |
+| src/ligacao-gente.js | Quem mais está no jardim; as Muses no mesmo lugar para todos |
+| src/jogador/outros.js | Corpo dos outros visitantes |
+| src/comum/seguidor.js | Movimento suave de quem anda em outro navegador |
+| src/interface/medidor.js | A caixa do `?fps` |
+| testes/gente.mjs | Duas pessoas ao mesmo tempo (`node gente.mjs`) |
+| testes/seguidor.test.js | Teste do movimento suave |
 | testes/ponte-cliente.test.js | Quedas e reenvio, sem navegador |
 | testes/package.json (e lock) | Dependências só dos testes |
 | servidor/ | A ponte (Cloudflare): liga o jardim às Muses de verdade; começa pelo README.md da pasta |

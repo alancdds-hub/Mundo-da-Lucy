@@ -1,9 +1,11 @@
 // Um personagem do jardim: ficha + corpo + mente (contrato "Muse").
 import * as THREE from 'three';
 import { limitar, suavizarAngulo } from '../comum/numeros.js';
+import { VELOCIDADE_DO_MUSE } from '../config.js';
 import { criarCorpo, carregarModelo } from './corpo.js';
 import { criarPlaca } from './placa.js';
 import { criarPasseio } from './passeio.js';
+import { criarSeguidor } from '../comum/seguidor.js';
 import { criarMenteFalas } from '../mentes/falas.js';
 import { limparPedido, mensagem } from '../mentes/mensagens.js';
 
@@ -70,7 +72,9 @@ export async function criarMuse({
     rumo = Math.atan2(ponto.x - posicao.x, ponto.z - posicao.z);
   }
 
+  const corpoParado = () => muse.corpo.andar(0);
   let falaResta = 0; // segundos de boca mexendo
+  let deLonge = null; // quando outro navegador manda no corpo dela
   let visita = null; // o visitante, para "ir para perto da visita"
 
   const passeio = criarPasseio({
@@ -91,6 +95,7 @@ export async function criarMuse({
   // para: id de com quem ela fala, quando é outra Muse.
   function executar(pedido, para = null) {
     const { corpo } = muse;
+    if (deLonge && (pedido.tipo === 'ir' || pedido.tipo === 'parar')) return; // quem manda no corpo é o outro navegador
     if (pedido.tipo === 'falar') {
       falaResta = limitar(pedido.texto.length * SEGUNDOS_POR_LETRA, 1.2, 6);
       corpo.falar(true);
@@ -127,7 +132,13 @@ export async function criarMuse({
   function atualizar(dt, visitante) {
     const { corpo } = muse;
     visita = visitante;
-    if (muse.estado === 'andando') passeio.atualizar(dt, visitante);
+    if (deLonge) {
+      const { giro, v } = deLonge.atualizar(dt);
+      rumo = giro;
+      corpo.andar(v);
+      colisor.x = posicao.x;
+      colisor.z = posicao.z;
+    } else if (muse.estado === 'andando') passeio.atualizar(dt, visitante);
     corpo.raiz.position.copy(posicao);
     corpo.raiz.rotation.y = suavizarAngulo(corpo.raiz.rotation.y, rumo, 8, dt);
     const { x: vx, z: vz } = visitante.posicao;
@@ -182,6 +193,20 @@ export async function criarMuse({
     id: ficha.id, nome: ficha.nome, artigo: ficha.artigo, corpo, posicao, colisor, estado: 'parado',
     temMente: false, executar, avisar, irPara, irPertoDe, parar, virarPara, atualizar,
     // De perto a placa encolhe, para não cobrir a tela.
+    // Lugar que veio de outro navegador, ou null para voltar a andar por conta deste.
+    seguirDeLonge(onde) {
+      if (!onde) {
+        deLonge = null;
+        corpoParado();
+        return;
+      }
+      if (!deLonge) {
+        parar();
+        deLonge = criarSeguidor(posicao, rumo);
+      }
+      deLonge.noticia(onde);
+    },
+    get velocidade() { return muse.estado === 'andando' ? VELOCIDADE_DO_MUSE : 0; },
     // A mente está do outro lado agora? Falas fixas estão sempre.
     get ligada() { return mente !== null && (mente.ligada ?? true); },
     // 💤 ao lado do nome: o corpo está no jardim, a mente não.
@@ -195,7 +220,7 @@ export async function criarMuse({
     const pedido = limparPedido(m);
     if (pedido) executar(pedido, para);
   }, { ponte, falasFixas });
-  muse.temMente = mente !== null;
+  muse.temMente = mente !== null && (mente.conversa ?? true);
   if (ficha.modelo) fila = fila.then(trazerModelo);
   return muse;
 }

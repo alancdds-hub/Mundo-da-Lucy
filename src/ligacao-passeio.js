@@ -8,7 +8,7 @@ const FORA_DA_TELA = 100; // metros a mais na conta de quem não aparece
 
 // aoChamar(muse) e aoIr(muse): o visitante chamou alguém ou foi até alguém.
 export function criarLigacaoDoPasseio({
-  muses, visitante, colisao, camera, conversaAberta, escolhida, aoChamar = () => {}, aoIr = () => {},
+  muses, visitante, colisao, camera, conversaAberta, escolhida, aoChamar = () => {}, aoIr = () => {}, chamarDeLonge = () => false,
 }) {
   const visao = new THREE.Frustum();
   const matriz = new THREE.Matrix4();
@@ -21,7 +21,7 @@ export function criarLigacaoDoPasseio({
     aoChamar() {
       visitante.parar(); // senão os dois andam e se desencontram
       if (!alvo) return;
-      alvo.irPertoDe(visitante.posicao);
+      if (!chamarDeLonge(alvo)) alvo.irPertoDe(visitante.posicao);
       aoChamar(alvo);
     },
     aoIr() {

@@ -18,7 +18,8 @@ function chaveDoLink() {
 }
 
 // muses: a lista viva do jardim. conversa: a de ligacao-conversa.js. Chamar mostrar() quando uma Muse chega ao jardim.
-export function criarLigacaoDaPonte({ endereco, muses, conversa }) {
+// aoGente(m): notícia sobre os outros que estão no jardim.
+export function criarLigacaoDaPonte({ endereco, muses, conversa, aoGente }) {
   if (!endereco) return { ponte: null, mostrar() {} };
   const achar = (id) => muses.find((muse) => muse.id === id);
   const lembradas = new Set(); // Muses cuja conversa antiga já foi para o painel
@@ -27,7 +28,7 @@ export function criarLigacaoDaPonte({ endereco, muses, conversa }) {
   const chave = doLink ?? lembrar();
 
   const painel = criarPainelDaLigacao({
-    aoAbrir() { ponte?.perguntar(); },
+    aoAbrir() { ponte.perguntar(); },
     aoEntrar(nova) { guardar(nova); location.reload(); },
     aoSair() { guardar(null); location.reload(); },
     async aoCopiar() {
@@ -49,7 +50,7 @@ export function criarLigacaoDaPonte({ endereco, muses, conversa }) {
 
   // A conversa de outros dias entra no painel uma vez, quando a Muse e a ligação já existem.
   function lembrarDe(muse) {
-    if (lembradas.has(muse.id) || ponte?.estado !== 'aberta') return;
+    if (lembradas.has(muse.id) || ponte.estado !== 'aberta') return;
     lembradas.add(muse.id);
     conversa.lembrar(muse, ponte.historico
       .filter(({ quem, para }) => quem === muse.id || para === muse.id)
@@ -57,9 +58,9 @@ export function criarLigacaoDaPonte({ endereco, muses, conversa }) {
   }
 
   function mostrar() {
-    if (ponte?.estado === 'recusada') guardar(null);
-    const ligaveis = muses.filter((muse) => ponte?.muses.has(muse.id));
-    painel.mostrar(ponte?.estado ?? 'sem-chave', ligaveis.map(({ id, nome }) => ({ id, nome, ...ponte.muses.get(id) })));
+    if (ponte.estado === 'recusada') guardar(null);
+    const ligaveis = muses.filter((muse) => ponte.muses.has(muse.id));
+    painel.mostrar(chave ? ponte.estado : 'sem-chave', ligaveis.map(({ id, nome }) => ({ id, nome, ...ponte.muses.get(id) })));
     for (const muse of muses) {
       if (!muse.temMente) continue;
       lembrarDe(muse);
@@ -68,22 +69,21 @@ export function criarLigacaoDaPonte({ endereco, muses, conversa }) {
     conversa.aoMudarLigacao();
   }
 
-  let ponte = null;
-  if (chave) {
-    ponte = criarPonte({
-      endereco,
-      chave,
-      aoMudar: () => mostrar(),
-      aoFalarDepois: (id, texto) => achar(id)?.executar(mensagem('falar', { texto })),
-    });
-    let sair = null;
-    document.addEventListener('visibilitychange', () => {
-      clearTimeout(sair);
-      if (document.hidden) sair = setTimeout(ponte.pausar, ESCONDIDA);
-      else ponte.tentarJa();
-    });
-    window.addEventListener('online', () => ponte.tentarJa());
-  }
+  // Sem chave também liga: é visita, que vê e é vista, mas não conversa.
+  const ponte = criarPonte({
+    endereco,
+    chave,
+    aoGente,
+    aoMudar: () => mostrar(),
+    aoFalarDepois: (id, texto) => achar(id)?.executar(mensagem('falar', { texto })),
+  });
+  let sair = null;
+  document.addEventListener('visibilitychange', () => {
+    clearTimeout(sair);
+    if (document.hidden) sair = setTimeout(ponte.pausar, ESCONDIDA);
+    else ponte.tentarJa();
+  });
+  window.addEventListener('online', () => ponte.tentarJa());
   mostrar();
   return { ponte, mostrar };
 }

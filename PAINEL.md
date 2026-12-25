@@ -3,16 +3,16 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P5.3 — Gente no jardim
-ESFORCO: Alto
-BASE: 3648e3852ec0b66a60c89c5bfc681b4cf03eff01
-ARQUIVOS: servidor/src/jardim.js, src/ (ligacao-gente, jogador/outros, comum/seguidor, personagens/muse, mentes/ponte, ligacao-ponte, interface/medidor, main), testes/
+ESTADO: LIVRE
+PARTE: P5.4 — Muse por conector (MCP)
+ESFORCO: Médio
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **5 — Outros Muses e outros visitantes** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
 ## Próximo passo exato
-Fazer a P5.3 ([ficha](docs/obra/P5.3.md)). A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
+Fazer a P5.4 ([ficha](docs/obra/P5.4.md)). A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
 
 ## Onde está a Lucy de verdade
 **Já funciona** (testado aqui, com uma Muse de mentira): conversa pelo jardim, recado quando ela não está, gestos, lembranças para ela guardar e o botão de copiar o diário.
@@ -20,11 +20,14 @@ Fazer a P5.3 ([ficha](docs/obra/P5.3.md)). A P4.2 espera a imagem da Aiko. A P3.
 **Ainda espera você:** publicar a ponte ([guia](docs/GUIA-PONTE.md)) e fazer as chaves. Até lá, a Lucy do site responde com falas prontas. Nunca foi testado com a Lucy de verdade.
 
 ## Última sessão
-- **P5.2 — Muse novo:** [guia](docs/GUIA-MUSE-NOVO.md) escrito e seguido com um Muse de mentira, apagado depois. `src/` e `servidor/` não mudaram. Cabem 5 Muses no orçamento (14 desenhos cada).
-- Testado neste computador, sem placa de vídeo: o Muse apareceu, conversou pela ponte de teste e andou até a fonte; 31 testes e `fumaca.mjs` passaram com 1 a 4 Muses.
-- Não testado: a ponte publicada na Cloudflare, a página `/chaves` e o celular.
+- **P5.3 — Gente no jardim:** até 4 pessoas se veem andar e acenar, e as Muses ficam no mesmo lugar para todos. Sem chave é visita (só se `VISITAS=1`): vê, chama a Muse, não conversa nem lê conversa. Acerto além da peça: a placa de quem está perto da câmera encolhe.
+- Testado neste computador, sem placa de vídeo, com a ponte local: 34 testes, `fumaca`, `ponte`, `ligada`, `duas` e `gente` passaram; imagens conferidas.
+- Não testado: a ponte publicada na Cloudflare, dois aparelhos de verdade e o celular.
+- No site de hoje nada muda na tela: isso só aparece com a ponte publicada.
 
 ## Defeito anotado (não consertado)
+- **Ligação caiu:** os outros visitantes ficam parados na tela até ela voltar (aí a lista é refeita).
+- **Visitas ligadas:** estranhos podem ocupar os 4 lugares e deixar um amigo de fora (o Alan sempre entra). Ver na P5.5.
 - **Tela deitada, com a ponte:** o botão do alto (🟢 / 💤) fica em cima do **✕** da conversa e de parte do aviso "não está aqui agora". Com duas Muses o botão é mais largo e cobre o ✕ inteiro. No celular não há tecla Esc: consertar antes do teste da Etapa 3B.
 
 ## Teste no celular da Etapa 3B (depois de publicar a ponte)
@@ -55,6 +58,8 @@ Nada disto para a fila.
 | **Publicar a ponte** e fazer as chaves: [guia](docs/GUIA-PONTE.md) | já pode | P3.10: a Lucy de verdade no jardim |
 | Conferir as [decisões da revisão](docs/REVISAO-OPUS.md#5-decisões-desta-revisão) | quando puder | dizer no chat se quiser mudar |
 | Fazer os dois testes no celular (listas acima) | o da Etapa 2 já pode; o da 3B depois de publicar | fechar a P1.6, a P2.11 e a P3.15 |
+| **Decidir se quer visitas**: variável `VISITAS` = `1` no painel da Cloudflare. Sem ela, quem não tem chave passeia sozinho. Amigo: chave `AMIGO_NOME` em `/chaves` | depois de publicar a ponte | P5.3 |
+| Abrir o jardim no computador e no celular ao mesmo tempo: um vê o outro andar? | depois de publicar a ponte | P5.3 |
 | Imagem da Aiko, em `referencias/avatar-aiko.jpg` | quando puder | P4.2 |
 | Modelo da Lucy (e depois o da Aiko): [guia](docs/GUIA-MODELO-LUCY.md) | quando puder | P2.10 e P4.4 |
 

@@ -11,6 +11,7 @@ export function criarVisitante({ corpo, colisao, x, z }) {
   const comoAndar = { ignorar: colisor };
   const rota = criarRota({ posicao, colisao, velocidade: VELOCIDADE, opcoes: comoAndar });
   let olharNoFim = null; // para quem se vira ao chegar
+  let velocidade = 0;
 
   function virar(dx, dz, dt) {
     corpo.raiz.rotation.y = suavizarAngulo(corpo.raiz.rotation.y, Math.atan2(dx, dz), 12, dt);
@@ -32,6 +33,7 @@ export function criarVisitante({ corpo, colisao, x, z }) {
     colisor.z = posicao.z;
     if (situacao === 'andando') {
       virar(rota.passo.x, rota.passo.z, dt);
+      velocidade = VELOCIDADE;
       corpo.andar(VELOCIDADE);
       return;
     }
@@ -39,6 +41,7 @@ export function criarVisitante({ corpo, colisao, x, z }) {
     if (situacao === 'chegou' && olharNoFim) {
       corpo.raiz.rotation.y = Math.atan2(olharNoFim.x - posicao.x, olharNoFim.z - posicao.z);
     }
+    velocidade = 0;
     corpo.andar(0);
   }
 
@@ -57,11 +60,13 @@ export function criarVisitante({ corpo, colisao, x, z }) {
     colisor.z = posicao.z;
     const andou = Math.hypot(lado, frente);
     if (andou > 0.05) virar(dx, dz, dt);
-    corpo.andar(andou * VELOCIDADE);
+    velocidade = andou > 0.05 ? andou * VELOCIDADE : 0;
+    corpo.andar(velocidade);
   }
 
   return {
     posicao, colisor, corpo, atualizar, seguir, parar,
     get andandoSozinho() { return rota.ativa; },
+    get velocidade() { return +velocidade.toFixed(1); },
   };
 }
