@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P3.9 — A ponte: servidor e cabine
 ESFORCO: Alto
-BASE: —
-ARQUIVOS: —
+BASE: 8b6ac5e
+ARQUIVOS: servidor/, src/mentes/mensagens.js, testes/ponte.mjs, testes/ponte-local.mjs, .gitignore, MAPA.md, PAINEL.md, FILA.md
 
 Etapa atual: **3B — A Lucy de verdade no jardim** ([fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
