@@ -19,7 +19,8 @@ export function criarEntrada(tela) {
   const joystick = { id: null, origemX: 0, origemY: 0, x: 0, y: 0 };
   const olhar = { id: null, x: 0, y: 0, giro: 0 };
   // Reaproveitado a cada leitura. giroX, giroY e zoom acumulam até alguém ler.
-  const intencao = { lado: 0, frente: 0, giroX: 0, giroY: 0, zoom: 0 };
+  const intencao = { lado: 0, frente: 0, giroX: 0, giroY: 0, zoom: 0, tocou: false };
+  let tocou = false; // tecla de andar ou joystick desde a última leitura, mesmo sem arrastar
   const soma = { giroX: 0, giroY: 0, zoom: 0 };
   let ativa = true;
 
@@ -52,6 +53,7 @@ export function criarEntrada(tela) {
     if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
     e.preventDefault();
     teclas.add(e.code);
+    tocou = true;
   });
   window.addEventListener('keyup', (e) => teclas.delete(e.code));
   // Sem isto, trocar de aba com uma tecla apertada deixa o visitante andando sozinho.
@@ -73,6 +75,7 @@ export function criarEntrada(tela) {
       base.style.top = `${e.clientY}px`;
       base.classList.add('visivel', 'ativo');
       comToque = true;
+      tocou = true;
     } else {
       if (olhar.id !== null) return;
       olhar.id = e.pointerId;
@@ -132,6 +135,8 @@ export function criarEntrada(tela) {
     intencao.giroY = soma.giroY;
     intencao.zoom = soma.zoom;
     soma.giroX = soma.giroY = soma.zoom = 0;
+    intencao.tocou = tocou;
+    tocou = false;
     return intencao;
   }
 

@@ -18,6 +18,8 @@ export function criarLigacaoDaConversa({ muses, visitante, entrada, tela }) {
     aoAbrir() {
       com = alvo;
       entrada.ativar(false);
+      visitante.parar();
+      com.parar();
       com.virarPara(visitante.posicao);
     },
     aoEnviar(texto) {
@@ -69,6 +71,7 @@ export function criarLigacaoDaConversa({ muses, visitante, entrada, tela }) {
 
   return {
     atualizar,
+    get aberta() { return conversa.aberta; },
     aoFalar: (muse, texto) => conversa.receber(muse.nome, texto),
     aoPensar: (muse, ativo) => conversa.pensando(ativo, muse.nome),
   };

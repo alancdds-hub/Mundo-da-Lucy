@@ -25,9 +25,12 @@
 | src/main.js | Renderizador, câmera, laço; junta objetos e colisores |
 | src/ligacao-conversa.js | Quem está perto; liga o painel de conversa aos Muses |
 | src/interface/conversa.js e .css | Botão "Conversar" e painel de mensagens |
+| src/ligacao-passeio.js | De qual Muse os botões falam; "Vem cá" e "Ir até ela" |
+| src/interface/botoes.js | Botões "Vem cá" e "Ir até ela" (estilo em conversa.css) |
 | src/interface/balao.js | Balão de fala sobre a cabeça do Muse (estilo em estilo.css) |
 | src/config.js | Versão, velocidade e altura dos olhos |
 | src/comum/numeros.js | limitar, suavizar, suavizarAngulo |
+| src/comum/rota.js | Seguir uma lista de pontos e perceber quando travou |
 | src/comum/formas.js | material, malha, caixa, instancias, sorteador, textura, sombraRedonda |
 | src/mundo/ceu-chao.js | Céu, névoa, luz e gramado |
 | src/mundo/casa.js | Casa |
@@ -40,6 +43,8 @@
 | src/personagens/fichas.js | Lê e confere as fichas dos Muses |
 | src/personagens/corpo.js | Escolhe o corpo pela ficha e veste os acessórios |
 | src/personagens/muse.js | Um personagem do jardim: ficha, corpo e colisor |
+| src/personagens/caminho.js | Caminho em volta dos obstáculos e lugar para parar perto de alguém |
+| src/personagens/passeio.js | O Muse andando sozinho |
 | src/personagens/placa.js | Etiqueta com o nome |
 | muses/lista.json | Quem está no jardim |
 | muses/lucy/ficha.json | Ficha da Lucy |
@@ -53,6 +58,7 @@
 | testes/fumaca.mjs | Abre a página sem tela em três tamanhos e confere erros e orçamento |
 | testes/vrm.mjs | Testa o corpo .vrm com o modelo de exemplo (`node vrm.mjs`) |
 | testes/troca.mjs | Testa a troca do boneco pelo modelo, com ficha de teste (`node troca.mjs`) |
+| testes/caminho.test.js | Teste do caminho |
 | testes/colisao.test.js | Teste da colisão |
 | testes/fichas.test.js | Teste das fichas |
 | testes/package.json (e lock) | Dependências só dos testes |

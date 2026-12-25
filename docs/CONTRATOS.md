@@ -14,9 +14,11 @@ Vale para todo código a partir da P2.1. Cada ficha em [docs/obra/](obra/) diz *
 ```text
 src/main.js                     monta tudo e roda o laço (sem regra de jogo aqui)
 src/ligacao-conversa.js         quem está perto; liga o painel de conversa aos Muses
+src/ligacao-passeio.js          liga "Vem cá" e "Ir até ela" aos Muses e ao visitante
 src/config.js                   números que o Alan pode querer mudar
 src/comum/numeros.js            limitar, suavizar, suavizarAngulo
 src/comum/formas.js             material, malha, caixa, instancias, sorteador, textura, sombraRedonda
+src/comum/rota.js               seguir pontos; percebe quando travou
 src/mundo/*.js                  cenário
 src/jogador/entrada.js          teclado, mouse e toque → intenção
 src/jogador/visitante.js        posição e corpo do visitante
@@ -29,6 +31,7 @@ src/personagens/corpo.js        escolhe o corpo pela ficha e veste os acessório
 src/personagens/fichas.js       lê e confere muses/<id>/ficha.json
 src/personagens/muse.js         junta ficha + corpo + mente
 src/personagens/caminho.js      rota em volta dos obstáculos
+src/personagens/passeio.js      o Muse andando sozinho
 src/mentes/mensagens.js         formato e limpeza das mensagens
 src/mentes/falas.js             mente de falas fixas
 src/mentes/servidor.js          mente com IA (depois da consulta do meio)
@@ -38,7 +41,7 @@ muses/<id>/                     ficha.json, falas.json, modelo
 testes/                         não faz parte do site
 ```
 
-**Quem pode importar quem:** `comum` não importa ninguém. `mundo`, `jogador`, `personagens`, `mentes` e `interface` **não se importam entre si**; todos podem usar `comum` e `config`. Quem liga uns aos outros é o `main.js` (a conversa, pelo `ligacao-conversa.js`). Exceção: dentro da própria pasta pode, e `muse.js` usa `mentes/`. `mentes/` nunca importa `three`.
+**Quem pode importar quem:** `comum` não importa ninguém. `mundo`, `jogador`, `personagens`, `mentes` e `interface` **não se importam entre si**; todos podem usar `comum` e `config`. Quem liga uns aos outros é o `main.js` (a conversa, pelo `ligacao-conversa.js`; o passeio, pelo `ligacao-passeio.js`). Exceção: dentro da própria pasta pode, e `muse.js` usa `mentes/`. `mentes/` nunca importa `three`.
 
 **Nada só para a Lucy.** Se aparecer `if (id === 'lucy')` ou "Lucy" escrito em `src/`, está errado: é dado de ficha.
 
@@ -72,14 +75,14 @@ Quem anda tem o próprio colisor e passa `ignorar: meuColisor`.
 ### Entrada
 ```js
 criarEntrada(tela) → {
-  ler() → { lado, frente, giroX, giroY, zoom },  // lado e frente de -1 a 1; giros em radianos desde a última leitura
+  ler() → { lado, frente, giroX, giroY, zoom, tocou },  // lado e frente de -1 a 1; giros em radianos desde a última leitura; tocou: tecla de andar ou joystick, mesmo sem arrastar
   ativar(sim),                                    // false: solta tudo e ignora (conversa aberta)
 }
 ```
 
 ### Visitante e câmera
 ```js
-criarVisitante({ corpo, colisao, x, z }) → { posicao, colisor, corpo, atualizar(dt, lado, frente, giroDaCamera) }
+criarVisitante({ corpo, colisao, x, z }) → { posicao, colisor, corpo, atualizar(dt, lado, frente, giroDaCamera), seguir(pontos, olharNoFim), parar() }
 criarCamera(camera, { distancia, inclinacao }) → { olhar, girar(x, y), aproximar(metros), atualizar(dt, posicao, tapaVisao), mostraCorpo }
 ```
 
@@ -130,7 +133,7 @@ await criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) → {   // aoPensa
   temMente,              // false: sem falas, não entra em conversa
   executar(pedido),        // mensagem da mente, já limpa
   avisar(mensagem),        // mensagem do mundo para a mente
-  irPara(ponto) → bool, parar(), virarPara(ponto),
+  irPara(ponto) → bool, irPertoDe(alvo) → bool, parar(), virarPara(ponto),
   mostrarPlaca(sim),       // o balão esconde a placa do nome
   atualizar(dt),
 }

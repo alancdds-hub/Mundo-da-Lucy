@@ -3,10 +3,12 @@ import * as THREE from 'three';
 import { limitar, suavizarAngulo } from '../comum/numeros.js';
 import { criarCorpo, carregarModelo } from './corpo.js';
 import { criarPlaca } from './placa.js';
+import { criarPasseio } from './passeio.js';
 import { criarMenteFalas } from '../mentes/falas.js';
-import { limparPedido } from '../mentes/mensagens.js';
+import { limparPedido, mensagem } from '../mentes/mensagens.js';
 
 const RAIO = 0.4;
+const ATE_ONDE_A_MENTE_MANDA = 14; // metros do centro
 const DISTANCIA_DO_OLHAR = 5; // metros
 const ALTURA_DOS_OLHOS = 0.82; // fração da altura
 const INTERVALO_DA_PLACA = 250; // ms: no máximo 4 atualizações por segundo
@@ -62,7 +64,21 @@ export async function criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) {
 
   let falaResta = 0; // segundos de boca mexendo
 
-  // O que a mente pede. "ir" e "parar" entram na próxima parte.
+  const passeio = criarPasseio({
+    colisao, posicao, colisor, raio: RAIO,
+    aoMudar(velocidade) {
+      muse.estado = velocidade > 0 ? 'andando' : 'parado';
+      muse.corpo.andar(velocidade);
+    },
+    aoVirar(angulo) { rumo = angulo; },
+    aoChegar(visitante) {
+      virarPara(visitante.posicao);
+      avisar(mensagem('chegou'));
+    },
+  });
+  const { irPara, irPertoDe, parar } = passeio;
+
+  // O que a mente pede.
   function executar(pedido) {
     const { corpo } = muse;
     if (pedido.tipo === 'falar') {
@@ -77,7 +93,10 @@ export async function criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) {
       }
       corpo.expressao(pedido.ativo ? 'pensando' : 'neutra');
       aoPensar?.(muse, pedido.ativo);
-    } else if (pedido.tipo === 'gesto') corpo.gesto(pedido.nome);
+    } else if (pedido.tipo === 'ir') {
+      if (Math.hypot(pedido.x, pedido.z) <= ATE_ONDE_A_MENTE_MANDA) irPara(pedido);
+    } else if (pedido.tipo === 'parar') parar();
+    else if (pedido.tipo === 'gesto') corpo.gesto(pedido.nome);
     else if (pedido.tipo === 'expressao') corpo.expressao(pedido.nome);
   }
 
@@ -92,6 +111,7 @@ export async function criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) {
 
   function atualizar(dt, visitante) {
     const { corpo } = muse;
+    if (muse.estado === 'andando') passeio.atualizar(dt, visitante);
     corpo.raiz.position.copy(posicao);
     corpo.raiz.rotation.y = suavizarAngulo(corpo.raiz.rotation.y, rumo, 8, dt);
     const { x: vx, z: vz } = visitante.posicao;
@@ -144,7 +164,7 @@ export async function criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) {
 
   const muse = {
     id: ficha.id, nome: ficha.nome, corpo, posicao, colisor, estado: 'parado',
-    temMente: false, executar, avisar, virarPara, atualizar,
+    temMente: false, executar, avisar, irPara, irPertoDe, parar, virarPara, atualizar,
     mostrarPlaca(sim) { placa.visible = sim; },
   };
   const mente = await criarMente(ficha, pasta, (m) => {

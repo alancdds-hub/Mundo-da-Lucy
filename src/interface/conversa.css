@@ -1,5 +1,6 @@
 /* Cores da referência: botões brancos, arredondados, com borda rosa. */
 #botao-conversa,
+#acoes button,
 #conversa button {
   min-height: 44px;
   padding: 0 16px;
@@ -21,6 +22,18 @@
   line-height: 1.2;
   box-shadow: 0 3px 8px rgb(0 0 0 / 0.25);
 }
+/* Empilhados acima do "Conversar", sem cobrir o joystick. */
+#acoes {
+  position: fixed;
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  max-width: calc(100% - 156px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+#acoes button { box-shadow: 0 3px 8px rgb(0 0 0 / 0.25); }
 #conversa {
   position: fixed;
   left: 0;
@@ -39,6 +52,7 @@
   color: #234;
 }
 #botao-conversa[hidden],
+#acoes[hidden],
 #conversa[hidden],
 #conversa .mensagem[hidden] { display: none; }
 #conversa header {

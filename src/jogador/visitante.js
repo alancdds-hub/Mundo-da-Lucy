@@ -1,5 +1,6 @@
 // Posição e corpo de quem visita. O corpo vem de fora (contrato "Corpo").
 import { suavizarAngulo } from '../comum/numeros.js';
+import { criarRota } from '../comum/rota.js';
 import { VELOCIDADE } from '../config.js';
 
 export function criarVisitante({ corpo, colisao, x, z }) {
@@ -8,9 +9,45 @@ export function criarVisitante({ corpo, colisao, x, z }) {
   corpo.raiz.rotation.y = Math.PI; // de costas para a câmera, olhando para -z
   const colisor = colisao.adicionar({ x, z, raio: 0.35 });
   const comoAndar = { ignorar: colisor };
+  const rota = criarRota({ posicao, colisao, velocidade: VELOCIDADE, opcoes: comoAndar });
+  let olharNoFim = null; // para quem se vira ao chegar
+
+  function virar(dx, dz, dt) {
+    corpo.raiz.rotation.y = suavizarAngulo(corpo.raiz.rotation.y, Math.atan2(dx, dz), 12, dt);
+  }
+
+  // Anda sozinho pelos pontos, até chegar, travar ou alguém tocar nos controles.
+  function seguir(pontos, olhar = null) {
+    rota.seguir(pontos);
+    olharNoFim = olhar;
+  }
+
+  function parar() {
+    rota.parar();
+  }
+
+  function andarSozinho(dt) {
+    const situacao = rota.andar(dt);
+    colisor.x = posicao.x;
+    colisor.z = posicao.z;
+    if (situacao === 'andando') {
+      virar(rota.passo.x, rota.passo.z, dt);
+      corpo.andar(VELOCIDADE);
+      return;
+    }
+    // Ao chegar, vira de uma vez: depois deste quadro ninguém mais gira o corpo.
+    if (situacao === 'chegou' && olharNoFim) {
+      corpo.raiz.rotation.y = Math.atan2(olharNoFim.x - posicao.x, olharNoFim.z - posicao.z);
+    }
+    corpo.andar(0);
+  }
 
   // lado e frente são em relação à câmera, que está girada em "giro".
   function atualizar(dt, lado, frente, giro) {
+    if (rota.ativa) {
+      if (!lado && !frente) return andarSozinho(dt);
+      rota.parar();
+    }
     const sen = Math.sin(giro);
     const cos = Math.cos(giro);
     const dx = (lado * cos - frente * sen) * VELOCIDADE * dt;
@@ -19,9 +56,9 @@ export function criarVisitante({ corpo, colisao, x, z }) {
     colisor.x = posicao.x;
     colisor.z = posicao.z;
     const andou = Math.hypot(lado, frente);
-    if (andou > 0.05) corpo.raiz.rotation.y = suavizarAngulo(corpo.raiz.rotation.y, Math.atan2(dx, dz), 12, dt);
+    if (andou > 0.05) virar(dx, dz, dt);
     corpo.andar(andou * VELOCIDADE);
   }
 
-  return { posicao, colisor, corpo, atualizar };
+  return { posicao, colisor, corpo, atualizar, seguir, parar };
 }

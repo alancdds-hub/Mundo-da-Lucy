@@ -11,6 +11,7 @@ import { criarBoneco } from './personagens/boneco.js';
 import { carregarFichas } from './personagens/fichas.js';
 import { criarMuse } from './personagens/muse.js';
 import { criarLigacaoDaConversa } from './ligacao-conversa.js';
+import { criarLigacaoDoPasseio } from './ligacao-passeio.js';
 import { criarBaloes } from './interface/balao.js';
 import { VERSAO, VISITANTE } from './config.js';
 
@@ -99,6 +100,9 @@ function iniciar(renderizador) {
   const muses = []; // enche quando as fichas chegam
   const conversa = criarLigacaoDaConversa({ muses, visitante, entrada, tela: renderizador.domElement });
   const baloes = criarBaloes();
+  const passeio = criarLigacaoDoPasseio({
+    muses, visitante, colisao, camera, conversaAberta: () => conversa.aberta,
+  });
   // O que um Muse diz vai para o painel e para o balão.
   const aoMuse = {
     aoFalar(muse, texto, segundos) {
@@ -116,7 +120,8 @@ function iniciar(renderizador) {
   renderizador.setAnimationLoop(() => {
     // Teto de 0,25 s: depois de uma pausa longa o visitante não dá um salto.
     const dt = Math.min(relogio.getDelta(), 0.25);
-    const { lado, frente, giroX, giroY, zoom } = entrada.ler();
+    const { lado, frente, giroX, giroY, zoom, tocou } = entrada.ler();
+    if (tocou) visitante.parar();
     terceiraPessoa.girar(giroX, giroY);
     terceiraPessoa.aproximar(zoom);
     visitante.atualizar(dt, lado, frente, terceiraPessoa.olhar.giro);
@@ -127,6 +132,7 @@ function iniciar(renderizador) {
     visitante.corpo.raiz.visible = terceiraPessoa.mostraCorpo;
     renderizador.render(cena, camera);
     baloes.atualizar(camera, muses, dt);
+    passeio.atualizar();
     medir();
   });
   aviso.hidden = true;

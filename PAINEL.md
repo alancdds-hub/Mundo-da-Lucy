@@ -3,32 +3,34 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P3.4 — "Ir até ela" e "Vem cá"
-ESFORCO: Alto
-BASE: aef82eceaa64bd32b034e53c3abb2fd166f74eb6
-ARQUIVOS: src/personagens/caminho.js, testes/caminho.test.js, muse.js, visitante.js, interface, main.js, config.js
+ESTADO: LIVRE
+PARTE: P3.5 — Acenar, dançar e pular
+ESFORCO: Médio
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **3A — Conversa com falas fixas** (a Etapa 2 espera o teste no celular) ([fila](FILA.md))
 
 ## Próximo passo exato
-Fazer a P3.4 seguindo [docs/obra/P3.4.md](docs/obra/P3.4.md). Se o Alan relatar problema no teste do celular, corrigir antes de continuar.
+Fazer a P3.5 seguindo [docs/obra/P3.5.md](docs/obra/P3.5.md). Se o Alan relatar problema no teste do celular, corrigir antes de continuar.
 
 ## Última sessão
-- **P3.3 — Balão, boca e expressão:** a Lucy responde com balão sobre a cabeça, boca mexendo, expressão e aceno, e volta ao normal sozinha. Deitado, o balão fica à esquerda do painel. Versão do site: P3.3.
-- Arquivo novo: `src/interface/balao.js`.
-- Testado: `npm run teste` (15 testes e três telas); `troca.mjs` e `vrm.mjs`; roteiro temporário: duas mensagens seguidas (vale a última, boca fecha), balão some no fim e de longe, acompanha a câmera; imagens olhadas.
-- Não testado: celular de verdade e o site publicado.
-- Antigos, não consertados: o corpo do visitante esconde a Lucy de frente (ver "Perguntas para o Opus"); o corpo .vrm não tem a sombra redonda; de lado, o cabelo do boneco avança sobre a testa. No boneco, as expressões "pensando", "triste" e "brava" não mudam o rosto.
+- **P3.4 — "Ir até ela" e "Vem cá":** dois botões; a Lucy dá a volta nos obstáculos e para de frente para o visitante; o visitante vai até ela sozinho e qualquer tecla de andar ou o joystick cancela. Abrir a conversa faz os dois pararem. A mente já pode pedir `ir` e `parar`. Versão do site: P3.4.
+- Os botões somem a menos de 1,6 m dela e durante a conversa; aparecem se ela está a até 5 m ou dentro da tela.
+- Arquivos novos: `caminho.js`, `passeio.js`, `comum/rota.js`, `botoes.js`, `ligacao-passeio.js`, `testes/caminho.test.js`.
+- Testado: `npm run teste` (17 testes e três telas); `troca.mjs` e `vrm.mjs`; roteiro temporário: Lucy atrás da casa, ir até ela, cancelar por tecla, parado no destino dela, parado no meio do caminho, visitante na parede, conversa interrompendo o passeio; imagens olhadas.
+- Não testado: celular de verdade, cancelar pelo joystick no toque e o site publicado.
+- Antigos, não consertados: o corpo do visitante esconde a Lucy de frente; a câmera não vira junto no "Ir até ela" (ver "Perguntas para o Opus"); o corpo .vrm não tem a sombra redonda; de lado, o cabelo do boneco avança sobre a testa. No boneco, as expressões "pensando", "triste" e "brava" não mudam o rosto.
 
 ## Teste no celular (fecha P1.6 e Etapa 2)
 Abrir `https://alancdds-hub.github.io/Mundo-da-Lucy/?fps` e conferir:
-1. A caixa mostra **P3.3** (se não, esperar 10 minutos e recarregar).
+1. A caixa mostra **P3.4** (se não, esperar 10 minutos e recarregar).
 2. Anda, gira e não atravessa nada, em pé e deitado.
 3. A câmera não entra na casa.
 4. A Lucy olha para você quando chega perto.
 5. Quantos fps, perto da Lucy e longe (menos de 30: avisar).
 6. Chegar perto, tocar em "Conversar com a Lucy" e mandar "oi", em pé e deitado: o campo de texto continua visível com o teclado aberto? O balão aparece sobre a Lucy?
+7. Longe dela, tocar em "Vem cá, Lucy" e depois em "Ir até ela"; no segundo, tocar no joystick no meio: você para.
 
 ## Pendências do Alan
 Nada disto para a fila.
