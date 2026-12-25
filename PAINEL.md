@@ -3,11 +3,11 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P2.7 — Acessórios da Lucy
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: e30d3cde5ab973256c76fc35aa2d5b86c78ce0cd
+ARQUIVOS: src/personagens/acessorios.js, src/personagens/corpo.js, muses/lucy/ficha.json
 
 Etapa atual: **2 — Lucy 3D** ([fila](FILA.md))
 
