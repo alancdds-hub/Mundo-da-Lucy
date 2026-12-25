@@ -3,11 +3,11 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P2.5 — Terceira pessoa
 ESFORCO: Alto
-BASE: —
-ARQUIVOS: —
+BASE: 7898adb
+ARQUIVOS: src/jogador/entrada.js, src/jogador/visitante.js, src/jogador/camera.js, src/jogador/controles.js, src/main.js, src/config.js
 
 Etapa atual: **2 — Lucy 3D** ([fila](FILA.md))
 
