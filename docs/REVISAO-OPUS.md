@@ -139,3 +139,5 @@ Quem constrói escreve aqui, uma linha por dúvida: `- [P?.?] pergunta — o que
 - [P2.7] a rotação da haste do microfone na ficha deixa a cápsula solta do fone — fiz a haste como um tubo curvo do fone ao microfone.
 - [P2.7] o laço da cintura sem giro enterra as fitas na saia — inclinei na ficha da Lucy (`giro` x −0,45, z 0,195).
 - [P2.8] a peça pronta do corpo .vrm não põe a sombra redonda da seção 5 — deixei como na ficha; a sugestão é usar `sombraRedonda` nela também.
+- [P3.2] a ficha quer "…" enquanto ela pensa, mas manda o `muse.js` ignorar `pensando` — criei o aviso `aoPensar(muse, ativo)` (está nos contratos).
+- [P3.2] com a câmera atrás do visitante e a Lucy bem na frente, o corpo dele a esconde durante a conversa — deixei assim; sugestão: girar a câmera um pouco para o lado ao abrir (cabe na P3.3 ou na P3.4).

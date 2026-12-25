@@ -12,6 +12,7 @@ canvas {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  outline: none; /* recebe o foco quando a conversa fecha */
 }
 #joystick {
   position: fixed;

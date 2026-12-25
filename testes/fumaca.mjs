@@ -34,6 +34,62 @@ const servidor = http.createServer((pedido, resposta) => {
 await new Promise((pronto) => servidor.listen(0, pronto));
 const endereco = `http://localhost:${servidor.address().port}/?teste`;
 
+// Chega a 2 m do primeiro Muse, conversa, confere o texto perigoso e sai.
+async function conversar(pagina, nome, anotar) {
+  const chegar = (metros) => pagina.evaluate((m) => {
+    const { visitante, muses } = window.__mundo;
+    visitante.posicao.set(muses[0].posicao.x, 0, muses[0].posicao.z + m);
+  }, metros);
+  const botao = pagina.locator('#botao-conversa');
+  const campo = pagina.locator('#conversa input');
+  const respostas = () => pagina.locator('#conversa .muse:not(.pensando)').count();
+  const perigoso = '<img src=x onerror=alert(1)>';
+  const onde = () => pagina.evaluate(() => {
+    const { x, z } = window.__mundo.visitante.posicao;
+    return `${x.toFixed(2)} ${z.toFixed(2)}`;
+  });
+  try {
+    await pagina.waitForFunction(() => window.__mundo.muses.length, null, { timeout: 10000 });
+    await chegar(2);
+    await botao.waitFor({ timeout: 10000 });
+    await pagina.screenshot({ path: path.join(SAIDA, `${nome}-perto.png`) });
+    await botao.click();
+
+    const parado = await onde();
+    await campo.pressSequentially('wasd', { delay: 150 });
+    if (await onde() !== parado) anotar('escrever "wasd" moveu o visitante');
+
+    for (const texto of ['oi', perigoso]) {
+      await pagina.waitForTimeout(900); // deixa a resposta anterior chegar
+      const antes = await respostas();
+      await campo.fill(texto);
+      await campo.press('Enter');
+      await pagina.waitForFunction((n) => document.querySelectorAll('#conversa .muse:not(.pensando)').length > n, antes, { timeout: 10000 });
+    }
+    const ditas = await pagina.locator('#conversa .visitante').allTextContents();
+    if (!ditas.includes(perigoso)) anotar('o texto perigoso não apareceu como texto');
+    if (await pagina.locator('img').count()) anotar('criou uma img a partir de texto');
+
+    const caixa = await campo.boundingBox();
+    const tela = pagina.viewportSize();
+    if (!caixa || caixa.x < 0 || caixa.y < 0 || caixa.x + caixa.width > tela.width || caixa.y + caixa.height > tela.height) {
+      anotar('o campo de texto ficou fora da tela');
+    }
+    await pagina.screenshot({ path: path.join(SAIDA, `${nome}-conversa.png`) });
+
+    await pagina.keyboard.press('Escape');
+    if (await campo.isVisible()) anotar('Esc não fechou a conversa');
+    if (await pagina.evaluate(() => document.activeElement?.tagName) !== 'CANVAS') anotar('o foco não voltou ao jardim');
+
+    await botao.click();
+    await chegar(6);
+    await campo.waitFor({ state: 'hidden', timeout: 5000 });
+    if (await botao.isVisible()) anotar('o botão ficou na tela longe do Muse');
+  } catch (erro) {
+    anotar(`conversa: ${erro.message.split('\n')[0]}`);
+  }
+}
+
 const navegador = await chromium.launch({
   executablePath: acharNavegador(),
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'],
@@ -95,6 +151,7 @@ for (const [nome, [width, height]] of Object.entries(TELAS)) {
     const depois = await pagina.evaluate(() => window.__mundo?.visitante?.posicao.z);
     if (antes !== undefined && !(depois < antes - 1)) anotar(`não andou: z ${antes} → ${depois}`);
   }
+  if (!problemas.length) await conversar(pagina, nome, anotar);
   await contexto.close();
 }
 

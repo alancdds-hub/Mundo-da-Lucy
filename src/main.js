@@ -10,6 +10,7 @@ import { criarPlantas } from './mundo/plantas.js';
 import { criarBoneco } from './personagens/boneco.js';
 import { carregarFichas } from './personagens/fichas.js';
 import { criarMuse } from './personagens/muse.js';
+import { criarLigacaoDaConversa } from './ligacao-conversa.js';
 import { VERSAO, VISITANTE } from './config.js';
 
 const aviso = document.getElementById('aviso');
@@ -94,6 +95,7 @@ function iniciar(renderizador) {
   const entrada = criarEntrada(renderizador.domElement);
   const medir = criarMedidor(renderizador);
   const muses = []; // enche quando as fichas chegam
+  const conversa = criarLigacaoDaConversa({ muses, visitante, entrada, tela: renderizador.domElement });
   if (parametros.has('teste')) window.__mundo = { renderizador, cena, camera, visitante, muses };
   const relogio = new THREE.Clock();
 
@@ -106,6 +108,7 @@ function iniciar(renderizador) {
     visitante.atualizar(dt, lado, frente, terceiraPessoa.olhar.giro);
     for (const objeto of objetos) objeto.atualizar?.(dt);
     for (const muse of muses) muse.atualizar(dt, visitante);
+    conversa.atualizar(dt);
     terceiraPessoa.atualizar(dt, visitante.posicao, tapaVisao);
     visitante.corpo.raiz.visible = terceiraPessoa.mostraCorpo;
     renderizador.render(cena, camera);
@@ -114,13 +117,13 @@ function iniciar(renderizador) {
   aviso.hidden = true;
 
   // O jardim já está na tela; os Muses entram quando as fichas chegarem.
-  chamarMuses(cena, colisao, muses);
+  chamarMuses(cena, colisao, muses, conversa);
 }
 
-async function chamarMuses(cena, colisao, muses) {
+async function chamarMuses(cena, colisao, muses, { aoFalar, aoPensar }) {
   for (const { ficha, pasta } of await carregarFichas()) {
     try {
-      const muse = await criarMuse({ ficha, pasta, colisao });
+      const muse = await criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar });
       cena.add(muse.corpo.raiz);
       muses.push(muse);
     } catch (erro) {

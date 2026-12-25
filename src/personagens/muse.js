@@ -1,8 +1,10 @@
-// Um personagem do jardim: ficha + corpo (contrato "Muse"). A mente entra na P3.1.
+// Um personagem do jardim: ficha + corpo + mente (contrato "Muse").
 import * as THREE from 'three';
 import { suavizarAngulo } from '../comum/numeros.js';
 import { criarCorpo, carregarModelo } from './corpo.js';
 import { criarPlaca } from './placa.js';
+import { criarMenteFalas } from '../mentes/falas.js';
+import { limparPedido } from '../mentes/mensagens.js';
 
 const RAIO = 0.4;
 const DISTANCIA_DO_OLHAR = 5; // metros
@@ -23,7 +25,20 @@ function anotar(corpo, vale) {
   return corpo;
 }
 
-export async function criarMuse({ ficha, pasta, colisao }) {
+// Sem mente (arquivo que não abriu, tipo ainda não construído) o Muse só passeia.
+async function criarMente(ficha, pasta, enviar) {
+  if (ficha.mente.tipo !== 'falas') return null;
+  try {
+    const resposta = await fetch(new URL('falas.json', pasta));
+    if (!resposta.ok) throw new Error(`não abriu (${resposta.status})`);
+    return criarMenteFalas(await resposta.json(), enviar);
+  } catch (erro) {
+    console.error(`muses/${ficha.id}/falas.json: ${erro.message}`);
+    return null;
+  }
+}
+
+export async function criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) {
   const vale = {};
   const corpo = anotar(criarCorpo(ficha), vale);
   const { x, z, giro } = ficha.entrada;
@@ -42,6 +57,21 @@ export async function criarMuse({ ficha, pasta, colisao }) {
 
   function virarPara(ponto) {
     rumo = Math.atan2(ponto.x - posicao.x, ponto.z - posicao.z);
+  }
+
+  // O que a mente pede. Gesto, expressão e andar entram nas próximas partes.
+  function executar(pedido) {
+    if (pedido.tipo === 'falar') aoFalar?.(muse, pedido.texto);
+    else if (pedido.tipo === 'pensando') aoPensar?.(muse, pedido.ativo);
+  }
+
+  // Um erro nas falas não pode parar o laço que desenha o jardim.
+  function avisar(aviso) {
+    try {
+      mente?.receber(aviso);
+    } catch (erro) {
+      console.error(`muses/${ficha.id}: a mente falhou`, erro);
+    }
   }
 
   function atualizar(dt, visitante) {
@@ -89,7 +119,15 @@ export async function criarMuse({ ficha, pasta, colisao }) {
     placa.userData.escrever(ficha.nome);
   }
 
-  const muse = { id: ficha.id, nome: ficha.nome, corpo, posicao, colisor, estado: 'parado', virarPara, atualizar };
+  const muse = {
+    id: ficha.id, nome: ficha.nome, corpo, posicao, colisor, estado: 'parado',
+    temMente: false, executar, avisar, virarPara, atualizar,
+  };
+  const mente = await criarMente(ficha, pasta, (m) => {
+    const pedido = limparPedido(m);
+    if (pedido) executar(pedido);
+  });
+  muse.temMente = mente !== null;
   if (ficha.modelo) fila = fila.then(trazerModelo);
   return muse;
 }

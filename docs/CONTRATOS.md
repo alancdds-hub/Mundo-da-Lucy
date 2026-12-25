@@ -13,6 +13,7 @@ Vale para todo código a partir da P2.1. Cada ficha em [docs/obra/](obra/) diz *
 ## 2. Mapa das peças
 ```text
 src/main.js                     monta tudo e roda o laço (sem regra de jogo aqui)
+src/ligacao-conversa.js         quem está perto; liga o painel de conversa aos Muses
 src/config.js                   números que o Alan pode querer mudar
 src/comum/numeros.js            limitar, suavizar, suavizarAngulo
 src/comum/formas.js             material, malha, caixa, instancias, sorteador, textura, sombraRedonda
@@ -37,7 +38,7 @@ muses/<id>/                     ficha.json, falas.json, modelo
 testes/                         não faz parte do site
 ```
 
-**Quem pode importar quem:** `comum` não importa ninguém. `mundo`, `jogador`, `personagens`, `mentes` e `interface` **não se importam entre si**; todos podem usar `comum` e `config`. Quem liga uns aos outros é o `main.js`. Exceção: dentro da própria pasta pode, e `muse.js` usa `mentes/`. `mentes/` nunca importa `three`.
+**Quem pode importar quem:** `comum` não importa ninguém. `mundo`, `jogador`, `personagens`, `mentes` e `interface` **não se importam entre si**; todos podem usar `comum` e `config`. Quem liga uns aos outros é o `main.js` (a conversa, pelo `ligacao-conversa.js`). Exceção: dentro da própria pasta pode, e `muse.js` usa `mentes/`. `mentes/` nunca importa `three`.
 
 **Nada só para a Lucy.** Se aparecer `if (id === 'lucy')` ou "Lucy" escrito em `src/`, está errado: é dado de ficha.
 
@@ -124,8 +125,9 @@ Quem usa o corpo não sabe qual dos dois é.
 
 ### Muse
 ```js
-await criarMuse({ ficha, pasta, colisao, aoFalar }) → {
+await criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) → {   // aoPensar(muse, ativo)
   id, nome, corpo, posicao, colisor, estado,   // estado: 'parado' | 'andando'
+  temMente,              // false: sem falas, não entra em conversa
   executar(pedido),        // mensagem da mente, já limpa
   avisar(mensagem),        // mensagem do mundo para a mente
   irPara(ponto) → bool, parar(), virarPara(ponto),
