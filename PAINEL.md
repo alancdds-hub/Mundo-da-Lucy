@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P3.8 — Câmera da conversa e acertos da 3A
 ESFORCO: Alto
-BASE: —
-ARQUIVOS: —
+BASE: a21ddbf02e010b7d54fe964b310a95ff849a6009
+ARQUIVOS: src/jogador/camera.js, src/ligacao-conversa.js, src/ligacao-passeio.js, src/main.js, src/interface/balao.js, src/interface/conversa.js, src/personagens/muse.js, src/personagens/corpo-vrm.js, src/personagens/boneco.js, muses/lucy/ficha.json, src/config.js
 
 Etapa atual: **3B — A Lucy de verdade no jardim** ([fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
