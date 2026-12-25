@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P6.7 — Qualidade automática
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: 4bd24b9eee5ed426878784a9de6ff64fd78e2c69
+ARQUIVOS: src/comum/regulador.js, src/main.js, src/config.js, testes/regulador.test.js, docs/obra/pecas/P6.7.patch
 
 Etapa atual: **6 — Vida e acabamento** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
