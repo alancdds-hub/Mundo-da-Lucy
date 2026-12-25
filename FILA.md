@@ -46,7 +46,7 @@ Quem faz: **Sonnet 5.6** no esforço indicado, menos onde está escrito Opus.
 - [x] P3.12 — O que o Alan faz vira lembrança — Esforço: Médio — [ficha](docs/obra/P3.12.md)
 - [x] P3.13 — Página que só roda código daqui — Esforço: Médio — [ficha](docs/obra/P3.13.md)
 - [A] P3.14 — Prova com a Lucy de verdade (depois da P3.10 e da P3.12) — Esforço: Médio — [ficha](docs/obra/P3.14.md)
-- [ ] P3.15 — Fechar a Etapa 3B — Esforço: Médio — [ficha](docs/obra/P3.15.md)
+- [A] P3.15 — Fechar a Etapa 3B (feito; falta o Alan publicar a ponte e testar no celular) — Esforço: Médio — [ficha](docs/obra/P3.15.md)
 
 ## Etapa 4 — Aiko
 - [ ] P4.1 — Duas Muses no mesmo jardim — Esforço: Alto — [ficha](docs/obra/P4.1.md)

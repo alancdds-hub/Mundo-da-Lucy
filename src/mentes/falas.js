@@ -1,6 +1,6 @@
 import { mensagem } from './mensagens.js';
 
-// "Olá, LUCY!!" → " ola lucy "
+// "Olá, VOCÊ!!" → " ola voce "
 // Os espaços das pontas fazem "oi" não ser achado dentro de "coisa".
 const simplificar = (t) => ` ${t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .replace(/[^a-z0-9]+/g, ' ').trim()} `;

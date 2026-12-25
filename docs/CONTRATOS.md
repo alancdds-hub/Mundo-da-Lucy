@@ -198,13 +198,13 @@ criarMente…(dados, enviar) → {
 ## 4. Orçamento de desempenho
 Por quadro, no celular (o teste automático confere os dois primeiros):
 
-| Medida | Limite | Hoje (P3.6) | Previsto na P3.8 | Previsto no fim (P6.8) |
+| Medida | Limite | Hoje (P3.15) | Previsto na P3.8 | Previsto no fim (P6.8) |
 |---|---|---|---|---|
-| Chamadas de desenho | 150 | 91 a 100 | 95 a 104 | 88 a 103, com tudo no jardim |
-| Triângulos | 200 mil | 57 a 62 mil | 59 a 63 mil | 68 a 74 mil |
+| Chamadas de desenho | 150 | 95 a 104 | 95 a 104 | 88 a 103, com tudo no jardim |
+| Triângulos | 200 mil | 59 a 63 mil | 59 a 63 mil | 68 a 74 mil |
 | Duas Muses no jardim | 150 desenhos | — | — | 92 depois da P5.1 |
 | Modelo de um Muse | 40 mil triângulos, 8 materiais, 15 MB | modelo de teste: 39 mil, 10,8 MB | | |
-| Baixar antes de aparecer o jardim | 400 KB, sem contar modelos | cerca de 216 KB comprimidos | | |
+| Baixar antes de aparecer o jardim | 400 KB, sem contar modelos | cerca de 230 KB comprimidos | | |
 | Celular do Alan | 30 fps ou mais | falta medir | | |
 
 As previsões vêm do protótipo do Opus (sem placa de vídeo: contam desenhos, não quadros por segundo). Repetiu mais de 5 vezes: `InstancedMesh`. Material e geometria iguais: criar uma vez e reaproveitar.
