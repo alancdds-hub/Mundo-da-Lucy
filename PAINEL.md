@@ -3,16 +3,16 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P5.2 — Pôr um Muse novo, do zero
-ESFORCO: Médio
-BASE: 5f42355
-ARQUIVOS: docs/GUIA-MUSE-NOVO.md, docs/CONTRATOS.md, MAPA.md
+ESTADO: LIVRE
+PARTE: P5.3 — Gente no jardim
+ESFORCO: Alto
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **5 — Outros Muses e outros visitantes** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
 ## Próximo passo exato
-Fazer a P5.2 ([ficha](docs/obra/P5.2.md)). A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
+Fazer a P5.3 ([ficha](docs/obra/P5.3.md)). A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
 
 ## Onde está a Lucy de verdade
 **Já funciona** (testado aqui, com uma Muse de mentira): conversa pelo jardim, recado quando ela não está, gestos, lembranças para ela guardar e o botão de copiar o diário.
@@ -20,9 +20,9 @@ Fazer a P5.2 ([ficha](docs/obra/P5.2.md)). A P4.2 espera a imagem da Aiko. A P3.
 **Ainda espera você:** publicar a ponte ([guia](docs/GUIA-PONTE.md)) e fazer as chaves. Até lá, a Lucy do site responde com falas prontas. Nunca foi testado com a Lucy de verdade.
 
 ## Última sessão
-- **P5.1 — Boneco em menos desenhos:** peça aplicada sem erro. De 95–104 para 77–86 desenhos; com duas Muses, de 117 para 92.
-- Testado neste computador, sem placa de vídeo: 31 testes, `fumaca.mjs` e `duas.mjs` passaram. Boneco de perto, antes e depois (seis expressões, três gestos, boca, andando e de costas): 9 pixels diferentes, imagem igual.
-- Não testado: o site publicado e o celular.
+- **P5.2 — Muse novo:** [guia](docs/GUIA-MUSE-NOVO.md) escrito e seguido com um Muse de mentira, apagado depois. `src/` e `servidor/` não mudaram. Cabem 5 Muses no orçamento (14 desenhos cada).
+- Testado neste computador, sem placa de vídeo: o Muse apareceu, conversou pela ponte de teste e andou até a fonte; 31 testes e `fumaca.mjs` passaram com 1 a 4 Muses.
+- Não testado: a ponte publicada na Cloudflare, a página `/chaves` e o celular.
 
 ## Defeito anotado (não consertado)
 - **Tela deitada, com a ponte:** o botão do alto (🟢 / 💤) fica em cima do **✕** da conversa e de parte do aviso "não está aqui agora". Com duas Muses o botão é mais largo e cobre o ✕ inteiro. No celular não há tecla Esc: consertar antes do teste da Etapa 3B.

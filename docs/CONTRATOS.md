@@ -207,6 +207,8 @@ Por quadro, no celular (o teste automático confere os dois primeiros):
 | Baixar antes de aparecer o jardim | 400 KB, sem contar modelos | cerca de 230 KB comprimidos | | |
 | Celular do Alan | 30 fps ou mais | falta medir | | |
 
+Muses no jardim (P5.2, boneco com um laço, todas na tela, sem placa de vídeo): 1 = 86 desenhos, 2 = 100, 3 = 114, 4 = 128 (84,6 mil triângulos). São 14 desenhos e 7 mil triângulos por Muse a mais: cabem 5; a sexta passa de 150.
+
 As previsões vêm do protótipo do Opus (sem placa de vídeo: contam desenhos, não quadros por segundo). Repetiu mais de 5 vezes: `InstancedMesh`. Material e geometria iguais: criar uma vez e reaproveitar.
 
 ## 5. Segurança

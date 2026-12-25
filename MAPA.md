@@ -14,6 +14,7 @@
 | docs/CONTRATOS.md | Como as peças se encaixam, limites de desempenho, como testar |
 | docs/REVISAO-OPUS.md | Revisão do Opus (consulta do meio): como a Lucy de verdade entra, decisões, plano, riscos; perguntas para a próxima consulta |
 | docs/REVISAO-1-INICIO.md | A revisão da consulta do início, guardada |
+| docs/GUIA-MUSE-NOVO.md | Como pôr (e tirar) um Muse |
 | docs/GUIA-PONTE.md | Para o Alan: publicar a ponte e fazer as chaves |
 | docs/COMO-A-MUSE-ENTRA.md | O que mandar para a Lucy e a Aiko; o que cada uma consegue |
 | docs/ETAPA-1.md | Plano da Etapa 1 |
