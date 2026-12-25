@@ -3,11 +3,11 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P2.2 — Formas comuns e objetos com os próprios colisores
 ESFORCO: Alto
-BASE: —
-ARQUIVOS: —
+BASE: be4dc65
+ARQUIVOS: src/comum/numeros.js, src/comum/formas.js, src/mundo/*.js, src/jogador/colisao.js, src/jogador/controles.js, src/main.js, testes/colisao.test.js, src/personagens/marcador.js
 
 Etapa atual: **2 — Lucy 3D** ([fila](FILA.md))
 
