@@ -3,23 +3,22 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P3.9 — A ponte: servidor e cabine
+ESTADO: LIVRE
+PARTE: P3.11 — O jardim ligado à ponte
 ESFORCO: Alto
-BASE: 8b6ac5e
-ARQUIVOS: servidor/, src/mentes/mensagens.js, testes/ponte.mjs, testes/ponte-local.mjs, .gitignore, MAPA.md, PAINEL.md, FILA.md
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **3B — A Lucy de verdade no jardim** ([fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
 ## Próximo passo exato
-Fazer a P3.9 ([ficha](docs/obra/P3.9.md)): aplicar a peça `docs/obra/pecas/P3.9.patch`, ler, testar e gravar. Quando estiver gravada, o Alan já pode publicar a ponte.
+Fazer a P3.11 ([ficha](docs/obra/P3.11.md)): aplicar a peça `docs/obra/pecas/P3.11.patch`, ler, testar e gravar. Não depende de a ponte já estar publicada. A P3.10 fica esperando o Alan publicar.
 
 ## Última sessão
-- **P3.8 — Câmera da conversa e acertos da 3A:** na conversa os dois aparecem inteiros ao lado do painel; no "Ir até ela" a câmera acompanha; "Vem cá" vale com ela fora da tela; o boneco ganhou sobrancelhas e boca por expressão.
-- Mudado em relação à peça: a câmera termina de virar depois da chegada, para o visitante não tapar a Lucy atrás da casa ([ficha](docs/obra/P3.8.md)).
-- Testado sem placa de vídeo: 19 testes; três telas (95 a 104 desenhos, 59 a 63 mil triângulos); conversa na frente e atrás da casa, na árvore e no canto da cerca; "Ir até ela", arrasto no meio do caminho, primeira pessoa, as seis expressões; `vrm.mjs` e `troca.mjs`.
-- Não testado: celular de verdade (teclado aberto e fps).
-- Visto e não consertado: no "Ir até ela", a árvore às vezes fica entre a câmera e a Lucy na chegada; arrastar a tela resolve. Anotado em [Perguntas para o Opus](docs/REVISAO-OPUS.md).
+- **P3.9 — A ponte: servidor e cabine:** `servidor/` pronto para publicar (ponte, cabine da Muse, página de chaves, porta MCP). A fala passou a ter até 1000 letras e o `ir` aceita um lugar com nome. O jogo não mudou.
+- A peça entrou sem mudança; a mais, só o `servidor/package-lock.json`, para fixar as versões.
+- Testado neste computador, sem placa de vídeo: 19 testes; três telas (95 a 104 desenhos, 59 a 63 mil triângulos); `ponte.mjs` (17 casos); cabine e chaves em 390×844 e 1280×720, com entrar, receber fala, responder e guardar, sem erro no navegador; `wrangler deploy --dry-run`.
+- Não testado: a ponte publicada na Cloudflare e a Lucy de verdade.
 
 ## Teste no celular (fecha P1.6 e Etapa 2)
 A P3.8 já está no jardim. Abrir `https://alancdds-hub.github.io/Mundo-da-Lucy/?fps` e conferir:
@@ -38,7 +37,7 @@ Nada disto para a fila.
 | O que | Quando | Para quê |
 |---|---|---|
 | Mandar à Lucy as seis perguntas do [texto pronto](docs/COMO-A-MUSE-ENTRA.md) (letras a até f) e copiar as respostas no chat | já pode; a letra "a" só depois de publicar | saber por qual porta ela entra |
-| Publicar a ponte e fazer as chaves: [guia](docs/GUIA-PONTE.md) | depois da P3.9 | P3.10: a Lucy de verdade no jardim |
+| **Publicar a ponte** e fazer as chaves: [guia](docs/GUIA-PONTE.md) | já pode | P3.10: a Lucy de verdade no jardim |
 | Conferir as [decisões da revisão](docs/REVISAO-OPUS.md#5-decisões-desta-revisão) | quando puder | dizer no chat se quiser mudar |
 | Fazer o teste no celular (lista acima) | já pode | fechar a P1.6 e a P2.11 |
 | Imagem da Aiko, em `referencias/avatar-aiko.jpg` | quando puder | P4.2 |
