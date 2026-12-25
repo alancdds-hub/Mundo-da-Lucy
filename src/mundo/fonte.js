@@ -83,5 +83,10 @@ export function criarFonte(cena, x = 0, z = 0) {
   atualizar(0);
 
   // Sem tapaVisao: é baixa e a câmera vê por cima.
-  return { grupo, colisores: [{ x, z, raio: RAIO * BORDA }], atualizar };
+  return {
+    grupo,
+    colisores: [{ x, z, raio: RAIO * BORDA }],
+    lugares: { fonte: { x: x + 1.9, z: z + 1.9 } },
+    atualizar,
+  };
 }

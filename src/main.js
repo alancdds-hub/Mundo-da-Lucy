@@ -13,8 +13,9 @@ import { criarMuse } from './personagens/muse.js';
 import { criarLigacaoDaConversa } from './ligacao-conversa.js';
 import { criarLigacaoDoPasseio } from './ligacao-passeio.js';
 import { criarLigacaoDosGestos } from './ligacao-gestos.js';
+import { criarLigacaoDaPonte } from './ligacao-ponte.js';
 import { criarBaloes } from './interface/balao.js';
-import { VERSAO, VISITANTE } from './config.js';
+import { PONTE, VERSAO, VISITANTE } from './config.js';
 
 const aviso = document.getElementById('aviso');
 const TEMPO_DE_LEITURA = 1.5; // segundos que o balão fica depois que a boca para
@@ -28,6 +29,9 @@ function campoDeVisao(proporcao) {
 }
 
 const parametros = new URLSearchParams(location.search);
+// Outra ponte (ou "nenhuma") só neste computador, para os testes. Num link público, isto entregaria a chave a um estranho.
+const ponteDoTeste = location.hostname === 'localhost' ? parametros.get('ponte') : null;
+const enderecoDaPonte = ponteDoTeste === 'nenhuma' ? null : ponteDoTeste ?? PONTE;
 
 // Abrir com ?fps no fim do endereço mostra quadros por segundo, versão e chamadas de desenho.
 function criarMedidor(renderizador) {
@@ -118,9 +122,10 @@ function iniciar(renderizador) {
     },
     aoPensar(muse, ativo) {
       conversa.aoPensar(muse, ativo);
-      baloes.mostrar(muse.id, '…', ativo ? 30 : 0);
+      baloes.mostrar(muse.id, '…', ativo ? 120 : 0);
     },
   };
+  const ligacao = criarLigacaoDaPonte({ endereco: enderecoDaPonte, muses, conversa });
   if (parametros.has('teste')) window.__mundo = { renderizador, cena, camera, visitante, muses };
   const relogio = new THREE.Clock();
   let seguirRumo = true;
@@ -154,15 +159,18 @@ function iniciar(renderizador) {
   aviso.hidden = true;
 
   // O jardim já está na tela; os Muses entram quando as fichas chegarem.
-  chamarMuses(cena, colisao, muses, aoMuse);
+  const lugares = Object.assign({}, ...objetos.map((o) => o.lugares));
+  const comum = { ...aoMuse, colisao, lugares, ponte: ligacao.ponte, falasFixas: !enderecoDaPonte };
+  chamarMuses(cena, muses, comum, ligacao.mostrar);
 }
 
-async function chamarMuses(cena, colisao, muses, { aoFalar, aoPensar }) {
+async function chamarMuses(cena, muses, comum, aoChegar) {
   for (const { ficha, pasta } of await carregarFichas()) {
     try {
-      const muse = await criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar });
+      const muse = await criarMuse({ ficha, pasta, ...comum });
       cena.add(muse.corpo.raiz);
       muses.push(muse);
+      aoChegar();
     } catch (erro) {
       console.error(`muses/${ficha.id}:`, erro);
     }

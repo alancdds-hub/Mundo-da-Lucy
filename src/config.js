@@ -1,10 +1,13 @@
 // Números que o Alan pode querer mudar.
 
 // Aparece na caixa do ?fps. Toda parte que muda o jogo atualiza.
-export const VERSAO = 'P3.8';
+export const VERSAO = 'P3.11';
 
 export const VELOCIDADE = 3; // metros por segundo (visitante)
 export const VELOCIDADE_DO_MUSE = 1.6; // passo de passeio
+
+// Endereço da ponte (servidor/), onde as Muses de verdade se ligam. null: falas fixas, como antes.
+export const PONTE = null;
 
 // Aparência de quem visita (corpo feito em código).
 export const VISITANTE = {

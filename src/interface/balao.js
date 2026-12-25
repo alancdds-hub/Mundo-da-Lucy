@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 
 const MAXIMO = 160; // letras; o texto inteiro fica no painel
-const DISTANCIA = 8; // metros da câmera
+const DISTANCIA = 20; // metros da câmera
 const ACIMA_DA_CABECA = 0.35;
 const MARGEM = 8; // px das bordas
 
@@ -26,6 +26,7 @@ export function criarBaloes() {
   function mostrar(id, texto, segundos) {
     const balao = baloes.get(id) ?? criar(id);
     balao.resta = segundos;
+    balao.pontos = texto === '…';
     if (segundos <= 0) return;
     balao.div.textContent = texto.length > MAXIMO ? `${texto.slice(0, MAXIMO - 1)}…` : texto;
     balao.largura = 0; // medir de novo
@@ -56,8 +57,15 @@ export function criarBaloes() {
       balao.resta = Math.max(0, balao.resta - dt);
       const perto = distancia <= DISTANCIA;
       ponto.project(camera);
-      const visivel = balao.resta > 0 && perto && ponto.z < 1 && Math.abs(ponto.x) < 1.1;
+      const naTela = perto && ponto.z < 1 && Math.abs(ponto.x) < 1.1;
+      // Quem fala fora da tela aparece no alto, com o nome: a resposta pode chegar depois de você sair de perto.
+      const visivel = balao.resta > 0 && (naTela || !balao.pontos);
       balao.div.classList.toggle('visivel', visivel);
+      if (visivel && naTela === balao.div.classList.contains('longe')) {
+        balao.div.classList.toggle('longe', !naTela);
+        balao.div.dataset.quem = muse.nome;
+        balao.largura = 0;
+      }
       muse.mostrarPlaca(!visivel, distancia);
       if (!visivel) continue;
       // Medir custa: só quando o texto ou a tela mudam.
@@ -67,9 +75,13 @@ export function criarBaloes() {
         balao.tela = window.innerWidth;
       }
       const meia = balao.largura / 2 + MARGEM;
-      const x = THREE.MathUtils.clamp((ponto.x * 0.5 + 0.5) * window.innerWidth, meia, larguraLivre() - meia);
-      const y = THREE.MathUtils.clamp((-ponto.y * 0.5 + 0.5) * window.innerHeight,
-        topoLivre() + balao.altura + MARGEM, window.innerHeight - MARGEM);
+      const alto = topoLivre() + balao.altura + MARGEM;
+      const x = naTela
+        ? THREE.MathUtils.clamp((ponto.x * 0.5 + 0.5) * window.innerWidth, meia, larguraLivre() - meia)
+        : larguraLivre() / 2;
+      const y = naTela
+        ? THREE.MathUtils.clamp((-ponto.y * 0.5 + 0.5) * window.innerHeight, alto, window.innerHeight - MARGEM)
+        : alto;
       balao.div.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
     }
   }

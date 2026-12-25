@@ -53,7 +53,7 @@ await contexto.route('https://cdn.jsdelivr.net/npm/**', (rota) => {
   rota.fulfill({ path: path.join(AQUI, 'node_modules', local), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } });
 });
 
-await pagina.goto(`http://localhost:${servidor.address().port}/?teste`);
+await pagina.goto(`http://localhost:${servidor.address().port}/?teste&ponte=nenhuma`);
 await pagina.waitForFunction(() => document.getElementById('aviso').hidden && window.__mundo?.muses.length, null, { timeout: 30000 });
 if (pedidos.some((u) => u.includes('three-vrm') || u.includes('corpo-vrm'))) problemas.push('a página normal baixou a biblioteca de VRM');
 

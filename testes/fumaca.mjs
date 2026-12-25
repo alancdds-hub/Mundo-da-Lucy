@@ -32,7 +32,7 @@ const servidor = http.createServer((pedido, resposta) => {
   });
 });
 await new Promise((pronto) => servidor.listen(0, pronto));
-const endereco = `http://localhost:${servidor.address().port}/?teste`;
+const endereco = `http://localhost:${servidor.address().port}/?teste&ponte=nenhuma`; // com a ponte, sem chave, ninguém conversa: aqui valem as falas fixas
 
 // Chega a 2 m do primeiro Muse, conversa, confere o texto perigoso e sai.
 async function conversar(pagina, nome, anotar) {

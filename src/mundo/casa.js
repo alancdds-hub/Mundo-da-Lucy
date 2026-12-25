@@ -77,6 +77,7 @@ export function criarCasa(cena, x = 0, z = -10) {
   return {
     grupo,
     colisores: [{ x, z, largura: LARGURA, fundo: FUNDO }],
+    lugares: { casa: { x, z: z + FUNDO / 2 + 1.4 } },
     tapaVisao: [grupo],
   };
 }

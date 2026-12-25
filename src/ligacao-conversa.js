@@ -60,13 +60,15 @@ export function criarLigacaoDaConversa({ muses, visitante, entrada, tela, camera
 
   function mudarAlvo(novo) {
     alvo = novo;
-    conversa.mostrarBotao(alvo?.nome ?? null);
+    mostrarBotao();
     if (!alvo) return;
     const agora = performance.now();
     if (agora - (cumprimentados.get(alvo) ?? -Infinity) < ENTRE_CUMPRIMENTOS) return;
     cumprimentados.set(alvo, agora);
     alvo.avisar(mensagem('perto', { quem: 'visitante' }));
   }
+
+  const mostrarBotao = () => conversa.mostrarBotao(alvo?.nome ?? null, alvo?.ligada ?? true);
 
   function atualizar(dt) {
     if (com) {
@@ -86,5 +88,8 @@ export function criarLigacaoDaConversa({ muses, visitante, entrada, tela, camera
     get aberta() { return conversa.aberta; },
     aoFalar: (muse, texto) => conversa.receber(muse.nome, texto),
     aoPensar: (muse, ativo) => conversa.pensando(ativo, muse.nome),
+    // A ligação de alguém mudou: o botão troca entre conversar e deixar recado.
+    aoMudarLigacao: mostrarBotao,
+    lembrar: (muse, antigas) => conversa.lembrar(muse.nome, antigas),
   };
 }

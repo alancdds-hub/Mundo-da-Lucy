@@ -29,9 +29,13 @@ function anotar(corpo, vale) {
   return corpo;
 }
 
-// Sem mente (arquivo que não abriu, tipo ainda não construído) o Muse só passeia.
-async function criarMente(ficha, pasta, enviar) {
-  if (ficha.mente.tipo !== 'falas') return null;
+// Sem mente (arquivo que não abriu, visita sem chave) o Muse só passeia e faz gestos.
+async function criarMente(ficha, pasta, enviar, { ponte, falasFixas }) {
+  if (ficha.mente.tipo === 'ligada') {
+    if (ponte) return ponte.mente(ficha.id, enviar);
+    // Com a ponte no ar, ninguém fala no lugar da Muse de verdade.
+    if (!falasFixas || ficha.mente.reserva !== 'falas') return null;
+  }
   try {
     const resposta = await fetch(new URL('falas.json', pasta));
     if (!resposta.ok) throw new Error(`não abriu (${resposta.status})`);
@@ -42,7 +46,10 @@ async function criarMente(ficha, pasta, enviar) {
   }
 }
 
-export async function criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) {
+// ponte: a ligação com as Muses de verdade, ou null. falasFixas: pode usar falas.json enquanto a ponte não existe.
+export async function criarMuse({
+  ficha, pasta, colisao, aoFalar, aoPensar, ponte = null, falasFixas = true, lugares = {},
+}) {
   const vale = {};
   const corpo = anotar(criarCorpo(ficha), vale);
   const { x, z, giro } = ficha.entrada;
@@ -64,6 +71,7 @@ export async function criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) {
   }
 
   let falaResta = 0; // segundos de boca mexendo
+  let visita = null; // o visitante, para "ir para perto da visita"
 
   const passeio = criarPasseio({
     colisao, posicao, colisor, raio: RAIO,
@@ -95,7 +103,11 @@ export async function criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) {
       corpo.expressao(pedido.ativo ? 'pensando' : 'neutra');
       aoPensar?.(muse, pedido.ativo);
     } else if (pedido.tipo === 'ir') {
-      if (Math.hypot(pedido.x, pedido.z) <= ATE_ONDE_A_MENTE_MANDA) irPara(pedido);
+      if (pedido.lugar === 'visita') visita && irPertoDe(visita.posicao);
+      else {
+        const ponto = pedido.lugar ? Object.hasOwn(lugares, pedido.lugar) && lugares[pedido.lugar] : pedido;
+        if (ponto && Math.hypot(ponto.x, ponto.z) <= ATE_ONDE_A_MENTE_MANDA) irPara(ponto);
+      }
     } else if (pedido.tipo === 'parar') parar();
     else if (pedido.tipo === 'gesto') corpo.gesto(pedido.nome);
     else if (pedido.tipo === 'expressao') corpo.expressao(pedido.nome);
@@ -112,6 +124,7 @@ export async function criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) {
 
   function atualizar(dt, visitante) {
     const { corpo } = muse;
+    visita = visitante;
     if (muse.estado === 'andando') passeio.atualizar(dt, visitante);
     corpo.raiz.position.copy(posicao);
     corpo.raiz.rotation.y = suavizarAngulo(corpo.raiz.rotation.y, rumo, 8, dt);
@@ -167,6 +180,10 @@ export async function criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) {
     id: ficha.id, nome: ficha.nome, corpo, posicao, colisor, estado: 'parado',
     temMente: false, executar, avisar, irPara, irPertoDe, parar, virarPara, atualizar,
     // De perto a placa encolhe, para não cobrir a tela.
+    // A mente está do outro lado agora? Falas fixas estão sempre.
+    get ligada() { return mente !== null && (mente.ligada ?? true); },
+    // 💤 ao lado do nome: o corpo está no jardim, a mente não.
+    mostrarSono(sim) { placa.userData.escrever(sim ? `${ficha.nome} 💤` : ficha.nome); },
     mostrarPlaca(sim, distancia = PLACA_INTEIRA) {
       placa.visible = sim;
       placa.scale.set(0.8, 0.3, 1).multiplyScalar(limitar(distancia / PLACA_INTEIRA, 0.4, 1));
@@ -175,7 +192,7 @@ export async function criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) {
   const mente = await criarMente(ficha, pasta, (m) => {
     const pedido = limparPedido(m);
     if (pedido) executar(pedido);
-  });
+  }, { ponte, falasFixas });
   muse.temMente = mente !== null;
   if (ficha.modelo) fila = fila.then(trazerModelo);
   return muse;

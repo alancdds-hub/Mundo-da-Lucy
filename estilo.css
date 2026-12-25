@@ -83,3 +83,4 @@ canvas {
   transition: opacity 0.25s;
 }
 .balao.visivel { opacity: 1; }
+.balao.longe::before { content: attr(data-quem) ': '; font-weight: bold; }

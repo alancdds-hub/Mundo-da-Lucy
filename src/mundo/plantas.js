@@ -129,6 +129,10 @@ export function criarPlantas(cena, arvoreX = -8, arvoreZ = -2) {
     grupo,
     colisores: [{ x: arvoreX, z: arvoreZ, raio: RAIO_TRONCO }],
     tapaVisao: [arvoreGrupo],
+    lugares: {
+      arvore: { x: arvoreX + 1.3, z: arvoreZ + 1.3 },
+      flores: { x: 7, z: -1.1 }, // na frente do canteiro grande
+    },
     limite: BORDA - FOLGA_DA_CERCA,
   };
 }

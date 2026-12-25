@@ -82,6 +82,7 @@
   justify-content: space-between;
 }
 #conversa h2 { margin: 0 0 0 4px; font-size: 18px; }
+#conversa .situacao { flex: 1; margin: 0 8px; font-size: 13px; color: #a3324f; }
 #conversa .fechar { width: 44px; padding: 0; }
 #conversa .mensagens {
   flex: 1 1 auto;
@@ -131,3 +132,55 @@
     border-radius: 16px 0 0 16px;
   }
 }
+/* Ligação com as Muses: botão pequeno no canto do alto e janela no meio. */
+#botao-ligacao {
+  position: fixed;
+  right: calc(8px + env(safe-area-inset-right, 0px));
+  top: calc(4px + env(safe-area-inset-top, 0px));
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 2px solid #ffb3cf;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.85);
+  color: #234;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#ligacao {
+  width: min(420px, calc(100% - 32px));
+  box-sizing: border-box;
+  border: 3px solid #ff5c8d;
+  border-radius: 16px;
+  color: #234;
+}
+#ligacao::backdrop { background: rgb(0 0 0 / 0.35); }
+#ligacao h2 { margin: 0 0 8px; font-size: 20px; }
+#ligacao form, #ligacao .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+#ligacao [hidden] { display: none; }
+#ligacao input {
+  flex: 1;
+  min-width: 160px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 2px solid #ffb3cf;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 16px;
+}
+#ligacao button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 3px solid #ff5c8d;
+  border-radius: 999px;
+  background: #fff;
+  color: #234;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+#ligacao ul { margin: 12px 0 0; padding: 0; list-style: none; }
+#ligacao li { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }

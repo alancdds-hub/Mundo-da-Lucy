@@ -88,7 +88,7 @@ for (caso of CASOS) {
       return escrever.call(this, texto, ...resto);
     };
   });
-  await pagina.goto(`http://localhost:${servidor.address().port}/?teste`);
+  await pagina.goto(`http://localhost:${servidor.address().port}/?teste&ponte=nenhuma`);
   await pagina.waitForFunction(() => window.__mundo?.muses.length, null, { timeout: 30000 });
   const antes = await pagina.evaluate(() => {
     const { muses, visitante, camera } = window.__mundo;

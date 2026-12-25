@@ -13,12 +13,14 @@ export function criarConversa({ aoEnviar, aoAbrir, aoFechar }) {
   const historicos = new Map(); // nome → [{ de, texto }]
   const pensandoAgora = new Set();
   let oferecido = null; // nome no botão
+  let presente = true; // a mente dela está ligada?
   let atual = null; // nome de quem está na conversa aberta
 
   const botao = criar('button', { id: 'botao-conversa', type: 'button', hidden: true }, document.body);
   const painel = criar('section', { id: 'conversa', hidden: true }, document.body);
   const topo = criar('header', {}, painel);
   const titulo = criar('h2', {}, topo);
+  const situacao = criar('span', { className: 'situacao' }, topo);
   const sair = criar('button', { type: 'button', className: 'fechar', textContent: '✕', ariaLabel: 'Fechar a conversa' }, topo);
   const lista = criar('div', { className: 'mensagens' }, painel);
   lista.setAttribute('role', 'log');
@@ -53,13 +55,21 @@ export function criarConversa({ aoEnviar, aoAbrir, aoFechar }) {
 
   function atualizarBotao() {
     botao.hidden = !oferecido || atual !== null;
-    if (oferecido) botao.textContent = `💬 Conversar com a ${oferecido}`;
+    if (oferecido) botao.textContent = presente ? `💬 Conversar com a ${oferecido}` : `✉️ Recado para a ${oferecido}`;
   }
 
-  function mostrarBotao(nome) {
-    if (nome === oferecido) return;
+  // ligada: false quando a Muse não está do outro lado; o que se escreve vira recado.
+  function mostrarBotao(nome, ligada = true) {
+    if (nome === oferecido && ligada === presente) return;
     oferecido = nome;
+    presente = ligada;
+    situacao.textContent = ligada ? '' : 'não está aqui agora: deixe um recado';
     atualizarBotao();
+  }
+
+  // Conversa de outros dias, para o começo da lista. antigas: [{ de, texto }]
+  function lembrar(nome, antigas) {
+    historicos.set(nome, [...antigas, ...(historicos.get(nome) ?? [])].slice(-MAXIMO));
   }
 
   function abrir(nome) {
@@ -127,6 +137,7 @@ export function criarConversa({ aoEnviar, aoAbrir, aoFechar }) {
     fechar,
     pensando,
     receber: (nome, texto) => guardar(nome, 'muse', texto),
+    lembrar,
     get aberta() { return atual !== null; },
     // Quantos pixels da tela o painel tapa: coluna à direita (deitado) ou faixa embaixo (em pé).
     coberto() {
