@@ -3,7 +3,7 @@
   "id": "lucy",
   "nome": "Lucy",
   "altura": 1.5,
-  "entrada": { "x": 2.5, "z": 2, "giro": 0.3 },
+  "entrada": { "x": 1.7, "z": 4.4, "giro": -0.3 },
   "modelo": null,
   "boneco": { "pele": "#ffdcc4", "cabelo": "#f6cf57", "roupa": "#f7c948", "detalhe": "#fdfaf4", "sapato": "#b5453c", "olhos": "#6b3d12", "saia": true },
   "acessorios": [

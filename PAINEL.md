@@ -3,16 +3,16 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P6.1 — Pátio, caminho e poste
+ESTADO: LIVRE
+PARTE: P6.2 — Borboletas, abelhas e cerca viva
 ESFORCO: Médio
-BASE: 463ebe7
-ARQUIVOS: src/mundo/patio.js, src/mundo/cenario.js, src/main.js, muses/lucy/ficha.json, src/comum/formas.js, servidor/publico/index.html, servidor/src/mcp.js
+BASE: —
+ARQUIVOS: —
 
-Etapa atual: **5 — Outros Muses e outros visitantes** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
+Etapa atual: **6 — Vida e acabamento** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
 ## Próximo passo exato
-Fazer a P6.1 ([ficha](docs/obra/P6.1.md)), que tem peça pronta. A Etapa 5 está fechada. A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
+Fazer a P6.2 ([ficha](docs/obra/P6.2.md)), que tem peça pronta. A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
 
 ## Onde está a Lucy de verdade
 **Já funciona** (testado aqui, com uma Muse de mentira): conversa pelo jardim, recado quando ela não está, gestos, lembranças para ela guardar e o botão de copiar o diário.
@@ -20,11 +20,10 @@ Fazer a P6.1 ([ficha](docs/obra/P6.1.md)), que tem peça pronta. A Etapa 5 está
 **Ainda espera você:** publicar a ponte ([guia](docs/GUIA-PONTE.md)) e fazer as chaves. Até lá, a Lucy do site responde com falas prontas. Nunca foi testado com a Lucy de verdade.
 
 ## Última sessão
-- **P5.5 — Abuso e fechamento da Etapa 5** (só a ponte e os testes; a versão do site continua P5.3).
-- Da peça: sem chave, no máximo 4 conexões por casa.
-- Consertado na releitura: no IPv6 o limite se contornava trocando o fim do endereço; 5 casas enchiam as 20 conexões e deixavam o Alan de fora; visitas podiam ocupar o lugar do amigo (agora ficam no máximo até 3 lugares); a lista dos freios crescia a cada visita; dois pedidos MCP malformados davam erro interno.
-- Testado neste computador: `node ponte.mjs`, `ligada.mjs`, `duas.mjs`, `gente.mjs` e `npm run teste` (34 casos e as três telas) passaram; imagens olhadas.
-- Não testado: a ponte publicada; `vrm.mjs` e `troca.mjs` (precisam do modelo de exemplo, e nada deles mudou).
+- **P6.1 — Pátio, caminho e poste** (versão P6.1).
+- Peça aplicada inteira: pátio, anel da fonte, caminho até a porta, poste; a Lucy começa no pátio; lugar novo `patio` para as Muses; o cenário saiu do `main.js` para `cenario.js`.
+- Testado neste computador: `npm run teste`, `node ponte.mjs`, `duas.mjs` e `ligada.mjs` passaram; as três telas e as emendas do chão olhadas em imagens paradas.
+- Não testado: o pisca-pisca do chão com a câmera andando num aparelho de verdade; `gente.mjs`, `vrm.mjs`, `troca.mjs`; a ponte publicada.
 
 ## Defeito anotado (não consertado)
 - **Ligação caiu:** os outros visitantes ficam parados na tela até ela voltar (aí a lista é refeita).
@@ -48,6 +47,7 @@ A P3.8 já está no jardim. Abrir `https://alancdds-hub.github.io/Mundo-da-Lucy/
 6. Chegar perto, tocar em "Conversar com a Lucy" e mandar "oi", em pé e deitado: o campo de texto continua visível com o teclado aberto? O balão aparece sobre a Lucy? Quantos fps com a conversa aberta?
 7. Longe dela, tocar em "Vem cá, Lucy" e depois em "Ir até ela"; no segundo, tocar no joystick no meio: você para. Repetir com ela atrás da casa: a câmera termina mostrando a Lucy.
 8. Tocar em Acenar, Dançar e Pular perto dela (ela repete) e no 👁 (primeira e terceira pessoa).
+9. Andar pelo pátio e até a porta da casa: o chão claro não pode piscar.
 
 ## Pendências do Alan
 Nada disto para a fila.

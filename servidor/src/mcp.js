@@ -15,7 +15,7 @@ const FERRAMENTAS = [
         para: { type: 'string', description: 'Com quem fala, quando não é a visita: o nome de outra Muse, em minúsculas.' },
         expressao: { type: 'string', enum: ['neutra', 'feliz', 'triste', 'surpresa', 'pensando', 'brava'] },
         gesto: { type: 'string', enum: ['acenar', 'dancar', 'pular'] },
-        ir: { type: 'string', description: 'Lugar para onde andar: visita, fonte, casa, arvore ou flores.' },
+        ir: { type: 'string', description: 'Lugar para onde andar: visita, fonte, casa, arvore, flores ou patio.' },
         espera: { type: 'number', description: 'Segundos à espera de novidade, de 0 a 55. Padrão: 25.' },
       },
     },

@@ -48,6 +48,8 @@
 | src/mundo/ceu-chao.js | Céu, névoa, luz e gramado |
 | src/mundo/casa.js | Casa |
 | src/mundo/fonte.js | Fonte com água animada |
+| src/mundo/patio.js | Pátio, caminho e poste |
+| src/mundo/cenario.js | Monta o cenário e junta colisores e lugares |
 | src/mundo/plantas.js | Árvore, canteiros, flores, pinheirinhos e cerca |
 | src/jogador/entrada.js | Teclado, mouse e toque viram intenção (andar, girar, aproximar) |
 | src/jogador/visitante.js | Posição e corpo de quem visita |

@@ -1,12 +1,9 @@
 import * as THREE from 'three';
-import { criarCeuChao } from './mundo/ceu-chao.js';
 import { criarEntrada } from './jogador/entrada.js';
 import { criarVisitante } from './jogador/visitante.js';
 import { criarCamera } from './jogador/camera.js';
 import { criarColisao } from './jogador/colisao.js';
-import { criarFonte } from './mundo/fonte.js';
-import { criarCasa } from './mundo/casa.js';
-import { criarPlantas } from './mundo/plantas.js';
+import { montarCenario } from './mundo/cenario.js';
 import { criarBoneco } from './personagens/boneco.js';
 import { carregarFichas } from './personagens/fichas.js';
 import { criarMuse } from './personagens/muse.js';
@@ -50,29 +47,17 @@ function iniciar(renderizador) {
   });
 
   const cena = new THREE.Scene();
-  criarCeuChao(cena);
-  // Posições da planta em docs/ETAPA-1.md.
-  const casa = criarCasa(cena, 0, -10);
-  const jardim = criarPlantas(cena, -8, -2);
-  const objetos = [
-    casa,
-    jardim,
-    criarFonte(cena, 0, 0),
-  ];
-  const colisao = criarColisao({
-    limite: jardim.limite,
-    colisores: objetos.flatMap((o) => o.colisores ?? []),
-  });
+  const { objetos, limite, colisores, tapaVisao, lugares } = montarCenario(cena);
+  const colisao = criarColisao({ limite, colisores });
 
   renderizador.shadowMap.needsUpdate = true; // cena montada
 
   const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 300);
   // Visitante olhando para a casa (-z), com a câmera atrás.
-  const terceiraPessoa = criarCamera(camera, { distancia: 3.4, limite: jardim.limite });
+  const terceiraPessoa = criarCamera(camera, { distancia: 3.4, limite });
   const visitante = criarVisitante({ corpo: criarBoneco(VISITANTE), colisao, x: 0, z: 9 });
   cena.add(visitante.corpo.raiz);
   objetos.push(visitante.corpo);
-  const tapaVisao = objetos.flatMap((o) => o.tapaVisao ?? []);
 
   function ajustar() {
     const largura = window.innerWidth;
@@ -99,7 +84,6 @@ function iniciar(renderizador) {
   });
   const ligacao = criarLigacaoDaPonte({ endereco: enderecoDaPonte, muses, conversa, aoGente: gente.receber });
   gente.ligar(ligacao.ponte);
-  const lugares = Object.assign({}, ...objetos.map((o) => o.lugares));
   const lembrancas = criarLembrancas({ ponte: ligacao.ponte, visitante, lugares });
   const passeio = criarLigacaoDoPasseio({
     muses, visitante, colisao, camera, escolhida, conversaAberta: () => conversa.aberta, aoChamar: lembrancas.chamou, aoIr: lembrancas.foiAte,

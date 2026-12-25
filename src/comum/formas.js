@@ -103,8 +103,8 @@ let texturaDaSombra = null; // uma só para todos os personagens
 export function sombraRedonda(raio) {
   texturaDaSombra ??= textura(64, 64, (ctx) => {
     const degrade = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    degrade.addColorStop(0, 'rgba(20,50,20,.55)');
-    degrade.addColorStop(1, 'rgba(20,50,20,0)');
+    degrade.addColorStop(0, 'rgba(28,34,24,.5)');
+    degrade.addColorStop(1, 'rgba(28,34,24,0)');
     ctx.fillStyle = degrade;
     ctx.fillRect(0, 0, 64, 64);
   });
