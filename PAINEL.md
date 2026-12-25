@@ -3,16 +3,16 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P7 — Pôr a Etapa 7 na fila (P7.0 a P7.6)
-ESFORCO: Máximo
-BASE: 3a44ecb
-ARQUIVOS: FILA.md, MAPA.md, ROADMAP.md, docs/ETAPA-7.md, docs/obra/P7.0.md a P7.6.md, docs/obra/pecas/P7.1.patch
+ESTADO: LIVRE
+PARTE: P7.0 — Ligar o site publicado à ponte
+ESFORCO: Médio
+BASE: —
+ARQUIVOS: —
 
-Etapa atual: **6 — Vida e acabamento** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
+Etapa atual: **7 — A Lucy no corpo dela** ([fila](FILA.md), [visão geral](docs/ETAPA-7.md)). A 4 espera o Alan.
 
 ## Próximo passo exato
-Abrir a P6.9 ([ficha](docs/obra/P6.9.md)) com o **Opus**, quando o Alan quiser. Antes, vale publicar a ponte e fazer os testes no celular. O resto da fila espera o Alan (pendências abaixo).
+Fazer a P7.0 ([ficha](docs/obra/P7.0.md)): o site publicado ainda está com `PONTE = null`. Depois, a P7.1, que já tem peça pronta. A P6.9 (Opus) ficou `[A]`: espera o Alan abrir.
 
 ## Onde está a Lucy de verdade
 **Já funciona** (testado aqui, com uma Muse de mentira): conversa pelo jardim, recado quando ela não está, gestos, lembranças para ela guardar e o botão de copiar o diário.
@@ -26,6 +26,7 @@ Abrir a P6.9 ([ficha](docs/obra/P6.9.md)) com o **Opus**, quando o Alan quiser. 
 - Não testado: prévia no WhatsApp, instalar no celular e se a chave continua valendo no jardim instalado.
 
 ## Defeito anotado (não consertado)
+- **Duas cabines da mesma Muse abertas ao mesmo tempo** (duas abas, ou a do Alan e a dela): uma derruba a espera da outra sem parar. Medido aqui: mais de 100 pedidos por segundo; na internet, o limite do dia da Cloudflare acabaria em poucas horas e a ponte pararia até as 21h. **Até a P7.1, manter uma cabine só.** O conserto está na peça dela.
 - **Ligação caiu:** os outros visitantes ficam parados na tela até ela voltar (aí a lista é refeita).
 - **Tela deitada, com a ponte:** o botão do alto (🟢 / 💤) fica em cima do **✕** da conversa e de parte do aviso "não está aqui agora". Com duas Muses o botão é mais largo e cobre o ✕ inteiro. No celular não há tecla Esc: consertar antes do teste da Etapa 3B. Na P6.3 o botão do alto ficou mais alto (44 px).
 

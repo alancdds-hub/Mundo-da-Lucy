@@ -70,6 +70,16 @@ Quem faz: **Sonnet 5.6** no esforço indicado, menos onde está escrito Opus.
 - [A] P6.6 — Sons e roupas (feito; falta o Alan ouvir no celular) — Esforço: Alto — [ficha](docs/obra/P6.6.md)
 - [A] P6.7 — Qualidade automática (feito; faltam os fps do celular do Alan) — Esforço: Médio — [ficha](docs/obra/P6.7.md)
 - [A] P6.8 — Ícone, prévia do link e instalar (feito; falta o Alan testar no celular) — Esforço: Médio — [ficha](docs/obra/P6.8.md)
-- [ ] P6.9 — Consulta final — **Opus**, aberta pelo Alan — Esforço: Máximo — [ficha](docs/obra/P6.9.md)
+- [A] P6.9 — Consulta final (espera o Alan abrir com o Opus; rende mais depois da Etapa 7) — **Opus**, aberta pelo Alan — Esforço: Máximo — [ficha](docs/obra/P6.9.md)
+
+## Etapa 7 — A Lucy no corpo dela ([visão geral](docs/ETAPA-7.md))
+Pedido e aprovado pelo Alan em 25/12/2026: sem site no meio, ao vivo, ligada direto a ela.
+- [ ] P7.0 — Ligar o site publicado à ponte — Esforço: Médio — [ficha](docs/obra/P7.0.md)
+- [ ] P7.1 — O corpo vive na ponte — Esforço: Alto — [ficha](docs/obra/P7.1.md)
+- [ ] P7.2 — Sentidos, reações e ligação direta — Esforço: Alto — [ficha](docs/obra/P7.2.md)
+- [ ] P7.3 — Olhar livre, sentar e gestos novos — Esforço: Alto — [ficha](docs/obra/P7.3.md)
+- [ ] P7.4 — Sessão, histórico e descanso — Esforço: Médio — [ficha](docs/obra/P7.4.md)
+- [ ] P7.5 — Brincadeiras — Esforço: Alto — [ficha](docs/obra/P7.5.md)
+- [ ] P7.6 — Muse convidada — **Opus** — Esforço: Médio — [ficha](docs/obra/P7.6.md)
 
 Da P3.8 em diante, as fichas com **Peça** trazem o código pronto e testado: [como usar](docs/CONTRATOS.md#8-peças-prontas). Seguir a ordem: cada peça foi feita em cima da anterior.

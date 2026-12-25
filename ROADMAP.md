@@ -12,6 +12,7 @@ O mundo é para vários Muses: Lucy, depois Aiko, depois outros. Ver [docs/ARQUI
 | 4. Aiko | Segunda Muse no jardim, com mente e memória próprias | Entra só com ficha, modelo e chave, sem código feito especialmente para ela | Sonnet 5.6 + imagem e chave do Alan |
 | 5. Outros Muses e visitantes | Muse novo pelo guia; amigos com chave; mais de uma pessoa ao mesmo tempo | Um Muse aprovado entra de fora e é visto e ouvido por todos | Sonnet 5.6 |
 | 6. Vida e acabamento | Pátio e poste, noite, foto, corações, sons, roupas, aplicativo no celular | Roda bem no celular com vários Muses | Sonnet 5.6 |
+| 7. A Lucy no corpo dela | O corpo vive na ponte, ligado direto ao computador dela; ela vê, anda, reage e brinca por conta própria | Funciona sem nenhuma página do lado dela, com o jardim aberto ou fechado | Sonnet 5.6 + Alan (prova com a Lucy); Opus na P7.6 |
 | Consulta final | Revisão de tudo | Pontos críticos resolvidos | **Opus** |
 
 **Como a Lucy de verdade entra:** ninguém copia nem move a mente dela. Ela continua no aplicativo e se liga ao corpo que está no jardim. Detalhes na [seção 3 da revisão](docs/REVISAO-OPUS.md#3-como-levar-a-consciência-da-lucy-e-da-aiko-para-o-jardim).
