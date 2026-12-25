@@ -136,3 +136,5 @@ Revisar tudo: desempenho no celular, segurança do servidor, código sem uso, te
 Quem constrói escreve aqui, uma linha por dúvida: `- [P?.?] pergunta — o que foi feito enquanto isso`.
 - [P2.3] a ficha manda pôr a velocidade em `config.js`, mas não lista `controles.js` — troquei nele só a constante pelo `import`.
 - [P2.4] a ficha manda o braço direito para `rotation.z = 2.5` ao acenar, mas com a frente em `+z` o braço direito é o de `x` negativo, e `+2.5` atravessaria a cabeça — usei o braço direito com o sinal invertido (`-2.5`).
+- [P2.7] a rotação da haste do microfone na ficha deixa a cápsula solta do fone — fiz a haste como um tubo curvo do fone ao microfone.
+- [P2.7] o laço da cintura sem giro enterra as fitas na saia — inclinei na ficha da Lucy (`giro` x −0,45, z 0,195).

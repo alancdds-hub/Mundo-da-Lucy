@@ -35,11 +35,12 @@
 | src/jogador/camera.js | Terceira pessoa, com aproximação até primeira |
 | src/jogador/colisao.js | Impedir atravessar objetos |
 | src/personagens/fichas.js | Lê e confere as fichas dos Muses |
-| src/personagens/corpo.js | Escolhe o corpo pela ficha |
+| src/personagens/corpo.js | Escolhe o corpo pela ficha e veste os acessórios |
 | src/personagens/muse.js | Um personagem do jardim: ficha, corpo e colisor |
 | src/personagens/placa.js | Etiqueta com o nome |
 | muses/lista.json | Quem está no jardim |
 | muses/lucy/ficha.json | Ficha da Lucy |
+| src/personagens/acessorios.js | Laço, headset, flor, óculos e maria-chiquinha em código |
 | src/personagens/boneco.js | Corpo feito em código, com as animações (contrato "Corpo") |
 | testes/fumaca.mjs | Abre a página sem tela em três tamanhos e confere erros e orçamento |
 | testes/colisao.test.js | Teste da colisão |
