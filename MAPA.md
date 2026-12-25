@@ -25,6 +25,7 @@
 | src/main.js | Renderizador, câmera, laço; junta objetos e colisores |
 | src/ligacao-conversa.js | Quem está perto; liga o painel de conversa aos Muses |
 | src/interface/conversa.js e .css | Botão "Conversar" e painel de mensagens |
+| src/interface/balao.js | Balão de fala sobre a cabeça do Muse (estilo em estilo.css) |
 | src/config.js | Versão, velocidade e altura dos olhos |
 | src/comum/numeros.js | limitar, suavizar, suavizarAngulo |
 | src/comum/formas.js | material, malha, caixa, instancias, sorteador, textura, sombraRedonda |

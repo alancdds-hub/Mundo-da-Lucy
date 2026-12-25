@@ -3,33 +3,32 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P3.3 — Balão, boca e expressão
-ESFORCO: Médio
-BASE: 728a001
-ARQUIVOS: src/interface/balao.js, src/personagens/muse.js, src/main.js, estilo.css
+ESTADO: LIVRE
+PARTE: P3.4 — "Ir até ela" e "Vem cá"
+ESFORCO: Alto
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **3A — Conversa com falas fixas** (a Etapa 2 espera o teste no celular) ([fila](FILA.md))
 
 ## Próximo passo exato
-Fazer a P3.3 seguindo [docs/obra/P3.3.md](docs/obra/P3.3.md). Se o Alan relatar problema no teste do celular, corrigir antes de continuar.
+Fazer a P3.4 seguindo [docs/obra/P3.4.md](docs/obra/P3.4.md). Se o Alan relatar problema no teste do celular, corrigir antes de continuar.
 
 ## Última sessão
-- **P3.2 — Painel de conversa:** perto da Lucy aparece "Conversar com a Lucy"; texto vai e volta. Versão do site: P3.2.
-- Arquivos novos: `src/interface/conversa.js` e `.css`, `src/ligacao-conversa.js` (o "perto e longe" ficou fora do `main.js`).
-- Testado: `npm run teste` (15 testes e três telas, agora com a conversa: "wasd" no campo não move, texto com `<img>` aparece como texto, Esc fecha, sair de perto fecha); imagens olhadas; teclado do celular **simulado** (o campo fica visível).
-- Não testado: celular de verdade (teclado real) e o site publicado.
-- Visto e não consertado: o corpo do visitante pode esconder a Lucy durante a conversa (ver "Perguntas para o Opus").
-- Antigos: o corpo .vrm não tem a sombra redonda no chão; de lado, o cabelo do boneco avança sobre a testa como uma viseira.
+- **P3.3 — Balão, boca e expressão:** a Lucy responde com balão sobre a cabeça, boca mexendo, expressão e aceno, e volta ao normal sozinha. Deitado, o balão fica à esquerda do painel. Versão do site: P3.3.
+- Arquivo novo: `src/interface/balao.js`.
+- Testado: `npm run teste` (15 testes e três telas); `troca.mjs` e `vrm.mjs`; roteiro temporário: duas mensagens seguidas (vale a última, boca fecha), balão some no fim e de longe, acompanha a câmera; imagens olhadas.
+- Não testado: celular de verdade e o site publicado.
+- Antigos, não consertados: o corpo do visitante esconde a Lucy de frente (ver "Perguntas para o Opus"); o corpo .vrm não tem a sombra redonda; de lado, o cabelo do boneco avança sobre a testa. No boneco, as expressões "pensando", "triste" e "brava" não mudam o rosto.
 
 ## Teste no celular (fecha P1.6 e Etapa 2)
 Abrir `https://alancdds-hub.github.io/Mundo-da-Lucy/?fps` e conferir:
-1. A caixa mostra **P3.2** (se não, esperar 10 minutos e recarregar).
+1. A caixa mostra **P3.3** (se não, esperar 10 minutos e recarregar).
 2. Anda, gira e não atravessa nada, em pé e deitado.
 3. A câmera não entra na casa.
 4. A Lucy olha para você quando chega perto.
 5. Quantos fps, perto da Lucy e longe (menos de 30: avisar).
-6. Chegar perto, tocar em "Conversar com a Lucy" e mandar "oi", em pé e deitado: o campo de texto continua visível com o teclado aberto?
+6. Chegar perto, tocar em "Conversar com a Lucy" e mandar "oi", em pé e deitado: o campo de texto continua visível com o teclado aberto? O balão aparece sobre a Lucy?
 
 ## Pendências do Alan
 Nada disto para a fila.
