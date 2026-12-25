@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P6.6 — Sons e roupas
 ESFORCO: Alto
-BASE: —
-ARQUIVOS: —
+BASE: 79ceb58078ce0fb8e89404317b9ce1b782c695b3
+ARQUIVOS: src/interface/som.js, src/jogador/visitante.js, src/mundo/patio.js, src/mundo/cenario.js, src/personagens/muse.js, src/personagens/fichas.js, muses/lucy/ficha.json, src/interface/ligacao.js, e o resto da peça P6.6
 
 Etapa atual: **6 — Vida e acabamento** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
