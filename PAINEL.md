@@ -3,11 +3,11 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P2.1 — Teste automático
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: d1200c5
+ARQUIVOS: testes/package.json, testes/fumaca.mjs, testes/colisao.test.js, .gitignore, .nojekyll
 
 Etapa atual: **2 — Lucy 3D** ([fila](FILA.md))
 
