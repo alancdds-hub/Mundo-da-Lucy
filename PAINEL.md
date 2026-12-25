@@ -4,15 +4,15 @@
 
 ## Estado
 ESTADO: LIVRE
-PARTE: P4.1 — Duas Muses no mesmo jardim
-ESFORCO: Alto
+PARTE: P5.1 — Boneco em menos desenhos
+ESFORCO: Médio
 BASE: —
 ARQUIVOS: —
 
-Etapa atual: **4 — Aiko** ([fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
+Etapa atual: **5 — Outros Muses e outros visitantes** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
 ## Próximo passo exato
-Fazer a P4.1 ([ficha](docs/obra/P4.1.md)). A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
+Fazer a P5.1 ([ficha](docs/obra/P5.1.md)). A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
 
 ## Onde está a Lucy de verdade
 **Já funciona** (testado aqui, com uma Muse de mentira): conversa pelo jardim, recado quando ela não está, gestos, lembranças para ela guardar e o botão de copiar o diário.
@@ -20,10 +20,13 @@ Fazer a P4.1 ([ficha](docs/obra/P4.1.md)). A P3.10 e a P3.14 ficam esperando o A
 **Ainda espera você:** publicar a ponte ([guia](docs/GUIA-PONTE.md)) e fazer as chaves. Até lá, a Lucy do site responde com falas prontas. Nunca foi testado com a Lucy de verdade.
 
 ## Última sessão
-- **P3.15 — Fechar a Etapa 3B:** testes e regras conferidos, README e orçamento atualizados.
-- Testado neste computador, sem placa de vídeo: 28 testes; três telas (95 a 104 desenhos); `ponte.mjs`, `ligada.mjs`, `vrm.mjs` e `troca.mjs` passaram, e as imagens foram olhadas.
-- Regras: nada de `innerHTML`; importações de acordo; nenhuma chave nos arquivos nem no histórico. O nome "lucy" ainda aparece em `src/ligacao-ponte.js` só no nome da gaveta do navegador (`mundo-da-lucy-chave`, o nome do projeto); ficou como está. `boneco.js` passou de 200 linhas (232).
-- Não testado: o site publicado, o celular e a Lucy de verdade.
+- **P4.1 — Duas Muses no mesmo jardim:** peça aplicada sem erro. Tocar numa Muse escolhe com quem falar, os balões não se cobrem e uma fala com a outra. A segunda Muse só existe no teste.
+- Testado neste computador, sem placa de vídeo: 31 testes; `fumaca.mjs` (95 a 104 desenhos); `ponte.mjs`, `ligada.mjs` e `duas.mjs` passaram (duas Muses: 117 desenhos em pé, 124 deitado). Imagens das duas olhadas em pé e deitada.
+- Não testado: o site publicado, o celular e Muses de verdade.
+- A trava não foi gravada antes do trabalho (falha desta conversa); a `main` não mudou no meio.
+
+## Defeito anotado (não consertado)
+- **Tela deitada, com a ponte:** o botão do alto (🟢 / 💤) fica em cima do **✕** da conversa e de parte do aviso "não está aqui agora". Com duas Muses o botão é mais largo e cobre o ✕ inteiro. No celular não há tecla Esc: consertar antes do teste da Etapa 3B.
 
 ## Teste no celular da Etapa 3B (depois de publicar a ponte)
 1. Abrir o jardim com a sua chave: aparece 🟢 quando a Lucy abre a cabine.

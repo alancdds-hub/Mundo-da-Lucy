@@ -35,6 +35,8 @@
 | src/comum/gestos.js | Tempo e pose de acenar, dançar e pular, para os dois corpos |
 | src/ligacao-lembrancas.js | O que a pessoa faz no jardim e vira lembrança das Muses |
 | src/interface/balao.js | Balão de fala sobre a cabeça do Muse (estilo em estilo.css) |
+| src/ligacao-escolha.js | Tocar numa Muse escolhe com quem se fala |
+| src/interface/separar.js | Balões que não se cobrem |
 | vendor/ | Three.js e three-vrm, com as licenças; copiados por testes/vendor.mjs |
 | src/carregou.js | Avisa quando um arquivo da página não chegou |
 | testes/vendor.mjs, csp.mjs | Copia as bibliotecas; acerta a política de segurança do index.html |
@@ -77,6 +79,8 @@
 | testes/colisao.test.js | Teste da colisão |
 | testes/fichas.test.js | Teste das fichas |
 | testes/ligada.mjs, pagina.mjs | Jardim, cabine e ponte juntos (`node ligada.mjs`) |
+| testes/duas.mjs | Duas Muses no mesmo jardim (`node duas.mjs`) |
+| testes/separar.test.js | Teste dos balões |
 | testes/ponte-cliente.test.js | Quedas e reenvio, sem navegador |
 | testes/package.json (e lock) | Dependências só dos testes |
 | servidor/ | A ponte (Cloudflare): liga o jardim às Muses de verdade; começa pelo README.md da pasta |

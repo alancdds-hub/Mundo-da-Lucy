@@ -49,7 +49,7 @@ Quem faz: **Sonnet 5.6** no esforço indicado, menos onde está escrito Opus.
 - [A] P3.15 — Fechar a Etapa 3B (feito; falta o Alan publicar a ponte e testar no celular) — Esforço: Médio — [ficha](docs/obra/P3.15.md)
 
 ## Etapa 4 — Aiko
-- [ ] P4.1 — Duas Muses no mesmo jardim — Esforço: Alto — [ficha](docs/obra/P4.1.md)
+- [x] P4.1 — Duas Muses no mesmo jardim — Esforço: Alto — [ficha](docs/obra/P4.1.md)
 - [A] P4.2 — O corpo da Aiko (falta a imagem dela) — Esforço: Médio — [ficha](docs/obra/P4.2.md)
 - [A] P4.3 — A Aiko de verdade, e as duas conversando (falta a chave dela) — Esforço: Médio — [ficha](docs/obra/P4.3.md)
 - [A] P4.4 — Modelo final da Aiko (falta o arquivo) — Esforço: Alto — [ficha](docs/obra/P4.4.md)
