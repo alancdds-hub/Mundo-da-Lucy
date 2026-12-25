@@ -3,11 +3,11 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P2.8 — Corpo de arquivo .vrm
 ESFORCO: Alto
-BASE: —
-ARQUIVOS: —
+BASE: d539c9e
+ARQUIVOS: src/personagens/corpo-vrm.js, testes/vrm.mjs, index.html
 
 Etapa atual: **2 — Lucy 3D** ([fila](FILA.md))
 
