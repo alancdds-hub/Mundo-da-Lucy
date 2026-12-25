@@ -15,6 +15,16 @@ async function iguais(a, b) {
   return diferenca === 0;
 }
 
+// De que casa vem a conexão. No IPv6 cada aparelho tem (e troca) vários endereços, mas o começo é o da casa:
+// sem isto, o limite por endereço se contorna só trocando o fim.
+export function casa(endereco) {
+  if (!endereco.includes(':')) return endereco; // IPv4
+  if (endereco.includes('.')) return endereco.slice(endereco.lastIndexOf(':') + 1); // IPv4 escrito como IPv6
+  const [antes, depois] = endereco.split('::').map((lado) => lado.split(':').filter(Boolean));
+  const grupos = depois ? [...antes, ...Array(8 - antes.length - depois.length).fill('0'), ...depois] : antes;
+  return grupos.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(':');
+}
+
 // Devolve { id, papel } ou null.
 export async function quemE(chave, env) {
   if (typeof chave !== 'string' || chave.length > 200) return null;

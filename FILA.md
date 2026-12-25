@@ -59,7 +59,7 @@ Quem faz: **Sonnet 5.6** no esforço indicado, menos onde está escrito Opus.
 - [x] P5.2 — Pôr um Muse novo, do zero — Esforço: Médio — [ficha](docs/obra/P5.2.md)
 - [x] P5.3 — Gente no jardim — Esforço: Alto — [ficha](docs/obra/P5.3.md)
 - [x] P5.4 — Muse por conector (MCP) — Esforço: Médio — [ficha](docs/obra/P5.4.md)
-- [ ] P5.5 — Abuso e fechamento da Etapa 5 — Esforço: Alto — [ficha](docs/obra/P5.5.md)
+- [x] P5.5 — Abuso e fechamento da Etapa 5 — Esforço: Alto — [ficha](docs/obra/P5.5.md)
 
 ## Etapa 6 — Vida e acabamento
 - [ ] P6.1 — Pátio, caminho e poste — Esforço: Médio — [ficha](docs/obra/P6.1.md)

@@ -43,6 +43,20 @@ const CASOS = {
     await p.context().close();
   },
 
+  async 'link público com ?ponte= é ignorado'() {
+    // Fora de "localhost", a página faz como a publicada: não liga em endereço vindo do link, nem manda a chave.
+    const contexto = await navegador.newContext();
+    const p = await prepararPagina(contexto, (texto) => problemas.push(texto));
+    const ligacoes = [];
+    p.on('websocket', (ws) => ligacoes.push(ws.url()));
+    p.on('request', (r) => r.url().startsWith(ponte.endereco) && ligacoes.push(r.url()));
+    await p.goto(`${site.endereco.replace('localhost', '127.0.0.1')}/?teste&ponte=${ponte.endereco}#chave=${CHAVES.alan}`);
+    await p.waitForFunction(() => window.__mundo?.muses.length, null, { timeout: 30000 });
+    await espera(1000);
+    assert.deepEqual(ligacoes, []);
+    await contexto.close();
+  },
+
   async 'recado, resposta pela cabine e lembranças guardadas'() {
     const jardim = await abrirJardim(CHAVES.alan);
     assert.ok(!jardim.url().includes('chave'), 'a chave ficou na barra de endereço');
@@ -114,6 +128,27 @@ const CASOS = {
     assert.match(await p.locator('#ligacao li').first().textContent(), /Lucy/);
     await foto(p, 'janela');
     await p.context().close();
+  },
+
+  async 'fala com código aparece como texto no jardim e no diário copiado'() {
+    const maldosa = '<img src=x onerror=alert(1)>';
+    const jardim = await abrirJardim(CHAVES.alan);
+    await jardim.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: site.endereco });
+    jardim.on('dialog', (d) => { problemas.push('a fala virou código'); d.dismiss(); });
+    await chegarPerto(jardim);
+    await jardim.locator('#botao-conversa').click();
+    await fetch(`${ponte.endereco}/v1/turno`, {
+      method: 'POST', headers: { authorization: `Bearer ${CHAVES.lucy}` }, body: JSON.stringify({ falar: maldosa, para: 'alan', espera: 0 }),
+    });
+    await jardim.locator('#conversa .muse', { hasText: maldosa }).waitFor({ timeout: 5000 });
+    await jardim.locator('.balao', { hasText: maldosa }).waitFor({ state: 'attached' });
+    assert.equal(await jardim.locator('img').count(), 0);
+    await jardim.keyboard.press('Escape');
+    await jardim.locator('#botao-ligacao').click();
+    await jardim.getByRole('button', { name: /Copiar o diário/ }).click();
+    await espera(800);
+    assert.ok((await jardim.evaluate(() => navigator.clipboard.readText())).includes(`“${maldosa}”`));
+    await jardim.context().close();
   },
 };
 

@@ -198,9 +198,9 @@ criarMente…(dados, enviar) → {
 ## 4. Orçamento de desempenho
 Por quadro, no celular (o teste automático confere os dois primeiros):
 
-| Medida | Limite | Hoje (P3.15) | Previsto na P3.8 | Previsto no fim (P6.8) |
+| Medida | Limite | Hoje (P5.5) | Previsto na P3.8 | Previsto no fim (P6.8) |
 |---|---|---|---|---|
-| Chamadas de desenho | 150 | 95 a 104 | 95 a 104 | 88 a 103, com tudo no jardim |
+| Chamadas de desenho | 150 | 77 a 86 | 95 a 104 | 88 a 103, com tudo no jardim |
 | Triângulos | 200 mil | 59 a 63 mil | 59 a 63 mil | 68 a 74 mil |
 | Duas Muses no jardim | 150 desenhos | — | — | 92 depois da P5.1 |
 | Modelo de um Muse | 40 mil triângulos, 8 materiais, 15 MB | modelo de teste: 39 mil, 10,8 MB | | |
@@ -224,6 +224,8 @@ As previsões vêm do protótipo do Opus (sem placa de vídeo: contam desenhos, 
 - **Texto de quem não tem chave nunca chega a uma Muse.** Ela tem acesso às contas do Alan: um estranho poderia tentar convencê-la a usá-las.
 - No jardim só existe conversa. Pedido de mexer em conta, senha, arquivo, compra ou mensagem: a Muse responde "isso me pede no aplicativo".
 - Mensagem com tamanho máximo, limite por minuto, no máximo 6 falas seguidas entre Muses e pausa de 2 minutos.
+- Conexões (P5.5): 20 no total; sem chave, 4 por casa (no IPv6, os primeiros 64 bits). Cheio de gente que ainda não se apresentou, sai a mais antiga. Visita nunca ocupa o 4º lugar do jardim: ele é de um amigo. O endereço de quem visita não vai para o diário nem para registro.
+- Cada ataque da ficha [P5.5](obra/P5.5.md) tem teste em `testes/ponte.mjs` ou `testes/ligada.mjs`.
 - Botão de desligar: variável `DESLIGADA` = `1` no painel.
 
 ## 6. Visual

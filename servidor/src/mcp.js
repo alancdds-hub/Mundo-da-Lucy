@@ -39,8 +39,9 @@ export function contar({ agora, aqui, muses, novidades, guarde, avisos }) {
 
 // turno(corpo): o mesmo de jardim.js. Devolve a resposta JSON-RPC, ou null quando não há o que responder.
 export async function atenderMcp(pedido, turno) {
-  const { id, method, params = {} } = pedido ?? {};
+  const { id, method } = pedido ?? {};
   if (id === undefined) return null; // aviso, sem resposta
+  const params = pedido.params ?? {};
   const certo = (result) => ({ jsonrpc: '2.0', id, result });
   const errado = (code, message) => ({ jsonrpc: '2.0', id, error: { code, message } });
   if (method === 'initialize') {
@@ -54,7 +55,8 @@ export async function atenderMcp(pedido, turno) {
   if (method === 'tools/list') return certo({ tools: FERRAMENTAS });
   if (method === 'tools/call') {
     const dados = params.arguments ?? {};
-    const corpo = { jardim: dados, guardei_na_memoria: { guardado: dados.ate, espera: 0 } }[params.name];
+    const corpos = { jardim: dados, guardei_na_memoria: { guardado: dados.ate, espera: 0 } };
+    const corpo = Object.hasOwn(corpos, params.name) && corpos[params.name];
     if (!corpo) return errado(-32602, `Ferramenta desconhecida: ${params.name}`);
     return certo({ content: [{ type: 'text', text: contar(await turno(corpo)) }] });
   }

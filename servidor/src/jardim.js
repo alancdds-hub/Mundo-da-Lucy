@@ -1,7 +1,7 @@
 // O dono da verdade: quem está no jardim, o que aconteceu e o que cada Muse já leu e já guardou.
 import { DurableObject } from 'cloudflare:workers';
 import { limparPedido, limparTexto } from '../../src/mentes/mensagens.js';
-import { quemE, quemTemChave } from './chaves.js';
+import { casa, quemE, quemTemChave } from './chaves.js';
 import { acaoExiste, dia, hora, linha, textoDoDiario } from './diario.js';
 
 const SEGUNDO = 1000;
@@ -15,7 +15,9 @@ const LETRAS_DO_VISITANTE = 300;
 const HISTORICO = 40; // falas antigas mostradas a quem entra
 const PEDACO_DO_DIARIO = 200; // acontecimentos por vez
 const CONEXOES = 20;
+const DE_CADA_ENDERECO = 4; // conexões sem chave vindas da mesma casa
 const GENTE = 4; // pessoas no jardim ao mesmo tempo, sem contar as Muses: cada corpo custa 13 desenhos
+const GENTE_ATE_VISITA = GENTE - 1; // quem não tem chave nunca ocupa o último lugar: ele é de um amigo
 const LIMITE_DO_JARDIM = 15; // metros do centro
 const GESTOS = new Set(['acenou', 'dancou', 'pulou']); // os que os outros veem
 const FALAS_POR_HORA = 200; // por Muse
@@ -223,13 +225,34 @@ export class Jardim extends DurableObject {
   }
 
   // ---------- porta do jardim (navegador)
-  async fetch() {
-    if (this.ctx.getWebSockets().length >= CONEXOES) return Response.json({ erro: 'Jardim cheio.' }, { status: 503 });
+  async fetch(pedido) {
+    // Ninguém ocupa o jardim sozinho. O endereço de quem visita só existe enquanto a conexão está aberta: não vai para o diário.
+    const deOnde = casa(pedido.headers.get('cf-connecting-ip') ?? '');
+    const abertas = this.ctx.getWebSockets().map((ws) => ({ ws, ...ws.deserializeAttachment() })).filter((c) => !c.fora);
+    const semChave = abertas.filter((c) => c.deOnde === deOnde && (!c.papel || c.papel === 'visita'));
+    if (semChave.length >= DE_CADA_ENDERECO || (abertas.length >= CONEXOES && !this.soltarAMaisAntiga(abertas))) {
+      return Response.json({ erro: 'Jardim cheio.' }, { status: 503 });
+    }
     const [cliente, servidor] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(servidor);
+    servidor.serializeAttachment({ deOnde, aberta: Date.now() });
     // Quem não mostrar a chave logo é desligado.
-    setTimeout(() => { if (!servidor.deserializeAttachment()?.id) servidor.close(4408, 'sem chave'); }, 10 * SEGUNDO);
+    setTimeout(() => { const q = servidor.deserializeAttachment(); if (!q?.id && !q?.fora) this.soltar(servidor); }, 10 * SEGUNDO);
     return new Response(null, { status: 101, webSocket: cliente });
+  }
+
+  // Cheio de conexões que ainda não disseram quem são (gente de várias casas): sai a mais antiga, para o dono
+  // não ficar do lado de fora. Devolve false quando todas já entraram.
+  soltarAMaisAntiga(abertas) {
+    const [antiga] = abertas.filter((c) => !c.id).sort((a, b) => a.aberta - b.aberta);
+    if (!antiga) return false;
+    this.soltar(antiga.ws);
+    return true;
+  }
+  // Fecha quem não mostrou chave. A conexão pode demorar a sumir: a marca faz com que já não conte nem fale.
+  soltar(ws) {
+    ws.serializeAttachment({ fora: true });
+    ws.close(4408, 'sem chave');
   }
 
   async webSocketMessage(ws, dados) {
@@ -238,6 +261,7 @@ export class Jardim extends DurableObject {
     try { m = JSON.parse(dados); } catch { return; }
     if (typeof m !== 'object' || m === null) return;
     const quem = ws.deserializeAttachment();
+    if (quem?.fora) return;
     if (!quem?.id) {
       if (m.tipo === 'entrar') await this.entrar(ws, m);
       return;
@@ -301,7 +325,8 @@ export class Jardim extends DurableObject {
   async entrar(ws, { chave, visita }) {
     const quem = visita && this.env.VISITAS === '1'
       ? { id: `visita-${crypto.randomUUID().slice(0, 8)}`, papel: 'visita' } : await quemE(chave, this.env);
-    if (quem && !this.conexoesDe(quem.id).length && this.gente().length >= GENTE && quem.papel !== 'dono') {
+    const lugaresParaEle = quem?.papel === 'visita' ? GENTE_ATE_VISITA : GENTE;
+    if (quem && !this.conexoesDe(quem.id).length && this.gente().length >= lugaresParaEle && quem.papel !== 'dono') {
       ws.send(JSON.stringify({ v: 1, tipo: 'cheio' }));
       return ws.close(4429, 'jardim cheio');
     }
@@ -309,7 +334,7 @@ export class Jardim extends DurableObject {
       ws.send(JSON.stringify({ v: 1, tipo: 'recusado' }));
       return ws.close(4401, 'chave errada');
     }
-    ws.serializeAttachment({ ...quem, desde: Date.now() });
+    ws.serializeAttachment({ ...ws.deserializeAttachment(), ...quem, desde: Date.now() });
     this.reagendar();
     const [pessoa] = this.linhas('SELECT * FROM pessoas WHERE id = ?', quem.id);
     if (quem.papel === 'visita') { /* não entra no diário */ } else if (pessoa) this.sql.exec('UPDATE pessoas SET caiu = NULL WHERE id = ?', quem.id);
@@ -345,6 +370,8 @@ export class Jardim extends DurableObject {
     this.avisarAnfitriao();
     if (this.conexoesDe(id).length) return;
     this.lugares.delete(id);
+    // Cada visita tem um nome novo: sem isto, a lista dos freios cresceria sem parar.
+    if (papel === 'visita') for (const freio of ['mundo', 'passos']) this.ritmo.delete(`${freio} ${id}`);
     this.avisarMundo({ tipo: 'foi', quem: id });
     if (papel !== 'visita') this.caiu(id);
   }

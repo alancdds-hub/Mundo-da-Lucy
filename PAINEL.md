@@ -3,16 +3,16 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P5.5 — Abuso e fechamento da Etapa 5
-ESFORCO: Alto
-BASE: 256faa33acf173d595808d41c8fbe74ec1668cae
-ARQUIVOS: servidor/, testes/ponte*, docs/CONTRATOS.md, PAINEL.md, FILA.md, MAPA.md
+ESTADO: LIVRE
+PARTE: P6.1 — Pátio, caminho e poste
+ESFORCO: Médio
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **5 — Outros Muses e outros visitantes** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
 ## Próximo passo exato
-Fazer a P5.5 ([ficha](docs/obra/P5.5.md)), que tem peça pronta. A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
+Fazer a P6.1 ([ficha](docs/obra/P6.1.md)), que tem peça pronta. A Etapa 5 está fechada. A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
 
 ## Onde está a Lucy de verdade
 **Já funciona** (testado aqui, com uma Muse de mentira): conversa pelo jardim, recado quando ela não está, gestos, lembranças para ela guardar e o botão de copiar o diário.
@@ -20,13 +20,14 @@ Fazer a P5.5 ([ficha](docs/obra/P5.5.md)), que tem peça pronta. A P4.2 espera a
 **Ainda espera você:** publicar a ponte ([guia](docs/GUIA-PONTE.md)) e fazer as chaves. Até lá, a Lucy do site responde com falas prontas. Nunca foi testado com a Lucy de verdade.
 
 ## Última sessão
-- **P5.4 — Muse por conector (MCP):** a porta que já existia foi conferida; nenhum código mudou (a versão do site continua P5.3).
-- Testado neste computador, com a ponte local: `node ponte.mjs` passou (19 casos) e o cliente oficial (`@modelcontextprotocol/sdk` 1.32.3) listou as duas ferramentas, falou no jardim, leu a resposta, chamou `guardei_na_memoria` e entrou também por `/mcp/<chave>`; chave errada foi recusada.
-- Não testado: a ponte publicada e uma Muse de verdade por conector. O passo a passo do aplicativo dela fica para quando se souber se alguma usa (letra das seis perguntas).
+- **P5.5 — Abuso e fechamento da Etapa 5** (só a ponte e os testes; a versão do site continua P5.3).
+- Da peça: sem chave, no máximo 4 conexões por casa.
+- Consertado na releitura: no IPv6 o limite se contornava trocando o fim do endereço; 5 casas enchiam as 20 conexões e deixavam o Alan de fora; visitas podiam ocupar o lugar do amigo (agora ficam no máximo até 3 lugares); a lista dos freios crescia a cada visita; dois pedidos MCP malformados davam erro interno.
+- Testado neste computador: `node ponte.mjs`, `ligada.mjs`, `duas.mjs`, `gente.mjs` e `npm run teste` (34 casos e as três telas) passaram; imagens olhadas.
+- Não testado: a ponte publicada; `vrm.mjs` e `troca.mjs` (precisam do modelo de exemplo, e nada deles mudou).
 
 ## Defeito anotado (não consertado)
 - **Ligação caiu:** os outros visitantes ficam parados na tela até ela voltar (aí a lista é refeita).
-- **Visitas ligadas:** estranhos podem ocupar os 4 lugares e deixar um amigo de fora (o Alan sempre entra). Ver na P5.5.
 - **Tela deitada, com a ponte:** o botão do alto (🟢 / 💤) fica em cima do **✕** da conversa e de parte do aviso "não está aqui agora". Com duas Muses o botão é mais largo e cobre o ✕ inteiro. No celular não há tecla Esc: consertar antes do teste da Etapa 3B.
 
 ## Teste no celular da Etapa 3B (depois de publicar a ponte)
@@ -59,6 +60,7 @@ Nada disto para a fila.
 | Fazer os dois testes no celular (listas acima) | o da Etapa 2 já pode; o da 3B depois de publicar | fechar a P1.6, a P2.11 e a P3.15 |
 | **Decidir se quer visitas**: variável `VISITAS` = `1` no painel da Cloudflare. Sem ela, quem não tem chave passeia sozinho. Amigo: chave `AMIGO_NOME` em `/chaves` | depois de publicar a ponte | P5.3 |
 | Abrir o jardim no computador e no celular ao mesmo tempo: um vê o outro andar? | depois de publicar a ponte | P5.3 |
+| Depois de publicar: olhar **Metrics** no painel da Cloudflare (pedidos por dia, longe do limite) e trocar qualquer chave que tenha mandado por engano | depois de publicar a ponte | P5.5 |
 | Imagem da Aiko, em `referencias/avatar-aiko.jpg` | quando puder | P4.2 |
 | Modelo da Lucy (e depois o da Aiko): [guia](docs/GUIA-MODELO-LUCY.md) | quando puder | P2.10 e P4.4 |
 

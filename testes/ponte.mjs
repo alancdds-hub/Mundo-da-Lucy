@@ -13,13 +13,14 @@ async function turno(quem, corpo = {}) {
 }
 
 // Um navegador de mentira: guarda tudo o que o jardim recebe.
-async function abrirJardim(chave = CHAVES.alan) {
-  const ws = new WebSocket(`${ponte.endereco.replace('http', 'ws')}/v1/mundo`);
+// ip: de onde finge vir (só a ponte de teste aceita; na Cloudflare este cabeçalho é dela).
+async function abrirJardim(chave = CHAVES.alan, ip = null) {
+  const ws = new WebSocket(`${ponte.endereco.replace('http', 'ws')}/v1/mundo`, ip ? { headers: { 'cf-connecting-ip': ip } } : undefined);
   const chegou = [];
   ws.onmessage = (e) => chegou.push(e.data === 'pong' ? { tipo: 'pong' } : JSON.parse(e.data));
   let fechou = null;
   ws.onclose = (e) => { fechou = e.code; };
-  await new Promise((r) => { ws.onopen = r; });
+  await new Promise((r, recusar) => { ws.onopen = r; ws.onerror = () => recusar(new Error('conexão recusada')); });
   const mandar = (m) => ws.send(typeof m === 'string' ? m : JSON.stringify(m));
   if (chave) mandar({ tipo: 'entrar', chave });
   // Espera chegar uma mensagem que sirva; as já vistas não contam de novo.
@@ -31,7 +32,7 @@ async function abrirJardim(chave = CHAVES.alan) {
     }
     throw new Error(`não chegou; na fila: ${JSON.stringify(chegou)}`);
   }
-  return { mandar, ate, chegou, fechar: () => ws.close(), get fechou() { return fechou; } };
+  return { mandar, ate, chegou, fechar: () => ws.close(), get fechou() { return fechou; }, get aberto() { return ws.readyState === 1; } };
 }
 const pedido = (tipo, muse = 'lucy') => (m) => m.tipo === 'pedido' && m.muse === muse && m.pedido.tipo === tipo;
 
@@ -296,17 +297,55 @@ const CASOS = {
     visita.fechar();
   },
 
-  async 'jardim cheio: a visita fica de fora, o dono entra'() {
-    const dentro = [await abrirJardim(CHAVES.joao)];
+  async 'jardim cheio: visitas não ocupam o lugar do amigo, o dono entra sempre'() {
+    const dentro = [];
     for (let i = 0; i < 3; i++) dentro.push(await abrirJardim(null));
-    for (const visita of dentro.slice(1)) visita.mandar({ tipo: 'entrar', visita: true });
+    for (const visita of dentro) visita.mandar({ tipo: 'entrar', visita: true });
     for (const j of dentro) await j.ate((m) => m.tipo === 'ola');
     const demais = await abrirJardim(null);
     demais.mandar({ tipo: 'entrar', visita: true });
     await demais.ate((m) => m.tipo === 'cheio');
+    await espera(200);
+    const amigo = await abrirJardim(CHAVES.joao);
+    await amigo.ate((m) => m.tipo === 'ola');
+    dentro.push(amigo);
     const alan = await abrirJardim();
     await alan.ate((m) => m.tipo === 'ola');
     for (const j of [...dentro, alan]) j.fechar();
+    await espera(200);
+  },
+
+  async 'sem chave, poucas conexões da mesma casa'() {
+    const estranhos = [];
+    for (let i = 0; i < 4; i++) estranhos.push(await abrirJardim(null));
+    await assert.rejects(abrirJardim(null), /recusada/);
+    estranhos.pop().fechar();
+    await espera(200);
+    const alan = await abrirJardim(); // com lugar, entra; com chave, deixa de contar
+    await alan.ate((m) => m.tipo === 'ola');
+    assert.ok(!alan.chegou.concat(await alan.ate((m) => m.tipo === 'anfitriao')).some((m) => JSON.stringify(m).includes('127.0.0.1')));
+    for (const j of [...estranhos, alan]) j.fechar();
+    await espera(200);
+  },
+
+  async 'no IPv6, a casa é o começo do endereço'() {
+    const abertas = [];
+    for (let i = 1; i <= 4; i++) abertas.push(await abrirJardim(null, `2001:db8:1:2::${i}`));
+    await assert.rejects(abrirJardim(null, '2001:0db8:0001:0002:aaaa:bbbb:cccc:dddd'));
+    abertas.push(await abrirJardim(null, '2001:db8:1:3::1'));
+    for (const j of abertas) j.fechar();
+    await espera(200);
+  },
+
+  async 'estranhos de várias casas enchem o jardim e o Alan ainda entra'() {
+    const estranhos = [];
+    for (let i = 0; i < 20; i++) estranhos.push(await abrirJardim(null, `203.0.113.${i}`));
+    const alan = await abrirJardim();
+    await alan.ate((m) => m.tipo === 'ola');
+    // A ponte de teste demora a derrubar o fio; aqui basta que a mais antiga tenha recebido a ordem de fechar.
+    for (let i = 0; i < 100 && estranhos[0].aberto; i++) await espera(20);
+    assert.deepEqual(estranhos.map((j) => j.aberto), [false, ...Array(19).fill(true)], 'sai só a mais antiga');
+    for (const j of [...estranhos, alan]) j.fechar();
     await espera(200);
   },
 
@@ -328,6 +367,8 @@ const CASOS = {
     assert.match(diario, /Lucy disse a você: “Entrei por outra porta!”/);
     assert.ok((await chamar({ id: 4, method: 'tools/call', params: { name: 'apagar_tudo' } })).corpo.error);
     assert.ok((await chamar({ id: 5, method: 'constructor' })).corpo.error);
+    assert.ok((await chamar({ id: 6, method: 'tools/call', params: { name: 'constructor' } })).corpo.error);
+    assert.ok((await chamar({ id: 7, method: 'tools/call', params: null })).corpo.error);
     assert.equal((await chamar(fala, '/mcp/lucy.errada', null)).status, 401);
     assert.equal((await chamar(fala, '/mcp', CHAVES.alan)).status, 403);
   },
@@ -335,8 +376,12 @@ const CASOS = {
   async 'enxurrada e mensagem gigante'() {
     const jardim = await abrirJardim();
     await jardim.ate((m) => m.tipo === 'ola');
-    for (let i = 0; i < 60; i++) jardim.mandar({ tipo: 'fez', nome: 'pulou' });
+    for (let i = 0; i < 60; i++) jardim.mandar({ tipo: 'fez', nome: 'amanheceu' });
     await jardim.ate((m) => m.tipo === 'devagar');
+    await espera(300);
+    const diario = await (await fetch(`${ponte.endereco}/v1/diario`, { headers: { authorization: `Bearer ${CHAVES.alan}` } })).text();
+    const entraram = Number(/amanhecer no jardim \((\d+) vezes\)/.exec(diario)?.[1]);
+    assert.ok(entraram >= 15 && entraram < 30, `o resto não foi ignorado: ${entraram}`);
     jardim.mandar({ tipo: 'dito', para: 'lucy', texto: 'x'.repeat(5000) });
     for (let i = 0; i < 100 && !jardim.fechou; i++) await espera(50);
     assert.equal(jardim.fechou, 1009);
