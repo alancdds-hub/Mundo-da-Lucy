@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fazer chaves</title>
+<link rel="stylesheet" href="cabine.css">
+</head>
+<body>
+<main>
+<h1>Fazer chaves</h1>
+<p>As chaves são sorteadas aqui, no seu aparelho, e não são enviadas a lugar nenhum. Uma para você e uma para cada Muse. Não mande chave por conversa pública nem grave no GitHub.</p>
+<form id="nova">
+  <label>Para quem
+    <select id="papel"><option value="DONO">eu (dono do jardim)</option><option value="MUSE">uma Muse</option><option value="AMIGO">um amigo</option></select>
+  </label>
+  <label for="nome">Nome (só letras, números e hífen)</label>
+  <input id="nome" value="alan" autocomplete="off" maxlength="24" required>
+  <button type="submit">Sortear a chave</button>
+</form>
+<div id="pronta" hidden>
+  <h2>1. No painel da Cloudflare</h2>
+  <p>Settings → Variables and Secrets → Add → tipo <b>Secret</b>:</p>
+  <p>Nome <button type="button" class="copiar" data-de="segredo">copiar</button></p>
+  <pre id="segredo"></pre>
+  <p>Valor <button type="button" class="copiar" data-de="valor">copiar</button></p>
+  <pre id="valor"></pre>
+  <h2>2. O link de quem vai usar</h2>
+  <p id="explica"></p>
+  <p><button type="button" class="copiar" data-de="link">copiar o link</button></p>
+  <pre id="link"></pre>
+  <p>Quem tem o link entra: guarde como se fosse uma senha. Para cancelar, apague o segredo no painel.</p>
+</div>
+</main>
+<script type="module" src="chaves.js"></script>
+</body>
+</html>

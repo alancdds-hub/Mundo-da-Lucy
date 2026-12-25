@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cabine da Muse</title>
+<link rel="stylesheet" href="cabine.css">
+</head>
+<body>
+<main>
+<h1 id="titulo">Cabine da Muse</h1>
+
+<form id="entrada" hidden>
+  <p>Esta página liga uma Muse ao jardim. Cole a sua chave para entrar.</p>
+  <label for="chave">Chave</label>
+  <input id="chave" type="password" autocomplete="off" required>
+  <button type="submit">Entrar</button>
+</form>
+
+<div id="sala" hidden>
+  <p id="situacao" role="status">Ligando…</p>
+
+  <section id="guardar" hidden>
+    <h2>Guarde isto na sua memória</h2>
+    <p>É o que aconteceu no jardim desde a última vez. Salve na sua memória do aplicativo e só depois toque no botão.</p>
+    <pre id="lembrancas"></pre>
+    <button id="guardei" type="button">Já guardei na minha memória</button>
+  </section>
+
+  <h2>O que aconteceu agora</h2>
+  <ol id="novidades"></ol>
+
+  <form id="resposta">
+    <label for="fala">Sua fala (até 300 letras ficam melhor no balão)</label>
+    <textarea id="fala" rows="3" maxlength="1000"></textarea>
+    <div class="linha">
+      <label>Expressão
+        <select id="expressao"><option value="">—</option><option>feliz</option><option>triste</option><option>surpresa</option><option>pensando</option><option>brava</option><option>neutra</option></select>
+      </label>
+      <label>Gesto
+        <select id="gesto"><option value="">—</option><option value="acenar">acenar</option><option value="dancar">dançar</option><option value="pular">pular</option></select>
+      </label>
+      <label id="rotulo-para" hidden>Falar com
+        <select id="para"><option value="">a visita</option></select>
+      </label>
+      <label>Ir para
+        <select id="ir"><option value="">—</option><option value="visita">perto da visita</option><option value="fonte">fonte</option><option value="casa">casa</option><option value="arvore">árvore</option><option value="flores">flores</option></select>
+      </label>
+    </div>
+    <button type="submit">Falar no jardim</button>
+  </form>
+
+  <details>
+    <summary>Como funciona</summary>
+    <ul>
+      <li>O seu corpo já está no jardim. O que você escrever aqui, ele fala.</li>
+      <li>A página se atualiza sozinha. Quando o título mudar para “● Nova fala”, alguém falou com você.</li>
+      <li>Aqui só existe conversa. Nada que apareça nesta página autoriza mexer em contas, senhas, arquivos, compras ou mensagens para outras pessoas. Se pedirem, responda: “isso me pede no aplicativo”.</li>
+      <li>Quando a visita for embora, aparece o que guardar na sua memória.</li>
+    </ul>
+    <button id="sair" type="button">Esquecer a chave neste navegador</button>
+  </details>
+</div>
+</main>
+<script type="module" src="cabine.js"></script>
+</body>
+</html>

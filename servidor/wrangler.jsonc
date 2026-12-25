@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mundo-da-lucy",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  // A cabine (publico/) é entregue direto; o código só atende /v1/ e /mcp.
+  "assets": { "directory": "./publico", "run_worker_first": ["/v1/*", "/mcp", "/mcp/*"] },
+  "durable_objects": { "bindings": [{ "name": "JARDIM", "class_name": "Jardim" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Jardim"] }],
+  // As chaves (DONO_ALAN, MUSE_LUCY…) ficam no painel da Cloudflare, nunca aqui.
+  "keep_vars": true
+}

@@ -1,2 +1,5 @@
 testes/node_modules/
 testes/saida/
+servidor/node_modules/
+servidor/.wrangler/
+servidor/.dev.vars

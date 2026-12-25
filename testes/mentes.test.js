@@ -14,7 +14,8 @@ test('pedido inválido vira null', () => {
 
 test('pedido válido sai limpo', () => {
   assert.deepEqual(limparPedido({ v: 1, tipo: 'ir', x: 1, z: 2, extra: 9 }), { v: 1, tipo: 'ir', x: 1, z: 2 });
-  assert.equal(limparPedido({ v: 1, tipo: 'falar', texto: 'x'.repeat(900) }).texto.length, 500);
+  assert.equal(limparPedido({ v: 1, tipo: 'falar', texto: 'x'.repeat(1900) }).texto.length, 1000);
+  assert.equal(limparPedido({ v: 1, tipo: 'falar', texto: 'a\nb\u202ec\u2028d' }).texto, 'a b c d');
 });
 
 const dados = {
