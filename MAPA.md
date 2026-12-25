@@ -45,6 +45,7 @@
 | src/personagens/boneco.js | Corpo feito em código, com as animações (contrato "Corpo") |
 | testes/fumaca.mjs | Abre a página sem tela em três tamanhos e confere erros e orçamento |
 | testes/vrm.mjs | Testa o corpo .vrm com o modelo de exemplo (`node vrm.mjs`) |
+| testes/troca.mjs | Testa a troca do boneco pelo modelo, com ficha de teste (`node troca.mjs`) |
 | testes/colisao.test.js | Teste da colisão |
 | testes/fichas.test.js | Teste das fichas |
 | testes/package.json (e lock) | Dependências só dos testes |

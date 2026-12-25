@@ -3,21 +3,22 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P2.9 — Trocar o boneco pelo modelo sem travar
+ESTADO: LIVRE
+PARTE: P2.11 — Fechar a Etapa 2
 ESFORCO: Médio
-BASE: 46e02f7
-ARQUIVOS: src/personagens/corpo.js, muse.js, placa.js, src/config.js, testes/
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **2 — Lucy 3D** ([fila](FILA.md))
 
 ## Próximo passo exato
-Fazer a P2.9 seguindo [docs/obra/P2.9.md](docs/obra/P2.9.md). O modelo de exemplo não vai para o repositório: baixar de novo para `testes/saida/amostra.vrm` (endereço na [P2.8](docs/obra/P2.8.md)).
+Fazer a P2.11 seguindo [docs/obra/P2.11.md](docs/obra/P2.11.md) (a P2.10 espera o arquivo do Alan).
 
 ## Última sessão
-- **P2.8 — Corpo de arquivo .vrm:** novo `src/personagens/corpo-vrm.js` (peça pronta da ficha, sem mudança), biblioteca no import map e `testes/vrm.mjs`. Nada muda ainda na página: quem usa o corpo é a P2.9.
-- Testado: `npm run teste` passou (100 desenhos, 62 mil triângulos). `node vrm.mjs` passou: pés em y = 0, mesmas chaves do boneco, página normal não baixa a biblioteca. Imagens olhadas: parado, rosto, acenando, feliz, andando, lado e costas.
-- Visto e não consertado: o corpo .vrm não tem a sombra redonda no chão que o boneco tem (ver "Perguntas para o Opus").
+- **P2.9 — Trocar o boneco pelo modelo:** com `modelo` na ficha, o boneco aparece na hora, a placa conta o download e o modelo entra no mesmo lugar. Se falhar, o boneco fica. A Lucy continua sem modelo: nada muda para quem abre o site, só a versão (P2.9).
+- Testado: `npm run teste` passou; `node vrm.mjs` passou; `node troca.mjs` (novo) passou com tamanho informado, sem tamanho e com nome errado. Imagens da troca olhadas.
+- Para a P2.10: o laço da cintura usa as medidas do boneco e fica grande e à frente no modelo de exemplo; ajustar na ficha com o modelo da Lucy.
+- Visto e não consertado: o corpo .vrm não tem a sombra redonda no chão (ver "Perguntas para o Opus").
 - Defeito antigo, do boneco (P2.4): de lado, o cabelo avança sobre a testa como uma viseira.
 
 ## Pendências do Alan
