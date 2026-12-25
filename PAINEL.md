@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P7.0 — Ligar o site publicado à ponte
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: 9da75a4
+ARQUIVOS: src/config.js, index.html, testes/publicado.test.js
 
 Etapa atual: **7 — A Lucy no corpo dela** ([fila](FILA.md), [visão geral](docs/ETAPA-7.md)). A 4 espera o Alan.
 
