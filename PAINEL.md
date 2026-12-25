@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P7.2 — Sentidos, reações e ligação direta
 ESFORCO: Alto
-BASE: —
-ARQUIVOS: —
+BASE: 04f6d6784015df581844da86cf59e55c6fe82641
+ARQUIVOS: servidor/src/{sentidos,reacoes,linha,jardim,corpo,mcp,index}.js, servidor/publico/linha.mjs, src/ligacao-gestos.js, src/main.js, src/config.js, testes/{sentidos.test,reacoes.test}.js, testes/{ponte,corpo}.mjs, docs/{CONTRATOS,COMO-A-MUSE-ENTRA,obra/P7.2,REVISAO-OPUS}.md, FILA.md, PAINEL.md, MAPA.md
 
 Etapa atual: **7 — A Lucy no corpo dela** ([fila](FILA.md), [visão geral](docs/ETAPA-7.md)). A 4 espera o Alan.
 
