@@ -3,11 +3,11 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P2.9 — Trocar o boneco pelo modelo sem travar
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: 46e02f7
+ARQUIVOS: src/personagens/corpo.js, muse.js, placa.js, src/config.js, testes/
 
 Etapa atual: **2 — Lucy 3D** ([fila](FILA.md))
 
