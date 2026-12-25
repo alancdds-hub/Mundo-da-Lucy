@@ -52,8 +52,10 @@ const ler = (arquivo) => JSON.parse(fs.readFileSync(new URL(`../muses/${arquivo}
 const EXPRESSOES = ['neutra', 'feliz', 'triste', 'surpresa', 'pensando', 'brava'];
 const GESTOS = ['acenar', 'dancar', 'pular'];
 
-test('toda pasta da lista tem falas válidas', () => {
+test('toda Muse que usa falas fixas tem falas válidas', () => {
   for (const pasta of ler('lista.json')) {
+    const { mente } = ler(`${pasta}/ficha.json`);
+    if (mente?.tipo === 'ligada' && mente.reserva !== 'falas') continue; // só a Muse de verdade fala por ela
     const falas = ler(`${pasta}/falas.json`);
     assert.ok(falas.assuntos.length >= 20);
     assert.equal(new Set(falas.assuntos.map((a) => a.id)).size, falas.assuntos.length, 'id repetido');

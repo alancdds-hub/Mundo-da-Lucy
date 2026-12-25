@@ -10,7 +10,7 @@ const ENTRE_CHEGADAS = 600000; // "chegou perto" no máximo a cada 10 minutos po
 
 // aoMudar(): mudou a ligação ou a presença de alguém. aoFalarDepois(id, texto): fala que chegou durante uma queda.
 export function criarPonte({ endereco, chave, aoMudar = () => {}, aoFalarDepois = () => {}, Conexao = globalThis.WebSocket }) {
-  const destinos = new Map(); // muse → enviar(pedido) do corpo dela
+  const destinos = new Map(); // muse → enviar(pedido, para) do corpo dela; para: a outra Muse, se a fala é entre elas
   const muses = new Map(); // muse → { ligada, faltam }
   const porConfirmar = new Map(); // ref → mensagem ainda não recebida pela ponte
   const relogios = new Map(); // muse → fim do "pensando" que mostramos por conta própria
@@ -67,13 +67,13 @@ export function criarPonte({ endereco, chave, aoMudar = () => {}, aoFalarDepois 
       muses.set(muse, { ...muses.get(muse), faltam });
       aoMudar();
     },
-    pedido({ muse, pedido, id }) {
+    pedido({ muse, pedido, para, id }) {
       const limpo = limparPedido(pedido);
       if (!limpo) return;
       if (id) ultimaFala = Math.max(ultimaFala, id);
       if (limpo.tipo === 'pensando') return pensando(muse, limpo.ativo);
       if (relogios.has(muse)) pensando(muse, false); // antes do pedido, senão apaga a expressão que ela pediu
-      destinos.get(muse)?.(limpo);
+      destinos.get(muse)?.(limpo, muses.has(para) ? para : null);
     },
     recebido({ ref, ligada }) {
       const { para } = porConfirmar.get(ref) ?? {};

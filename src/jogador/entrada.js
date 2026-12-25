@@ -5,6 +5,8 @@ const GIRO_MOUSE = 0.004; // radianos por pixel
 const GIRO_TOQUE = 0.006;
 const ZOOM_RODA = 0.004; // metros por unidade da roda do mouse
 const RAIO_JOYSTICK = 56; // pixels
+const TOQUE_RAPIDO = 300; // ms; e quase sem arrastar
+const TOQUE_PARADO = 10; // pixels
 
 // event.code é a posição física da tecla: WASD funciona em qualquer layout.
 const TECLAS = {
@@ -19,7 +21,9 @@ export function criarEntrada(tela) {
   const joystick = { id: null, origemX: 0, origemY: 0, x: 0, y: 0 };
   const olhar = { id: null, x: 0, y: 0, giro: 0 };
   // Reaproveitado a cada leitura. giroX, giroY e zoom acumulam até alguém ler.
-  const intencao = { lado: 0, frente: 0, giroX: 0, giroY: 0, zoom: 0, tocou: false };
+  const intencao = { lado: 0, frente: 0, giroX: 0, giroY: 0, zoom: 0, tocou: false, toque: null };
+  const inicios = new Map(); // ponteiro → onde e quando começou
+  let toque = null; // toque rápido num ponto da tela, desde a última leitura
   let tocou = false; // tecla de andar ou joystick desde a última leitura, mesmo sem arrastar
   const soma = { giroX: 0, giroY: 0, zoom: 0 };
   let ativa = true;
@@ -63,10 +67,11 @@ export function criarEntrada(tela) {
   tela.addEventListener('contextmenu', (e) => e.preventDefault());
 
   tela.addEventListener('pointerdown', (e) => {
-    const toque = e.pointerType === 'touch';
-    if (!ativa || (!toque && e.button !== 0)) return;
+    const dedo = e.pointerType === 'touch';
+    if (!ativa || (!dedo && e.button !== 0)) return;
+    inicios.set(e.pointerId, { x: e.clientX, y: e.clientY, hora: e.timeStamp });
 
-    if (toque && e.clientX < window.innerWidth / 2) {
+    if (dedo && e.clientX < window.innerWidth / 2) {
       if (joystick.id !== null) return;
       joystick.id = e.pointerId;
       joystick.origemX = e.clientX;
@@ -81,7 +86,7 @@ export function criarEntrada(tela) {
       olhar.id = e.pointerId;
       olhar.x = e.clientX;
       olhar.y = e.clientY;
-      olhar.giro = toque ? GIRO_TOQUE : GIRO_MOUSE;
+      olhar.giro = dedo ? GIRO_TOQUE : GIRO_MOUSE;
     }
     tela.setPointerCapture(e.pointerId);
   });
@@ -107,6 +112,10 @@ export function criarEntrada(tela) {
   });
 
   function soltarPonteiro(e) {
+    const inicio = inicios.get(e.pointerId);
+    inicios.delete(e.pointerId);
+    if (e.type === 'pointerup' && inicio && e.timeStamp - inicio.hora < TOQUE_RAPIDO
+      && Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) < TOQUE_PARADO) toque = { x: e.clientX, y: e.clientY };
     if (e.pointerId === joystick.id) soltarJoystick();
     if (e.pointerId === olhar.id) olhar.id = null;
   }
@@ -137,6 +146,8 @@ export function criarEntrada(tela) {
     soma.giroX = soma.giroY = soma.zoom = 0;
     intencao.tocou = tocou;
     tocou = false;
+    intencao.toque = toque;
+    toque = null;
     return intencao;
   }
 

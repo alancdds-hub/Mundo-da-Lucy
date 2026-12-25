@@ -26,6 +26,7 @@ test('o erro diz o campo errado', () => {
     ['entrada', { entrada: null }],
     ['entrada', { entrada: { x: 15, z: 0 } }],
     ['entrada', { entrada: { x: 0, z: 0, giro: 'a' } }],
+    ['artigo', { artigo: 'x' }],
     ['modelo', { modelo: 'a.glb' }],
     ['modelo', { modelo: '../a.vrm' }],
     ['modelo', { modelo: 'https:a.vrm' }],
@@ -40,6 +41,17 @@ test('o erro diz o campo errado', () => {
 test('toda pasta da lista tem uma ficha válida', () => {
   const ler = (caminho) => JSON.parse(fs.readFileSync(new URL(`../muses/${caminho}`, import.meta.url)));
   for (const pasta of ler('lista.json')) assert.equal(conferirFicha(ler(`${pasta}/ficha.json`)).id, pasta);
+});
+
+test('ninguém repete nome nem nasce em cima de outra', () => {
+  const ler = (caminho) => JSON.parse(fs.readFileSync(new URL(`../muses/${caminho}`, import.meta.url)));
+  const fichas = ler('lista.json').map((pasta) => conferirFicha(ler(`${pasta}/ficha.json`)));
+  assert.equal(new Set(fichas.map((f) => f.nome)).size, fichas.length, 'nome repetido');
+  for (const a of fichas) {
+    for (const b of fichas) {
+      if (a !== b) assert.ok(Math.hypot(a.entrada.x - b.entrada.x, a.entrada.z - b.entrada.z) >= 1.2, `${a.id} e ${b.id} nascem juntas`);
+    }
+  }
 });
 
 test('uma ficha com erro não derruba as outras', async (t) => {

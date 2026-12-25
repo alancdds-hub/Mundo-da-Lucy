@@ -28,16 +28,17 @@ export function criarBotoes({ aoChamar, aoIr }) {
   };
   const chamar = botao('botao-chamar', aoChamar);
   const ir = botao('botao-ir', aoIr);
-  ir.textContent = '🚶 Ir até ela';
   document.body.appendChild(caixa);
   let oferecido = null;
 
-  // nome: de quem os botões falam; null esconde.
-  function mostrar(nome) {
-    if (nome === oferecido) return;
-    oferecido = nome;
-    caixa.hidden = nome === null;
-    if (nome !== null) chamar.textContent = `🐾 Vem cá, ${nome}`;
+  // quem: { nome, artigo } de quem os botões falam; null esconde.
+  function mostrar(quem) {
+    if (quem === oferecido) return;
+    oferecido = quem;
+    caixa.hidden = quem === null;
+    if (!quem) return;
+    chamar.textContent = `🐾 Vem cá, ${quem.nome}`;
+    ir.textContent = `🚶 Ir até ${quem.artigo === 'o' ? 'ele' : 'ela'}`;
   }
 
   return { mostrar };

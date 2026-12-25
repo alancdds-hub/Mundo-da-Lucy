@@ -6,10 +6,12 @@ import { suavizarAngulo } from './comum/numeros.js';
 
 const PERTO = 2.5; // metros: vira o alvo da conversa
 const LONGE = 3.5; // deixa de ser (a folga evita o botão piscando)
+const TROCA = 0.6; // quanto mais perto a outra precisa estar para o botão mudar de dona
 const CONFORTO = 1.7; // mais longe que isto, ela chega perto ao abrir a conversa
 const ENTRE_CUMPRIMENTOS = 60000; // ms, por Muse
 
-export function criarLigacaoDaConversa({ muses, visitante, entrada, tela, camera, tapaVisao }) {
+// escolhida(): a Muse em que a pessoa tocou, ou null.
+export function criarLigacaoDaConversa({ muses, visitante, entrada, tela, camera, tapaVisao, escolhida }) {
   const cumprimentados = new Map(); // muse → hora do último "perto"
   let alvo = null;
   let com = null; // quem está na conversa aberta
@@ -46,8 +48,10 @@ export function criarLigacaoDaConversa({ muses, visitante, entrada, tela, camera
   }
 
   function procurarAlvo() {
+    const tocada = escolhida();
+    if (tocada?.temMente && distancia(tocada) <= (tocada === alvo ? LONGE : PERTO)) return tocada;
     let achado = alvo && distancia(alvo) <= LONGE ? alvo : null;
-    let menor = PERTO;
+    let menor = achado ? Math.min(PERTO, distancia(alvo) - TROCA) : PERTO; // a folga evita o botão trocando sem parar
     for (const muse of muses) {
       if (!muse.temMente) continue;
       const d = distancia(muse);
@@ -68,7 +72,7 @@ export function criarLigacaoDaConversa({ muses, visitante, entrada, tela, camera
     alvo.avisar(mensagem('perto', { quem: 'visitante' }));
   }
 
-  const mostrarBotao = () => conversa.mostrarBotao(alvo?.nome ?? null, alvo?.ligada ?? true);
+  const mostrarBotao = () => conversa.mostrarBotao(alvo, alvo?.ligada ?? true);
 
   function atualizar(dt) {
     if (com) {
@@ -86,7 +90,11 @@ export function criarLigacaoDaConversa({ muses, visitante, entrada, tela, camera
   return {
     atualizar,
     get aberta() { return conversa.aberta; },
-    aoFalar: (muse, texto) => conversa.receber(muse.nome, texto),
+    // para: a outra Muse, quando a fala é entre elas; aparece nas duas conversas.
+    aoFalar(muse, texto, para) {
+      if (!para) return conversa.receber(muse.nome, texto);
+      for (const { nome } of [muse, para]) conversa.receber(nome, `${muse.nome} para ${para.nome}: ${texto}`);
+    },
     aoPensar: (muse, ativo) => conversa.pensando(ativo, muse.nome),
     // A ligação de alguém mudou: o botão troca entre conversar e deixar recado.
     aoMudarLigacao: mostrarBotao,

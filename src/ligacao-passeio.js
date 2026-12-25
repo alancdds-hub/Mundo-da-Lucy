@@ -8,7 +8,7 @@ const FORA_DA_TELA = 100; // metros a mais na conta de quem não aparece
 
 // aoChamar(muse) e aoIr(muse): o visitante chamou alguém ou foi até alguém.
 export function criarLigacaoDoPasseio({
-  muses, visitante, colisao, camera, conversaAberta, aoChamar = () => {}, aoIr = () => {},
+  muses, visitante, colisao, camera, conversaAberta, escolhida, aoChamar = () => {}, aoIr = () => {},
 }) {
   const visao = new THREE.Frustum();
   const matriz = new THREE.Matrix4();
@@ -40,6 +40,8 @@ export function criarLigacaoDoPasseio({
   // Fora da tela também serve: atrás da casa é justamente quando faz falta chamar.
   function escolher() {
     visao.setFromProjectionMatrix(matriz.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    const tocada = escolhida();
+    if (tocada && distancia(tocada) > JA_ESTA_PERTO) return tocada;
     let achado = null;
     let menor = Infinity;
     for (const muse of muses) {
@@ -57,7 +59,7 @@ export function criarLigacaoDoPasseio({
   // Chamar depois de desenhar o quadro: usa a câmera já no lugar.
   function atualizar() {
     alvo = conversaAberta() ? null : escolher();
-    botoes.mostrar(alvo?.nome ?? null);
+    botoes.mostrar(alvo);
   }
 
   return { atualizar };

@@ -88,12 +88,13 @@ export async function criarMuse({
   const { irPara, irPertoDe, parar } = passeio;
 
   // O que a mente pede.
-  function executar(pedido) {
+  // para: id de com quem ela fala, quando é outra Muse.
+  function executar(pedido, para = null) {
     const { corpo } = muse;
     if (pedido.tipo === 'falar') {
       falaResta = limitar(pedido.texto.length * SEGUNDOS_POR_LETRA, 1.2, 6);
       corpo.falar(true);
-      aoFalar?.(muse, pedido.texto, falaResta);
+      aoFalar?.(muse, pedido.texto, falaResta, para);
     } else if (pedido.tipo === 'pensando') {
       // Uma fala nova corta a anterior, senão o fim dela desfaz a cara de pensar.
       if (pedido.ativo) {
@@ -106,7 +107,8 @@ export async function criarMuse({
       if (pedido.lugar === 'visita') visita && irPertoDe(visita.posicao);
       else {
         const ponto = pedido.lugar ? Object.hasOwn(lugares, pedido.lugar) && lugares[pedido.lugar] : pedido;
-        if (ponto && Math.hypot(ponto.x, ponto.z) <= ATE_ONDE_A_MENTE_MANDA) irPara(ponto);
+        // Lugar ocupado (a outra já está lá): fica ao lado.
+        if (ponto && Math.hypot(ponto.x, ponto.z) <= ATE_ONDE_A_MENTE_MANDA) irPara(ponto) || irPertoDe(ponto);
       }
     } else if (pedido.tipo === 'parar') parar();
     else if (pedido.tipo === 'gesto') corpo.gesto(pedido.nome);
@@ -177,7 +179,7 @@ export async function criarMuse({
   }
 
   const muse = {
-    id: ficha.id, nome: ficha.nome, corpo, posicao, colisor, estado: 'parado',
+    id: ficha.id, nome: ficha.nome, artigo: ficha.artigo, corpo, posicao, colisor, estado: 'parado',
     temMente: false, executar, avisar, irPara, irPertoDe, parar, virarPara, atualizar,
     // De perto a placa encolhe, para não cobrir a tela.
     // A mente está do outro lado agora? Falas fixas estão sempre.
@@ -189,9 +191,9 @@ export async function criarMuse({
       placa.scale.set(0.8, 0.3, 1).multiplyScalar(limitar(distancia / PLACA_INTEIRA, 0.4, 1));
     },
   };
-  const mente = await criarMente(ficha, pasta, (m) => {
+  const mente = await criarMente(ficha, pasta, (m, para) => {
     const pedido = limparPedido(m);
-    if (pedido) executar(pedido);
+    if (pedido) executar(pedido, para);
   }, { ponte, falasFixas });
   muse.temMente = mente !== null;
   if (ficha.modelo) fila = fila.then(trazerModelo);

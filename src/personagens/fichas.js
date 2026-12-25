@@ -15,8 +15,9 @@ export function conferirFicha(dados) {
 
   if (dados?.versao !== 1) throw erro('versao inválida');
   if (!id) throw erro('id inválido');
-  const { nome, altura, entrada, modelo = null } = dados;
+  const { nome, artigo = 'a', altura, entrada, modelo = null } = dados;
   if (typeof nome !== 'string' || !NOME.test(nome) || !nome.trim()) throw erro('nome inválido');
+  if (artigo !== 'a' && artigo !== 'o') throw erro('artigo inválido');
   if (!numeroEntre(altura, 0.5, 2.5)) throw erro('altura inválida');
   const { x, z, giro = 0 } = entrada ?? {};
   const noJardim = (v) => numeroEntre(v, -LIMITE_ENTRADA, LIMITE_ENTRADA);
@@ -25,6 +26,7 @@ export function conferirFicha(dados) {
 
   return {
     ...dados,
+    artigo,
     entrada: { x, z, giro },
     modelo,
     boneco: dados.boneco ?? {},

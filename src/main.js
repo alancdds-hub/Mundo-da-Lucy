@@ -15,6 +15,7 @@ import { criarLigacaoDoPasseio } from './ligacao-passeio.js';
 import { criarLigacaoDosGestos } from './ligacao-gestos.js';
 import { criarLigacaoDaPonte } from './ligacao-ponte.js';
 import { criarLembrancas } from './ligacao-lembrancas.js';
+import { criarEscolha } from './ligacao-escolha.js';
 import { criarBaloes } from './interface/balao.js';
 import { PONTE, VERSAO, VISITANTE } from './config.js';
 
@@ -105,23 +106,30 @@ function iniciar(renderizador) {
   const entrada = criarEntrada(renderizador.domElement);
   const medir = criarMedidor(renderizador);
   const muses = []; // enche quando as fichas chegam
+  const escolha = criarEscolha({ muses, camera });
+  const escolhida = () => escolha.escolhida;
   const conversa = criarLigacaoDaConversa({
-    muses, visitante, entrada, tela: renderizador.domElement, camera: terceiraPessoa, tapaVisao,
+    muses, visitante, entrada, tela: renderizador.domElement, camera: terceiraPessoa, tapaVisao, escolhida,
   });
   const baloes = criarBaloes();
   const ligacao = criarLigacaoDaPonte({ endereco: enderecoDaPonte, muses, conversa });
   const lugares = Object.assign({}, ...objetos.map((o) => o.lugares));
   const lembrancas = criarLembrancas({ ponte: ligacao.ponte, visitante, lugares });
   const passeio = criarLigacaoDoPasseio({
-    muses, visitante, colisao, camera, conversaAberta: () => conversa.aberta, aoChamar: lembrancas.chamou, aoIr: lembrancas.foiAte,
+    muses, visitante, colisao, camera, escolhida, conversaAberta: () => conversa.aberta, aoChamar: lembrancas.chamou, aoIr: lembrancas.foiAte,
   });
   const gestos = criarLigacaoDosGestos({
     muses, visitante, camera: terceiraPessoa, conversaAberta: () => conversa.aberta, aoFazer: lembrancas.fezGesto,
   });
   // O que um Muse diz vai para o painel e para o balão.
   const aoMuse = {
-    aoFalar(muse, texto, segundos) {
-      conversa.aoFalar(muse, texto);
+    aoFalar(muse, texto, segundos, para) {
+      const outra = muses.find((m) => m.id === para);
+      if (outra) {
+        muse.virarPara(outra.posicao);
+        outra.virarPara(muse.posicao);
+      }
+      conversa.aoFalar(muse, texto, outra);
       baloes.mostrar(muse.id, texto, segundos + TEMPO_DE_LEITURA);
     },
     aoPensar(muse, ativo) {
@@ -137,7 +145,9 @@ function iniciar(renderizador) {
   renderizador.setAnimationLoop(() => {
     // Teto de 0,25 s: depois de uma pausa longa o visitante não dá um salto.
     const dt = Math.min(relogio.getDelta(), 0.25);
-    const { lado, frente, giroX, giroY, zoom, tocou } = entrada.ler();
+    const { lado, frente, giroX, giroY, zoom, tocou, toque } = entrada.ler();
+    if (toque) escolha.tocar(toque.x, toque.y);
+    escolha.atualizar(dt);
     if (tocou) visitante.parar();
     if (giroX || giroY) seguirRumo = false; // quem arrasta manda na câmera
     if (!visitante.andandoSozinho) seguirRumo = true;

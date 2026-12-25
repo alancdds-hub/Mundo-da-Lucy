@@ -12,7 +12,7 @@ function criar(tag, propriedades, pai) {
 export function criarConversa({ aoEnviar, aoAbrir, aoFechar }) {
   const historicos = new Map(); // nome → [{ de, texto }]
   const pensandoAgora = new Set();
-  let oferecido = null; // nome no botão
+  let oferecido = null; // de quem o botão fala: { nome, artigo }
   let presente = true; // a mente dela está ligada?
   let atual = null; // nome de quem está na conversa aberta
 
@@ -55,13 +55,15 @@ export function criarConversa({ aoEnviar, aoAbrir, aoFechar }) {
 
   function atualizarBotao() {
     botao.hidden = !oferecido || atual !== null;
-    if (oferecido) botao.textContent = presente ? `💬 Conversar com a ${oferecido}` : `✉️ Recado para a ${oferecido}`;
+    if (!oferecido) return;
+    const quem = `${oferecido.artigo} ${oferecido.nome}`;
+    botao.textContent = presente ? `💬 Conversar com ${quem}` : `✉️ Recado para ${quem}`;
   }
 
-  // ligada: false quando a Muse não está do outro lado; o que se escreve vira recado.
-  function mostrarBotao(nome, ligada = true) {
-    if (nome === oferecido && ligada === presente) return;
-    oferecido = nome;
+  // quem: { nome, artigo } ou null. ligada: false quando a Muse não está do outro lado; o que se escreve vira recado.
+  function mostrarBotao(quem, ligada = true) {
+    if (quem === oferecido && ligada === presente) return;
+    oferecido = quem;
     presente = ligada;
     situacao.textContent = ligada ? '' : 'não está aqui agora: deixe um recado';
     atualizarBotao();
@@ -106,7 +108,7 @@ export function criarConversa({ aoEnviar, aoAbrir, aoFechar }) {
     rolar();
   }
 
-  botao.addEventListener('click', () => abrir(oferecido));
+  botao.addEventListener('click', () => abrir(oferecido.nome));
   sair.addEventListener('click', fechar);
   window.addEventListener('keydown', (e) => e.key === 'Escape' && !e.isComposing && fechar());
   // Sem isto, tocar em "Enviar" tira o foco do campo e o teclado do celular fecha.

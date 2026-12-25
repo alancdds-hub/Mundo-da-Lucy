@@ -1,6 +1,7 @@
 // Balão de fala sobre a cabeça de cada Muse, em HTML por cima do canvas.
 // Texto entra só com textContent (docs/CONTRATOS.md, seção 5).
 import * as THREE from 'three';
+import { separar } from './separar.js';
 
 const MAXIMO = 160; // letras; o texto inteiro fica no painel
 const DISTANCIA = 20; // metros da câmera
@@ -8,7 +9,8 @@ const ACIMA_DA_CABECA = 0.35;
 const MARGEM = 8; // px das bordas
 
 export function criarBaloes() {
-  const baloes = new Map(); // id → { div, resta, largura, altura }
+  const baloes = new Map(); // id → { div, resta, largura, altura, x, y }
+  const naVez = []; // os que aparecem neste quadro
   const ponto = new THREE.Vector3();
 
   function criar(id) {
@@ -46,6 +48,7 @@ export function criarBaloes() {
 
   // Chamar depois de desenhar o quadro: usa a câmera já no lugar.
   function atualizar(camera, muses, dt) {
+    naVez.length = 0;
     for (const muse of muses) {
       const balao = baloes.get(muse.id);
       ponto.copy(muse.posicao).setY(muse.corpo.altura + ACIMA_DA_CABECA);
@@ -76,14 +79,16 @@ export function criarBaloes() {
       }
       const meia = balao.largura / 2 + MARGEM;
       const alto = topoLivre() + balao.altura + MARGEM;
-      const x = naTela
+      balao.x = naTela
         ? THREE.MathUtils.clamp((ponto.x * 0.5 + 0.5) * window.innerWidth, meia, larguraLivre() - meia)
         : larguraLivre() / 2;
-      const y = naTela
+      balao.y = naTela
         ? THREE.MathUtils.clamp((-ponto.y * 0.5 + 0.5) * window.innerHeight, alto, window.innerHeight - MARGEM)
         : alto;
-      balao.div.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
+      naVez.push(balao);
     }
+    if (naVez.length > 1) separar(naVez, topoLivre() + MARGEM);
+    for (const { div, x, y } of naVez) div.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
   }
 
   return { mostrar, atualizar };
