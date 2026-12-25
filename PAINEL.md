@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P6.8 — Ícone, prévia do link e instalar
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: bb73ce5
+ARQUIVOS: index.html, manifest.webmanifest, testes/imagens.mjs, imagens/, src/config.js
 
 Etapa atual: **6 — Vida e acabamento** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
