@@ -3,11 +3,11 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P3.1 — Mensagens e mente de falas fixas
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: 5b4faaf
+ARQUIVOS: src/mentes/mensagens.js, src/mentes/falas.js, testes/mentes.test.js, muses/lucy/falas.json
 
 Etapa atual: **3A — Conversa com falas fixas** (a Etapa 2 espera o teste no celular) ([fila](FILA.md))
 
