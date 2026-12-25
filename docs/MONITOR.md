@@ -8,6 +8,8 @@ Do repositório, ler **só** estes dois arquivos:
 
 **Regra do cache:** o endereço bruto pode mostrar cópia velha por até 5 minutos. Depois que uma conversa acabar, **esperar 5 minutos** antes de ler. Se o PAINEL.md parecer igual ao de antes da conversa, esperar mais 5 minutos e ler de novo (no máximo 2 vezes). Se continuar igual, avisar o Alan e não abrir conversa.
 
+**Parar em espera:** se o PAINEL.md mostrar `ESTADO: ESPERA`, não abrir conversa nenhuma. Copiar o "Próximo passo exato" para o Alan e parar. Linhas com `[A]` na FILA.md também esperam o Alan: não contam como próxima parte.
+
 ## 1. A conversa acabou quando aparecer UMA destas
 - A) "Em pausa: seu uso gratuito volta às HH:MM" → passo 2.
 - B) Resumo de 6 linhas: Feito / Gravado / Testado / Não testado / Teste para você / Próxima parte → passo 3.

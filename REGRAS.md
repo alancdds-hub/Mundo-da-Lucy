@@ -11,22 +11,27 @@ Quando a mensagem de uma conversa nova for `go`: a conversa anterior terminou ou
 ## Ao começar
 1. Pegar o hash da `main`: é a **base** desta conversa.
 2. Ler REGRAS.md, PAINEL.md, MAPA.md e FILA.md (pelo hash, para não vir cópia velha) e olhar os últimos commits.
-3. `ESTADO: LIVRE` no PAINEL.md: pegar **a primeira parte não concluída** da FILA.md. Uma parte por conversa.
+3. `ESTADO: LIVRE` no PAINEL.md: pegar **a primeira parte com `[ ]`** da FILA.md. Uma parte por conversa. `[A]` está esperando o Alan: pular.
 4. `ESTADO: TRAVA`: a conversa anterior parou. **Retomar a parte na hora**, seguindo [docs/regras/recuperacao.md](docs/regras/recuperacao.md). Não há prazo de espera.
-5. Gravar a trava **antes** de trabalhar, num commit só do PAINEL.md: `ESTADO: TRAVA`, `PARTE`, `ESFORCO`, `BASE` (hash da `main`), `ARQUIVOS` (os da parte), `ULTIMO_COMMIT_DA_PARTE: nenhum`. Se a gravação falhar, ler de novo: outra conversa pode ter gravado.
+5. `ESTADO: ESPERA`: nada pode andar sem o Alan ou sem o Opus. Dizer o que falta (está no "Próximo passo exato") e parar, sem gravar nada. Se a mensagem do Alan trouxer o que faltava, pôr `LIVRE` e seguir.
+6. Ler a **ficha da parte** em `docs/obra/` e o [docs/CONTRATOS.md](docs/CONTRATOS.md). Não precisa ler as outras fichas.
+7. Gravar a trava **antes** de trabalhar, num commit só do PAINEL.md: `ESTADO: TRAVA`, `PARTE`, `ESFORCO`, `BASE` (hash da `main`), `ARQUIVOS` (os da parte). Se a gravação falhar, ler de novo: outra conversa pode ter gravado.
 
 ## Durante
 - Gravar e juntar direto na `main`, sem perguntar. Sem branch nem PR.
 - Commits pequenos, com o código da parte na mensagem (`P1.2: andar com teclado`).
-- Depois de cada commit da parte, anotar o hash em `ULTIMO_COMMIT_DA_PARTE`.
+- Fazer **só o que está na ficha**. Outro defeito encontrado: anotar no PAINEL.md, não consertar junto.
+- Ficha errada ou que não encaixa: escolher a saída mais simples, seguir, e escrever uma linha em "Perguntas para o Opus" de [docs/REVISAO-OPUS.md](docs/REVISAO-OPUS.md).
+- Mudou um contrato: atualizar docs/CONTRATOS.md no mesmo commit.
+- Rodar o teste (seção 7 de docs/CONTRATOS.md) e olhar as imagens antes de gravar código (a partir da P2.1).
 - A `main` deve sempre abrir sem erro. Não gravar código pela metade que quebre a página.
 - Ler o arquivo atual antes de sobrescrever. Nunca forçar push.
 - Não mudar a ordem da fila nem as decisões registradas sem o Alan pedir.
 
 ## Ao terminar (ou se o limite da conta estiver acabando)
-1. FILA.md: marcar a parte. Se não terminou, não marcar.
+1. FILA.md: marcar a parte com `[x]`. Se só falta algo do Alan (teste, arquivo, decisão), marcar `[A]`, pôr o pedido nas pendências do PAINEL.md e **seguir com a fila**. Se não terminou, não marcar.
 2. PAINEL.md: o que foi feito, o que foi testado e como, próximo passo, pendências.
-3. Parte terminada: tirar a trava (`ESTADO: LIVRE`, `PARTE` e `ESFORCO` da próxima, demais campos `—`). Parte incompleta: **manter** `ESTADO: TRAVA` e escrever o próximo passo exato.
+3. Parte terminada: tirar a trava (`ESTADO: LIVRE`, `PARTE` e `ESFORCO` da próxima, demais campos `—`). Se não sobrou nenhuma `[ ]` que dê para fazer, ou se a próxima é do Opus: `ESTADO: ESPERA`. Parte incompleta: **manter** `ESTADO: TRAVA` e escrever o próximo passo exato.
 4. MAPA.md: registrar arquivos novos, removidos ou movidos.
 
 ## Resumo no fim de cada turno

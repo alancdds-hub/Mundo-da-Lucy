@@ -5,23 +5,31 @@
 |---|---|
 | README.md | Apresentação |
 | REGRAS.md | Revezamento entre contas |
-| PAINEL.md | Estado atual (trava) e pendências |
+| PAINEL.md | Estado atual e pendências |
 | MAPA.md | Este mapa |
 | FILA.md | Partes, em ordem |
 | ROADMAP.md | Etapas |
+| docs/obra/P?.?.md | Ficha de cada parte: o que fazer, medidas e "pronto quando" |
+| docs/CONTRATOS.md | Como as peças se encaixam, limites de desempenho, como testar |
+| docs/REVISAO-OPUS.md | Revisão e plano do Opus; perguntas para a próxima consulta |
+| docs/ETAPA-1.md | Plano da Etapa 1 |
+| docs/ETAPAS-4-A-6.md | Esboço das Etapas 3B a 6 |
+| docs/ARQUITETURA.md | Mundo para vários Muses: ideia geral e segurança |
+| docs/GUIA-MODELO-LUCY.md | Para o Alan: como fazer o modelo |
 | docs/INSTRUCOES-DO-PROJETO.md | Texto das instruções do projeto do Claude (um por conta) |
 | docs/MONITOR.md | Roteiro da IA monitora |
 | docs/regras/recuperacao.md | Como retomar uma parte com trava aberta |
-| docs/ETAPA-1.md | Plano detalhado da Etapa 1 |
-| docs/ARQUITETURA.md | Mundo para vários Muses (a partir da Etapa 2) |
-| referencias/ | Imagens: jardim e avatar da Lucy (enviadas pelo Alan) |
+| referencias/ | Imagens: jardim, avatar da Lucy e alvo da Etapa 2 (protótipo do Opus) |
 | index.html | Página e import map do Three.js |
 | estilo.css | Tela cheia, joystick, medidor de fps e aviso de carregamento |
-| src/main.js | Renderizador, câmera, loop e lista de colisores |
+| src/main.js | Renderizador, câmera, laço e lista de colisores |
 | src/mundo/ceu-chao.js | Céu, névoa, luz e gramado |
 | src/mundo/casa.js | Casa |
+| src/mundo/fonte.js | Fonte com água animada |
 | src/mundo/plantas.js | Árvore, canteiros, flores, pinheirinhos e cerca |
 | src/jogador/controles.js | Andar e olhar (teclado, mouse, toque) |
 | src/jogador/colisao.js | Impedir atravessar objetos |
-| src/mundo/fonte.js | Fonte com água animada |
 | src/personagens/marcador.js | Marcador com nome, no lugar do modelo 3D |
+
+## Para onde vai
+O mapa das peças que ainda serão construídas está na seção 2 de [docs/CONTRATOS.md](docs/CONTRATOS.md). Cada parte passa para a tabela acima o que criar, tirar ou mover.

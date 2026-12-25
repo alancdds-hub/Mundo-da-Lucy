@@ -3,41 +3,31 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P1.6 — Colisões, teste no celular e publicação
-AVISO: revisão do Opus em andamento (24/12/2026, só documentos). Não começar nenhuma parte até este aviso sair.
-ESFORCO: Alto
-BASE: 4c01fca4c5891843d9220d152fb563ff9f264bdf
-ARQUIVOS: src/jogador/colisao.js, src/jogador/controles.js, src/main.js, estilo.css
-ULTIMO_COMMIT_DA_PARTE: 616626bd9c98c0eb85c251da5b6b1fe01e221d47
+ESTADO: LIVRE
+PARTE: P2.1 — Teste automático
+ESFORCO: Médio
+BASE: —
+ARQUIVOS: —
 
-Etapa atual: **1 — Jardim andável** ([plano](docs/ETAPA-1.md))
+Etapa atual: **2 — Lucy 3D** ([fila](FILA.md))
 
 ## Próximo passo exato
-O código da P1.6 está pronto. Falta só o que depende do Alan:
-1. Ativar o GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root.
-2. Abrir no celular `https://alancdds-hub.github.io/Mundo-da-Lucy/?fps` (em pé e deitado).
-3. Conferir: abre; anda e olha; não atravessa fonte, casa, árvore, cerca nem a Lucy; 30 fps ou mais.
-
-Se passou: marcar P1.6 na FILA.md, `ESTADO: LIVRE` e `PARTE: P1.7` (Esforço: Máximo). Se não passou: corrigir o que o Alan relatar. Se a mensagem for só `go`, perguntar o resultado do teste.
+Fazer a P2.1 seguindo [docs/obra/P2.1.md](docs/obra/P2.1.md).
 
 ## Última sessão
-- **P1.6, código** (`616626b`): `src/jogador/colisao.js` (desliza nos obstáculos, passos curtos); com o celular em pé o campo de visão abre (o marcador da Lucy aparece no início); `?fps` mostra os quadros por segundo. `devicePixelRatio` já era limitado a 2.
-- **Testado:** `node --check`; 1 milhão de passos simulados sem atravessar; Chromium sem tela (WebGL por software, `three@0.170.0` local) em 1280×720, 390×844 e 844×390, sem erros no console; andar até a fonte com teclado e com joystick de toque para na borda.
-- **Não testado:** GitHub Pages (não deu para ver se está ativo), carregamento pelo jsDelivr, celular de verdade e quadros por segundo (o valor do teste por software não vale).
-- Canteiros, flores e pinheirinhos continuam atravessáveis (são baixos). Com o celular em pé, a árvore só aparece ao virar.
-- Na P1.7, planejar a Etapa 2 seguindo [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+- **Revisão do Opus** (início do projeto): [docs/REVISAO-OPUS.md](docs/REVISAO-OPUS.md). Só documentos; nenhum código mudou.
+- Agora cada parte tem uma ficha em `docs/obra/`, e os encaixes entre as peças estão em [docs/CONTRATOS.md](docs/CONTRATOS.md).
+- O GitHub Pages **já está no ar**: página e Three.js carregam. Falta só o teste no celular de verdade.
 
 ## Pendências do Alan
-| O que | Precisa antes de |
+Nada disto para a fila.
+
+| O que | Para quê |
 |---|---|
-| Ativar o GitHub Pages e testar no celular (passos acima) | fechar a P1.6 |
-| A referência mostra visão em terceira pessoa (você aparece na tela); o plano diz primeira pessoa. Manter ou mudar? (a P1.6 manteve primeira pessoa) | P1.7 |
-| Poste rosa e caminho claro da referência: incluir? (a P1.5 seguiu a planta, sem eles) | quando quiser |
-| Imagem do avatar de lado e costas, se tiver (a de frente já está em `referencias/`) | Etapa 2 |
-| Decidir como fazer o modelo da Lucy (sugestão: VRoid Studio, exportando `.vrm`) | Etapa 2 |
-| Dizer o que é um Muse e como a Aiko funciona hoje (IA que se conecta de fora ou personagem criada aqui) | P1.7 |
-| Decidir como a Lucy responde: falas fixas ou IA (IA exige um servidor para guardar a chave) | Etapa 3 |
-| Enviar imagem e modelo da Aiko | Etapa 4 |
+| Abrir no celular `https://alancdds-hub.github.io/Mundo-da-Lucy/?fps`, em pé e deitado: anda, olha, não atravessa nada, quantos fps | fechar a P1.6 |
+| Fazer ou conseguir o modelo da Lucy: [guia](docs/GUIA-MODELO-LUCY.md) | P2.10 |
+| Conferir as decisões da revisão (terceira pessoa, falas fixas antes da IA, pátio e poste): [seção 5](docs/REVISAO-OPUS.md#5-decisões-desta-revisão) | mudar antes da P2.5, se quiser |
+| Responder às quatro perguntas da [seção 10](docs/REVISAO-OPUS.md#10-próximas-consultas): Lucy do aplicativo, quem conversa, custo por mês, Aiko | consulta do meio (P3.7) |
+| Imagem e modelo da Aiko; imagem da Lucy de lado e de costas, se tiver | Etapa 4 e P2.10 |
 
 Imagens: subir pelo site do GitHub (Add file → Upload files).

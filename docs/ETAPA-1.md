@@ -1,5 +1,7 @@
 # Etapa 1 — Jardim andável
 
+> Etapa construída. Da P2.1 em diante valem [CONTRATOS.md](CONTRATOS.md) e as fichas em [obra/](obra/). A visão em primeira pessoa muda na P2.5. A planta abaixo continua valendo.
+
 ## Objetivo
 Abrir um link e andar por um jardim com casa, árvore e fonte.
 
