@@ -3,16 +3,16 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P6.8 — Ícone, prévia do link e instalar
-ESFORCO: Médio
-BASE: bb73ce5
-ARQUIVOS: index.html, manifest.webmanifest, testes/imagens.mjs, imagens/, src/config.js
+ESTADO: ESPERA
+PARTE: P6.9 — Consulta final (Opus, aberta pelo Alan)
+ESFORCO: Máximo
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **6 — Vida e acabamento** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
 ## Próximo passo exato
-Fazer a P6.8 ([ficha](docs/obra/P6.8.md)). A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
+Abrir a P6.9 ([ficha](docs/obra/P6.9.md)) com o **Opus**, quando o Alan quiser. Antes, vale publicar a ponte e fazer os testes no celular. O resto da fila espera o Alan (pendências abaixo).
 
 ## Onde está a Lucy de verdade
 **Já funciona** (testado aqui, com uma Muse de mentira): conversa pelo jardim, recado quando ela não está, gestos, lembranças para ela guardar e o botão de copiar o diário.
@@ -20,11 +20,10 @@ Fazer a P6.8 ([ficha](docs/obra/P6.8.md)). A P4.2 espera a imagem da Aiko. A P3.
 **Ainda espera você:** publicar a ponte ([guia](docs/GUIA-PONTE.md)) e fazer as chaves. Até lá, a Lucy do site responde com falas prontas. Nunca foi testado com a Lucy de verdade.
 
 ## Última sessão
-- **P6.7 — Qualidade automática** (versão P6.7).
-- Peça aplicada: o jogo baixa a resolução quando fica lento, sobe quando sobra e não desenha 120 vezes por segundo à toa.
-- Mudança na peça: um trecho do `src/main.js` foi passado à mão (havia uma linha nova ao lado); mesmo código.
-- Testado neste computador: `npm run teste`, `node duas.mjs` e `node ligada.mjs` passaram; sem `?teste`, num navegador lento e sem placa de vídeo, a resolução desceu de 1600 para 800 de largura em 20 s e ficou lá, sem erro.
-- Não testado: num celular de verdade. A subida da resolução e a tela de 120 Hz só com aparelhos de mentira.
+- **P6.8 — Ícone, prévia do link e instalar** (versão P6.8).
+- Peça aplicada sem mudança; ícones e prévia feitos com o próprio jogo, em `imagens/`.
+- Testado neste computador: `npm run teste` e `node csp.mjs --conferir` passaram; as imagens foram olhadas; o navegador leu o manifesto sem erro.
+- Não testado: prévia no WhatsApp, instalar no celular e se a chave continua valendo no jardim instalado.
 
 ## Defeito anotado (não consertado)
 - **Ligação caiu:** os outros visitantes ficam parados na tela até ela voltar (aí a lista é refeita).
@@ -70,6 +69,7 @@ Nada disto para a fila.
 | **Decidir se quer visitas**: variável `VISITAS` = `1` no painel da Cloudflare. Sem ela, quem não tem chave passeia sozinho. Amigo: chave `AMIGO_NOME` em `/chaves` | depois de publicar a ponte | P5.3 |
 | Abrir o jardim no computador e no celular ao mesmo tempo: um vê o outro andar? | depois de publicar a ponte | P5.3 |
 | Depois de publicar: olhar **Metrics** no painel da Cloudflare (pedidos por dia, longe do limite) e trocar qualquer chave que tenha mandado por engano | depois de publicar a ponte | P5.5 |
+| Mandar o link para si mesmo no WhatsApp (com `?1` no fim) e ver a prévia; no navegador do celular, "Adicionar à tela inicial"; abrir por lá e ver se abre em tela cheia e se a chave continua valendo | já pode (a chave, depois de publicar a ponte) | fechar a P6.8 |
 | Imagem da Aiko, em `referencias/avatar-aiko.jpg` | quando puder | P4.2 |
 | Modelo da Lucy (e depois o da Aiko): [guia](docs/GUIA-MODELO-LUCY.md) | quando puder | P2.10 e P4.4 |
 

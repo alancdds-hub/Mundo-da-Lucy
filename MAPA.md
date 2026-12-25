@@ -105,6 +105,7 @@
 | servidor/src/diario.js | Frases do diário e lista das ações que viram lembrança |
 | servidor/publico/ | A cabine por onde a Muse entra e a página que sorteia chaves |
 | testes/ponte.mjs, ponte-local.mjs | Testa a ponte neste computador (`node ponte.mjs`) |
+| imagens/, manifest.webmanifest, testes/imagens.mjs | Ícones, prévia do link e instalar no celular |
 | .gitignore | Deixa de fora `node_modules` e as imagens dos testes |
 | .nojekyll | GitHub Pages publica os arquivos sem processar |
 

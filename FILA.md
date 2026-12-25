@@ -69,7 +69,7 @@ Quem faz: **Sonnet 5.6** no esforço indicado, menos onde está escrito Opus.
 - [x] P6.5 — Corações do dia — Esforço: Médio — [ficha](docs/obra/P6.5.md)
 - [A] P6.6 — Sons e roupas (feito; falta o Alan ouvir no celular) — Esforço: Alto — [ficha](docs/obra/P6.6.md)
 - [A] P6.7 — Qualidade automática (feito; faltam os fps do celular do Alan) — Esforço: Médio — [ficha](docs/obra/P6.7.md)
-- [ ] P6.8 — Ícone, prévia do link e instalar — Esforço: Médio — [ficha](docs/obra/P6.8.md)
+- [A] P6.8 — Ícone, prévia do link e instalar (feito; falta o Alan testar no celular) — Esforço: Médio — [ficha](docs/obra/P6.8.md)
 - [ ] P6.9 — Consulta final — **Opus**, aberta pelo Alan — Esforço: Máximo — [ficha](docs/obra/P6.9.md)
 
 Da P3.8 em diante, as fichas com **Peça** trazem o código pronto e testado: [como usar](docs/CONTRATOS.md#8-peças-prontas). Seguir a ordem: cada peça foi feita em cima da anterior.
