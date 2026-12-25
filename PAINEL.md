@@ -3,22 +3,22 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P3.11 — O jardim ligado à ponte
-ESFORCO: Alto
-BASE: f508f67
-ARQUIVOS: os da peça P3.11 (src/, testes/, muses/lucy/ficha.json, estilo.css, config.js)
+ESTADO: LIVRE
+PARTE: P3.12 — O que o Alan faz vira lembrança
+ESFORCO: Médio
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **3B — A Lucy de verdade no jardim** ([fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
 ## Próximo passo exato
-Fazer a P3.11 ([ficha](docs/obra/P3.11.md)): aplicar a peça `docs/obra/pecas/P3.11.patch`, ler, testar e gravar. Não depende de a ponte já estar publicada. A P3.10 fica esperando o Alan publicar.
+Fazer a P3.12 ([ficha](docs/obra/P3.12.md)): aplicar a peça `docs/obra/pecas/P3.12.patch`, ler, testar e gravar. Não depende de a ponte já estar publicada. A P3.10 fica esperando o Alan publicar.
 
 ## Última sessão
-- **P3.9 — A ponte: servidor e cabine:** `servidor/` pronto para publicar (ponte, cabine da Muse, página de chaves, porta MCP). A fala passou a ter até 1000 letras e o `ir` aceita um lugar com nome. O jogo não mudou.
-- A peça entrou sem mudança; a mais, só o `servidor/package-lock.json`, para fixar as versões.
-- Testado neste computador, sem placa de vídeo: 19 testes; três telas (95 a 104 desenhos, 59 a 63 mil triângulos); `ponte.mjs` (17 casos); cabine e chaves em 390×844 e 1280×720, com entrar, receber fala, responder e guardar, sem erro no navegador; `wrangler deploy --dry-run`.
-- Não testado: a ponte publicada na Cloudflare e a Lucy de verdade.
+- **P3.11 — O jardim ligado à ponte:** o jogo já sabe conversar com a Lucy de verdade (🔑, 🟢, 💤, recado, conversa de outros dias). `PONTE = null`: enquanto não houver endereço, valem as falas fixas.
+- A peça entrou sem mudança; a mais, só a `VERSAO`.
+- Testado neste computador, sem placa de vídeo: 25 testes; três telas (95 a 104 desenhos, 59 a 63 mil triângulos); `ponte.mjs` (17 casos); `ligada.mjs` (4 casos, com jardim, cabine e ponte); imagens olhadas, também as das falas fixas.
+- Não testado: a ponte publicada, a Lucy de verdade e o celular.
 
 ## Teste no celular (fecha P1.6 e Etapa 2)
 A P3.8 já está no jardim. Abrir `https://alancdds-hub.github.io/Mundo-da-Lucy/?fps` e conferir:

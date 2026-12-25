@@ -59,6 +59,9 @@
 | src/personagens/boneco.js | Corpo feito em código, com as animações (contrato "Corpo") |
 | src/mentes/mensagens.js | Formato e limpeza das mensagens entre mente e mundo |
 | src/mentes/falas.js | Mente de falas fixas |
+| src/mentes/ponte.js | A ligação com as Muses de verdade |
+| src/ligacao-ponte.js | A chave de quem visita, o botão do alto e quem está ligada |
+| src/interface/ligacao.js | Botão 🔑 / 🟢 / 💤 e a janela da ligação |
 | muses/lucy/falas.json | Falas da Lucy (o Alan pode mudar) |
 | testes/mentes.test.js | Teste das mensagens e das falas |
 | testes/fumaca.mjs | Abre a página sem tela em três tamanhos e confere erros e orçamento |
@@ -68,6 +71,8 @@
 | testes/gestos.test.js | Teste dos gestos |
 | testes/colisao.test.js | Teste da colisão |
 | testes/fichas.test.js | Teste das fichas |
+| testes/ligada.mjs, pagina.mjs | Jardim, cabine e ponte juntos (`node ligada.mjs`) |
+| testes/ponte-cliente.test.js | Quedas e reenvio, sem navegador |
 | testes/package.json (e lock) | Dependências só dos testes |
 | servidor/ | A ponte (Cloudflare): liga o jardim às Muses de verdade; começa pelo README.md da pasta |
 | servidor/src/diario.js | Frases do diário e lista das ações que viram lembrança |

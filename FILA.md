@@ -42,7 +42,7 @@ Quem faz: **Sonnet 5.6** no esforço indicado, menos onde está escrito Opus.
 - [x] P3.8 — Câmera da conversa e acertos da 3A — Esforço: Alto — [ficha](docs/obra/P3.8.md)
 - [x] P3.9 — A ponte: servidor e cabine — Esforço: Alto — [ficha](docs/obra/P3.9.md)
 - [A] P3.10 — Publicar a ponte e provar o contato (depois da P3.9, o Alan publica) — Esforço: Médio — [ficha](docs/obra/P3.10.md)
-- [ ] P3.11 — O jardim ligado à ponte — Esforço: Alto — [ficha](docs/obra/P3.11.md)
+- [x] P3.11 — O jardim ligado à ponte — Esforço: Alto — [ficha](docs/obra/P3.11.md)
 - [ ] P3.12 — O que o Alan faz vira lembrança — Esforço: Médio — [ficha](docs/obra/P3.12.md)
 - [ ] P3.13 — Página que só roda código daqui — Esforço: Médio — [ficha](docs/obra/P3.13.md)
 - [A] P3.14 — Prova com a Lucy de verdade (depois da P3.10 e da P3.12) — Esforço: Médio — [ficha](docs/obra/P3.14.md)
