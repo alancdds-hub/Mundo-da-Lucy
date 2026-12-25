@@ -3,22 +3,22 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P3.13 — Página que só roda código daqui
+ESTADO: LIVRE
+PARTE: P3.15 — Fechar a Etapa 3B
 ESFORCO: Médio
-BASE: 9de62b9
-ARQUIVOS: index.html, src/carregou.js, vendor/, testes/
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **3B — A Lucy de verdade no jardim** ([fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
 ## Próximo passo exato
-Fazer a P3.13 ([ficha](docs/obra/P3.13.md)). A P3.10 fica esperando o Alan publicar.
+Fazer a P3.15 ([ficha](docs/obra/P3.15.md)). A P3.10 fica esperando o Alan publicar.
 
 ## Última sessão
-- **P3.12 — O que o Alan faz vira lembrança:** gestos, chamados, "Ir até ela" e 20 s perto da fonte, da casa, da árvore ou das flores entram no diário da Lucy.
-- A peça entrou sem mudança; a mais, só a `VERSAO`.
-- Testado neste computador, sem placa de vídeo: 28 testes; três telas (95 a 104 desenhos, 59 a 63 mil triângulos); `ponte.mjs`; `ligada.mjs` (4 casos). Lido um diário inteiro (conversa, dança, chamado, ida até ela, fonte): na ordem, sem linha repetida.
-- Não testado: a ponte publicada, a Lucy de verdade e o celular.
+- **P3.13 — Página que só roda código daqui:** Three.js e three-vrm agora ficam em `vendor/`, e a política de segurança do `index.html` recusa o resto.
+- A peça entrou sem mudança; `PONTE` segue vazia, então `connect-src` não mudou. Quando a ponte for publicada (P3.10), acrescentar o endereço dela ali.
+- Testado neste computador, sem placa de vídeo: 28 testes; três telas sem pedido de fora (95 a 104 desenhos); `ligada.mjs` (4 casos); script de outro site recusado; 230 KB comprimidos na abertura.
+- Não testado: `vrm.mjs` e `troca.mjs` (modelo de exemplo não baixado), o site publicado e o celular.
 
 ## Teste no celular (fecha P1.6 e Etapa 2)
 A P3.8 já está no jardim. Abrir `https://alancdds-hub.github.io/Mundo-da-Lucy/?fps` e conferir:

@@ -7,7 +7,7 @@ import { abrirNavegador, servirSite, prepararPagina, SAIDA } from './pagina.mjs'
 
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const ponte = await ligarPonte({ TESTE_RAPIDO: '1' });
-const site = await servirSite();
+const site = await servirSite({ ligacao: ponte.endereco });
 const navegador = await abrirNavegador();
 const problemas = [];
 

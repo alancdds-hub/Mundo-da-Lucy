@@ -48,10 +48,6 @@ pagina.on('request', (r) => pedidos.push(r.url()));
 pagina.on('pageerror', (e) => problemas.push(e.message));
 pagina.on('console', (m) => m.type() === 'error' && problemas.push(m.text()));
 pagina.on('response', (r) => r.status() >= 400 && problemas.push(`${r.status()} ${r.url()}`));
-await contexto.route('https://cdn.jsdelivr.net/npm/**', (rota) => {
-  const local = new URL(rota.request().url()).pathname.replace('/npm/', '').replace(/@\d+\.\d+\.\d+\//, '/');
-  rota.fulfill({ path: path.join(AQUI, 'node_modules', local), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } });
-});
 
 await pagina.goto(`http://localhost:${servidor.address().port}/?teste&ponte=nenhuma`);
 await pagina.waitForFunction(() => document.getElementById('aviso').hidden && window.__mundo?.muses.length, null, { timeout: 30000 });

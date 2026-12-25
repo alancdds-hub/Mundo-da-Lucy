@@ -75,10 +75,6 @@ for (caso of CASOS) {
     // O 404 do arquivo errado é o próprio navegador que escreve.
     if (m.type() === 'error' && !(!caso.entra && m.text().includes('404'))) anotar(m.text());
   });
-  await contexto.route('https://cdn.jsdelivr.net/npm/**', (rota) => {
-    const local = new URL(rota.request().url()).pathname.replace('/npm/', '').replace(/@\d+\.\d+\.\d+\//, '/');
-    rota.fulfill({ path: path.join(AQUI, 'node_modules', local), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } });
-  });
   // Guarda tudo o que a placa escreve, com a hora.
   await pagina.addInitScript(() => {
     window.__placa = [];

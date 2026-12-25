@@ -105,11 +105,7 @@ for (const [nome, [width, height]] of Object.entries(TELAS)) {
   pagina.on('pageerror', (e) => anotar(e.message));
   pagina.on('console', (m) => m.type() === 'error' && anotar(m.text()));
   pagina.on('response', (r) => r.status() >= 400 && anotar(`${r.status()} ${r.url()}`));
-  // As bibliotecas vêm de testes/node_modules, não da internet.
-  await contexto.route('https://cdn.jsdelivr.net/npm/**', (rota) => {
-    const local = new URL(rota.request().url()).pathname.replace('/npm/', '').replace(/@\d+\.\d+\.\d+\//, '/');
-    rota.fulfill({ path: path.join(AQUI, 'node_modules', local), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } });
-  });
+  pagina.on('request', (r) => /^(https?|wss?):\/\/(?!localhost)/.test(r.url()) && anotar(`pediu algo de fora: ${r.url()}`));
   // Conta as chamadas de desenho e os triângulos de cada quadro.
   await pagina.addInitScript(() => {
     const gl = WebGL2RenderingContext.prototype;

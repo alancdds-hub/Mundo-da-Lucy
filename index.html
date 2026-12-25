@@ -2,6 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<!-- A página guarda a chave de quem visita: só roda código deste repositório e só fala com a ponte.
+     Mudou o importmap? O sha256 muda junto: node testes/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-tCRlNuUvs0al4xwH4HlP80mjVr47GqXPOIfBCZGc8Ks='; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; manifest-src 'self'; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mundo da Lucy</title>
 <link rel="icon" href="data:,">
@@ -10,15 +14,16 @@
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-    "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.7.0/lib/three-vrm.module.min.js"
+    "three": "./vendor/three/three.module.min.js",
+    "three/addons/": "./vendor/three/addons/",
+    "@pixiv/three-vrm": "./vendor/three-vrm.module.min.js"
   }
 }
 </script>
 </head>
 <body>
 <p id="aviso" role="status">Carregando o jardim…</p>
-<script type="module" src="src/main.js" onerror="document.getElementById('aviso').textContent='Não foi possível carregar o jardim. Confira a internet e recarregue a página.'"></script>
+<script src="src/carregou.js"></script>
+<script type="module" id="principal" src="src/main.js"></script>
 </body>
 </html>

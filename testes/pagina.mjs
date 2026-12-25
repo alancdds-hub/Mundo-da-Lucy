@@ -24,8 +24,9 @@ export async function abrirNavegador() {
   return chromium.launch({ executablePath: achado, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
 }
 
+// ligacao: outro endereço que a página pode chamar (a ponte de teste); no site publicado só vale o do index.html.
 // arquivos: respostas de mentira, { '/muses/lista.json': [...] }, para testar sem gravar.
-export async function servirSite(arquivos = {}) {
+export async function servirSite({ arquivos = {}, ligacao = '' } = {}) {
   const servidor = http.createServer((pedido, resposta) => {
     const caminho = decodeURIComponent(new URL(pedido.url, 'http://x').pathname);
     if (Object.hasOwn(arquivos, caminho)) {
@@ -35,6 +36,9 @@ export async function servirSite(arquivos = {}) {
     const arquivo = path.join(RAIZ, caminho.endsWith('/') ? `${caminho}index.html` : caminho);
     fs.readFile(arquivo, (erro, dados) => {
       resposta.writeHead(erro ? 404 : 200, { 'content-type': TIPOS[path.extname(arquivo)] ?? 'application/octet-stream' });
+      if (!erro && ligacao && arquivo.endsWith('index.html')) {
+        return resposta.end(dados.toString().replace("connect-src 'self'", `connect-src 'self' ${ligacao} ${ligacao.replace('http', 'ws')}`));
+      }
       resposta.end(erro ? '' : dados);
     });
   });
@@ -42,12 +46,8 @@ export async function servirSite(arquivos = {}) {
   return { endereco: `http://localhost:${servidor.address().port}`, fechar: () => servidor.close() };
 }
 
-// Página que anota os erros e não vai à internet buscar o Three.js.
+// Página que anota os erros.
 export async function prepararPagina(contexto, anotar) {
-  await contexto.route('https://cdn.jsdelivr.net/npm/**', (rota) => {
-    const local = new URL(rota.request().url()).pathname.replace('/npm/', '').replace(/@\d+\.\d+\.\d+\//, '/');
-    rota.fulfill({ path: path.join(AQUI, 'node_modules', local), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } });
-  });
   const pagina = await contexto.newPage();
   pagina.on('pageerror', (e) => anotar(e.message));
   pagina.on('console', (m) => m.type() === 'error' && anotar(m.text()));

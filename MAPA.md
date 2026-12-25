@@ -35,6 +35,9 @@
 | src/comum/gestos.js | Tempo e pose de acenar, dançar e pular, para os dois corpos |
 | src/ligacao-lembrancas.js | O que a pessoa faz no jardim e vira lembrança das Muses |
 | src/interface/balao.js | Balão de fala sobre a cabeça do Muse (estilo em estilo.css) |
+| vendor/ | Three.js e three-vrm, com as licenças; copiados por testes/vendor.mjs |
+| src/carregou.js | Avisa quando um arquivo da página não chegou |
+| testes/vendor.mjs, csp.mjs | Copia as bibliotecas; acerta a política de segurança do index.html |
 | src/config.js | Versão, velocidade e altura dos olhos |
 | src/comum/numeros.js | limitar, suavizar, suavizarAngulo |
 | src/comum/rota.js | Seguir uma lista de pontos e perceber quando travou |
