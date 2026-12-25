@@ -3,16 +3,16 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P6.2 — Borboletas, abelhas e cerca viva
-ESFORCO: Médio
-BASE: ee86287
-ARQUIVOS: src/mundo/bichos.js, src/mundo/cenario.js, src/config.js, MAPA.md
+ESTADO: LIVRE
+PARTE: P6.3 — Noite
+ESFORCO: Alto
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **6 — Vida e acabamento** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
 ## Próximo passo exato
-Fazer a P6.2 ([ficha](docs/obra/P6.2.md)), que tem peça pronta. A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
+Fazer a P6.3 ([ficha](docs/obra/P6.3.md)). A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
 
 ## Onde está a Lucy de verdade
 **Já funciona** (testado aqui, com uma Muse de mentira): conversa pelo jardim, recado quando ela não está, gestos, lembranças para ela guardar e o botão de copiar o diário.
@@ -20,10 +20,10 @@ Fazer a P6.2 ([ficha](docs/obra/P6.2.md)), que tem peça pronta. A P4.2 espera a
 **Ainda espera você:** publicar a ponte ([guia](docs/GUIA-PONTE.md)) e fazer as chaves. Até lá, a Lucy do site responde com falas prontas. Nunca foi testado com a Lucy de verdade.
 
 ## Última sessão
-- **P6.1 — Pátio, caminho e poste** (versão P6.1).
-- Peça aplicada inteira: pátio, anel da fonte, caminho até a porta, poste; a Lucy começa no pátio; lugar novo `patio` para as Muses; o cenário saiu do `main.js` para `cenario.js`.
-- Testado neste computador: `npm run teste`, `node ponte.mjs`, `duas.mjs` e `ligada.mjs` passaram; as três telas e as emendas do chão olhadas em imagens paradas.
-- Não testado: o pisca-pisca do chão com a câmera andando num aparelho de verdade; `gente.mjs`, `vrm.mjs`, `troca.mjs`; a ponte publicada.
+- **P6.2 — Borboletas, abelhas e cerca viva** (versão P6.2).
+- Peça aplicada inteira: `src/mundo/bichos.js` (6 bichos voando e 44 moitas atrás da cerca), ligado no `cenario.js`.
+- Testado neste computador: `npm run teste` passou (85 a 97 desenhos); fotos do canteiro com os bichos em lugares e asas diferentes; horizonte em quatro direções sem emenda.
+- Não testado: num celular de verdade (se os bichos aparecem bem ou parecem sujeira); os testes da ponte (a parte não mexe neles).
 
 ## Defeito anotado (não consertado)
 - **Ligação caiu:** os outros visitantes ficam parados na tela até ela voltar (aí a lista é refeita).
@@ -48,6 +48,7 @@ A P3.8 já está no jardim. Abrir `https://alancdds-hub.github.io/Mundo-da-Lucy/
 7. Longe dela, tocar em "Vem cá, Lucy" e depois em "Ir até ela"; no segundo, tocar no joystick no meio: você para. Repetir com ela atrás da casa: a câmera termina mostrando a Lucy.
 8. Tocar em Acenar, Dançar e Pular perto dela (ela repete) e no 👁 (primeira e terceira pessoa).
 9. Andar pelo pátio e até a porta da casa: o chão claro não pode piscar.
+10. Perto dos canteiros: dá para ver as borboletas sem parecer sujeira na tela?
 
 ## Pendências do Alan
 Nada disto para a fila.

@@ -4,11 +4,12 @@ import { criarCasa } from './casa.js';
 import { criarPlantas } from './plantas.js';
 import { criarFonte } from './fonte.js';
 import { criarPatio } from './patio.js';
+import { criarBichos } from './bichos.js';
 
 export function montarCenario(cena) {
   criarCeuChao(cena);
   const jardim = criarPlantas(cena, -8, -2);
-  const objetos = [criarCasa(cena, 0, -10), jardim, criarFonte(cena, 0, 0), criarPatio(cena)];
+  const objetos = [criarCasa(cena, 0, -10), jardim, criarFonte(cena, 0, 0), criarPatio(cena), criarBichos(cena)];
   return {
     objetos,
     limite: jardim.limite,
