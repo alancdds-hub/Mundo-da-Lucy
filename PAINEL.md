@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P3.15 — Fechar a Etapa 3B
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: 9e9febf
+ARQUIVOS: README.md, docs/CONTRATOS.md, src/config.js, PAINEL.md, FILA.md, MAPA.md
 
 Etapa atual: **3B — A Lucy de verdade no jardim** ([fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
