@@ -3,11 +3,11 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P2.4 — Boneco feito em código
 ESFORCO: Alto
-BASE: —
-ARQUIVOS: —
+BASE: 392b08e
+ARQUIVOS: src/personagens/boneco.js, src/main.js, src/config.js
 
 Etapa atual: **2 — Lucy 3D** ([fila](FILA.md))
 
