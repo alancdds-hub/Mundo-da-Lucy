@@ -3,22 +3,22 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P3.1 — Mensagens e mente de falas fixas
-ESFORCO: Médio
-BASE: 5b4faaf
-ARQUIVOS: src/mentes/mensagens.js, src/mentes/falas.js, testes/mentes.test.js, muses/lucy/falas.json
+ESTADO: LIVRE
+PARTE: P3.2 — Painel de conversa
+ESFORCO: Alto
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **3A — Conversa com falas fixas** (a Etapa 2 espera o teste no celular) ([fila](FILA.md))
 
 ## Próximo passo exato
-Fazer a P3.1 seguindo [docs/obra/P3.1.md](docs/obra/P3.1.md). Se o Alan relatar problema no teste do celular, corrigir antes de continuar.
+Fazer a P3.2 seguindo [docs/obra/P3.2.md](docs/obra/P3.2.md). Se o Alan relatar problema no teste do celular, corrigir antes de continuar.
 
 ## Última sessão
-- **P2.11 — Fechar a Etapa 2:** nenhum código mudou (o site continua na versão P2.9). Números de desempenho atualizados em CONTRATOS.md.
-- Testado: `npm run teste` (9 testes e três telas), `node vrm.mjs` e `node troca.mjs` passaram; imagens olhadas; `src/` bate com o mapa das peças e não há arquivo sem uso.
-- Não testado: celular de verdade, quadros por segundo e o site publicado.
-- Para a P2.10: o laço da cintura usa as medidas do boneco e fica grande e à frente no modelo de exemplo; ajustar na ficha com o modelo da Lucy.
+- **P3.1 — Mensagens e mente de falas fixas:** `src/mentes/` e `muses/lucy/falas.json` (24 assuntos). Ainda não aparece no jardim: a ligação é na P3.2. A versão do site continua P2.9.
+- Testado: `npm run teste` (15 testes e três telas) passou; imagem do computador olhada.
+- Não testado: celular de verdade e o site publicado.
+- Na P3.2: a `ficha.json` da Lucy ainda não tem o campo `mente` (vale o padrão `falas`).
 - Visto e não consertado: o corpo .vrm não tem a sombra redonda no chão (ver "Perguntas para o Opus").
 - Defeito antigo, do boneco (P2.4): de lado, o cabelo avança sobre a testa como uma viseira.
 

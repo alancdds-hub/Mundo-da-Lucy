@@ -43,6 +43,10 @@
 | src/personagens/acessorios.js | Laço, headset, flor, óculos e maria-chiquinha em código |
 | src/personagens/corpo-vrm.js | Corpo de arquivo .vrm (contrato "Corpo"); só baixa quando for usado |
 | src/personagens/boneco.js | Corpo feito em código, com as animações (contrato "Corpo") |
+| src/mentes/mensagens.js | Formato e limpeza das mensagens entre mente e mundo |
+| src/mentes/falas.js | Mente de falas fixas |
+| muses/lucy/falas.json | Falas da Lucy (o Alan pode mudar) |
+| testes/mentes.test.js | Teste das mensagens e das falas |
 | testes/fumaca.mjs | Abre a página sem tela em três tamanhos e confere erros e orçamento |
 | testes/vrm.mjs | Testa o corpo .vrm com o modelo de exemplo (`node vrm.mjs`) |
 | testes/troca.mjs | Testa a troca do boneco pelo modelo, com ficha de teste (`node troca.mjs`) |

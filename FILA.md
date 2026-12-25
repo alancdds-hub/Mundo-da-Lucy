@@ -30,7 +30,7 @@ Quem faz: **Sonnet 5.6** no esforço indicado, menos onde está escrito Opus.
 - [A] P2.11 — Fechar a Etapa 2 (feito; falta o Alan testar no celular) — Esforço: Médio — [ficha](docs/obra/P2.11.md)
 
 ## Etapa 3A — Conversa com falas fixas
-- [ ] P3.1 — Mensagens e mente de falas fixas — Esforço: Médio — [ficha](docs/obra/P3.1.md)
+- [x] P3.1 — Mensagens e mente de falas fixas — Esforço: Médio — [ficha](docs/obra/P3.1.md)
 - [ ] P3.2 — Painel de conversa — Esforço: Alto — [ficha](docs/obra/P3.2.md)
 - [ ] P3.3 — Balão, boca e expressão — Esforço: Médio — [ficha](docs/obra/P3.3.md)
 - [ ] P3.4 — "Ir até ela" e "Vem cá" — Esforço: Alto — [ficha](docs/obra/P3.4.md)
