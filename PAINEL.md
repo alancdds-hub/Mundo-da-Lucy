@@ -3,11 +3,12 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: ESPERA
+ESTADO: TRAVA
 PARTE: P3.7 — Consulta do meio
+AVISO: consulta do Opus em andamento (25/12/2026, só documentos e fichas). Não começar nenhuma parte até este aviso sair. Sonnet que receber `go` aqui: avisar o Alan e parar.
 ESFORCO: Máximo
-BASE: —
-ARQUIVOS: —
+BASE: 06759f66fe08783602e4b05092e0b4258eee1c42
+ARQUIVOS: docs/ (REVISAO-OPUS.md, CONTRATOS.md, ARQUITETURA.md, ETAPAS-4-A-6.md, fichas novas em obra/), FILA.md, ROADMAP.md, MAPA.md, REGRAS.md, PAINEL.md
 
 Etapa atual: **3A — Conversa com falas fixas** (feita; a Etapa 2 e a 3A esperam o teste no celular) ([fila](FILA.md))
 
