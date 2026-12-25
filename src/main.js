@@ -15,6 +15,7 @@ import { criarLembrancas } from './ligacao-lembrancas.js';
 import { criarEscolha } from './ligacao-escolha.js';
 import { criarLigacaoDaGente } from './ligacao-gente.js';
 import { criarLigacaoDasFerramentas } from './ligacao-ferramentas.js';
+import { criarRegulador } from './comum/regulador.js';
 import { criarBaloes } from './interface/balao.js';
 import { criarMedidor } from './interface/medidor.js';
 import { PONTE, VERSAO, VISITANTE } from './config.js';
@@ -36,7 +37,10 @@ const ponteDoTeste = location.hostname === 'localhost' ? parametros.get('ponte')
 const enderecoDaPonte = ponteDoTeste === 'nenhuma' ? null : ponteDoTeste ?? PONTE;
 
 function iniciar(renderizador) {
-  renderizador.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  // Da melhor para a pior: o regulador desce quando o aparelho engasga.
+  const melhor = Math.min(window.devicePixelRatio, 2);
+  const resolucoes = [melhor, ...[1.5, 1.25, 1].filter((r) => r < melhor)];
+  renderizador.setPixelRatio(melhor);
   renderizador.shadowMap.enabled = true;
   renderizador.shadowMap.type = THREE.PCFSoftShadowMap;
   // O cenário não se mexe: a sombra é desenhada uma vez, não a cada quadro.
@@ -116,10 +120,18 @@ function iniciar(renderizador) {
   };
   if (parametros.has('teste')) window.__mundo = { renderizador, cena, camera, visitante, muses };
   const relogio = new THREE.Clock();
+  const regulador = criarRegulador({
+    niveis: parametros.has('teste') ? 1 : resolucoes.length, // o teste roda sem placa de vídeo
+    aoMudar(nivel) {
+      renderizador.setPixelRatio(resolucoes[nivel]);
+      ajustar();
+    },
+  });
   let seguirRumo = true;
   let chegando = 0; // segundos em que a câmera ainda vira depois que o visitante para
 
-  renderizador.setAnimationLoop(() => {
+  renderizador.setAnimationLoop((agora) => {
+    if (!regulador.quadro(agora)) return;
     // Teto de 0,25 s: depois de uma pausa longa o visitante não dá um salto.
     const dt = Math.min(relogio.getDelta(), 0.25);
     const { lado, frente, giroX, giroY, zoom, tocou, toque } = entrada.ler();

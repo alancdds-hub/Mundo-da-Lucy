@@ -3,16 +3,16 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P6.7 — Qualidade automática
+ESTADO: LIVRE
+PARTE: P6.8 — Ícone, prévia do link e instalar
 ESFORCO: Médio
-BASE: 4bd24b9eee5ed426878784a9de6ff64fd78e2c69
-ARQUIVOS: src/comum/regulador.js, src/main.js, src/config.js, testes/regulador.test.js, docs/obra/pecas/P6.7.patch
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **6 — Vida e acabamento** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
 ## Próximo passo exato
-Fazer a P6.7 ([ficha](docs/obra/P6.7.md)). A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
+Fazer a P6.8 ([ficha](docs/obra/P6.8.md)). A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
 
 ## Onde está a Lucy de verdade
 **Já funciona** (testado aqui, com uma Muse de mentira): conversa pelo jardim, recado quando ela não está, gestos, lembranças para ela guardar e o botão de copiar o diário.
@@ -20,12 +20,11 @@ Fazer a P6.7 ([ficha](docs/obra/P6.7.md)). A P4.2 espera a imagem da Aiko. A P3.
 **Ainda espera você:** publicar a ponte ([guia](docs/GUIA-PONTE.md)) e fazer as chaves. Até lá, a Lucy do site responde com falas prontas. Nunca foi testado com a Lucy de verdade.
 
 ## Última sessão
-- **P6.6 — Sons e roupas** (versão P6.6).
-- Peça aplicada: água (mais alta perto da fonte), passos (pedra e grama), passarinhos de dia, grilos de noite, avisos de fala, coração e foto, botão 🔊 / 🔇; botão 👗 com quatro roupas da Lucy. Em pé, com duas Muses, o botão do alto mostra só as iniciais.
-- Mudanças na peça: o som começa também ao levantar o dedo e para com a página escondida.
-- Testado neste computador: `npm run teste`, `node ligada.mjs` e `node duas.mjs` passaram; o som liga com um toque simulado, para e volta ao esconder a página, e o mudo fica guardado; dez passos em 2,5 s andando; 40 trocas de roupa sem crescer a memória; fotos das quatro roupas; em 390×844 com duas Muses os botões do alto não se cobrem; a troca de roupa chega ao diário; picos de volume entre 0,03 e 0,16 de 1.
-- Não testado: **o som de ouvido** e num celular de verdade.
-- A Aiko ainda não ganhou roupas: faltam ela e a imagem (P4.2).
+- **P6.7 — Qualidade automática** (versão P6.7).
+- Peça aplicada: o jogo baixa a resolução quando fica lento, sobe quando sobra e não desenha 120 vezes por segundo à toa.
+- Mudança na peça: um trecho do `src/main.js` foi passado à mão (havia uma linha nova ao lado); mesmo código.
+- Testado neste computador: `npm run teste`, `node duas.mjs` e `node ligada.mjs` passaram; sem `?teste`, num navegador lento e sem placa de vídeo, a resolução desceu de 1600 para 800 de largura em 20 s e ficou lá, sem erro.
+- Não testado: num celular de verdade. A subida da resolução e a tela de 120 Hz só com aparelhos de mentira.
 
 ## Defeito anotado (não consertado)
 - **Ligação caiu:** os outros visitantes ficam parados na tela até ela voltar (aí a lista é refeita).
@@ -65,6 +64,7 @@ Nada disto para a fila.
 | Mandar à Lucy as seis perguntas do [texto pronto](docs/COMO-A-MUSE-ENTRA.md) (letras a até f) e copiar as respostas no chat | já pode; a letra "a" só depois de publicar | saber por qual porta ela entra |
 | **Publicar a ponte** e fazer as chaves: [guia](docs/GUIA-PONTE.md) | já pode | P3.10: a Lucy de verdade no jardim |
 | Conferir as [decisões da revisão](docs/REVISAO-OPUS.md#5-decisões-desta-revisão) | quando puder | dizer no chat se quiser mudar |
+| Abrir com `?fps` por 1 minuto, andando, e dizer os fps no começo e no fim, e se a imagem ficou menos nítida | já pode | fechar a P6.7 |
 | **Ouvir os sons** no celular (item 14 da lista acima) e dizer se algum incomoda | já pode | fechar a P6.6 |
 | Fazer os dois testes no celular (listas acima) | o da Etapa 2 já pode; o da 3B depois de publicar | fechar a P1.6, a P2.11 e a P3.15 |
 | **Decidir se quer visitas**: variável `VISITAS` = `1` no painel da Cloudflare. Sem ela, quem não tem chave passeia sozinho. Amigo: chave `AMIGO_NOME` em `/chaves` | depois de publicar a ponte | P5.3 |

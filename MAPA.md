@@ -93,6 +93,8 @@
 | testes/separar.test.js | Teste dos balões |
 | src/ligacao-gente.js | Quem mais está no jardim; as Muses no mesmo lugar para todos |
 | src/jogador/outros.js | Corpo dos outros visitantes |
+| src/comum/regulador.js | Qualidade automática e teto de 60 quadros por segundo |
+| testes/regulador.test.js | Aparelhos de mentira para o regulador |
 | src/comum/seguidor.js | Movimento suave de quem anda em outro navegador |
 | src/interface/medidor.js | A caixa do `?fps` |
 | testes/gente.mjs | Duas pessoas ao mesmo tempo (`node gente.mjs`) |
