@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P5.1 — Boneco em menos desenhos
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: 7fba28b
+ARQUIVOS: src/comum/formas.js, src/personagens/boneco.js, src/personagens/corpo.js, src/config.js
 
 Etapa atual: **5 — Outros Muses e outros visitantes** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
