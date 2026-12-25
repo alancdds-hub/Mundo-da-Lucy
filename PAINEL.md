@@ -3,11 +3,11 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P2.6 — Muse por ficha
 ESFORCO: Alto
-BASE: —
-ARQUIVOS: —
+BASE: a88bd706838ccc56f41dc9449ffa40a1d0984ccb
+ARQUIVOS: muses/, src/personagens/{fichas,corpo,muse,placa}.js (sai marcador.js), src/main.js, src/config.js, testes/fichas.test.js, PAINEL.md, FILA.md, MAPA.md
 
 Etapa atual: **2 — Lucy 3D** ([fila](FILA.md))
 
