@@ -14,6 +14,7 @@ import { criarLigacaoDaConversa } from './ligacao-conversa.js';
 import { criarLigacaoDoPasseio } from './ligacao-passeio.js';
 import { criarLigacaoDosGestos } from './ligacao-gestos.js';
 import { criarLigacaoDaPonte } from './ligacao-ponte.js';
+import { criarLembrancas } from './ligacao-lembrancas.js';
 import { criarBaloes } from './interface/balao.js';
 import { PONTE, VERSAO, VISITANTE } from './config.js';
 
@@ -108,11 +109,14 @@ function iniciar(renderizador) {
     muses, visitante, entrada, tela: renderizador.domElement, camera: terceiraPessoa, tapaVisao,
   });
   const baloes = criarBaloes();
+  const ligacao = criarLigacaoDaPonte({ endereco: enderecoDaPonte, muses, conversa });
+  const lugares = Object.assign({}, ...objetos.map((o) => o.lugares));
+  const lembrancas = criarLembrancas({ ponte: ligacao.ponte, visitante, lugares });
   const passeio = criarLigacaoDoPasseio({
-    muses, visitante, colisao, camera, conversaAberta: () => conversa.aberta,
+    muses, visitante, colisao, camera, conversaAberta: () => conversa.aberta, aoChamar: lembrancas.chamou, aoIr: lembrancas.foiAte,
   });
   const gestos = criarLigacaoDosGestos({
-    muses, visitante, camera: terceiraPessoa, conversaAberta: () => conversa.aberta,
+    muses, visitante, camera: terceiraPessoa, conversaAberta: () => conversa.aberta, aoFazer: lembrancas.fezGesto,
   });
   // O que um Muse diz vai para o painel e para o balão.
   const aoMuse = {
@@ -125,7 +129,6 @@ function iniciar(renderizador) {
       baloes.mostrar(muse.id, '…', ativo ? 120 : 0);
     },
   };
-  const ligacao = criarLigacaoDaPonte({ endereco: enderecoDaPonte, muses, conversa });
   if (parametros.has('teste')) window.__mundo = { renderizador, cena, camera, visitante, muses };
   const relogio = new THREE.Clock();
   let seguirRumo = true;
@@ -149,6 +152,7 @@ function iniciar(renderizador) {
     for (const muse of muses) muse.atualizar(dt, visitante);
     conversa.atualizar(dt);
     gestos.atualizar(dt);
+    lembrancas.atualizar(dt);
     terceiraPessoa.atualizar(dt, visitante.posicao, tapaVisao);
     visitante.corpo.raiz.visible = terceiraPessoa.mostraCorpo;
     renderizador.render(cena, camera);
@@ -159,7 +163,6 @@ function iniciar(renderizador) {
   aviso.hidden = true;
 
   // O jardim já está na tela; os Muses entram quando as fichas chegarem.
-  const lugares = Object.assign({}, ...objetos.map((o) => o.lugares));
   const comum = { ...aoMuse, colisao, lugares, ponte: ligacao.ponte, falasFixas: !enderecoDaPonte };
   chamarMuses(cena, muses, comum, ligacao.mostrar);
 }

@@ -9,7 +9,8 @@ const TECLAS = {
   Numpad1: 'acenar', Numpad2: 'dancar', Numpad3: 'pular',
 };
 
-export function criarLigacaoDosGestos({ muses, visitante, camera, conversaAberta }) {
+// aoFazer(gesto, muse): o visitante fez um gesto; muse é quem está por perto, ou null.
+export function criarLigacaoDosGestos({ muses, visitante, camera, conversaAberta, aoFazer = () => {} }) {
   let quem = null; // o Muse que vai responder
   let gesto = null;
   let falta = 0;
@@ -23,6 +24,7 @@ export function criarLigacaoDosGestos({ muses, visitante, camera, conversaAberta
     for (const muse of muses) if (distancia(muse) < (quem ? distancia(quem) : PERTO)) quem = muse;
     gesto = nome;
     falta = ESPERA;
+    aoFazer(nome, quem);
   }
 
   const botoes = criarBotoesDeGesto({

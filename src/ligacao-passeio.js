@@ -6,7 +6,10 @@ import { lugarPerto } from './personagens/caminho.js';
 const JA_ESTA_PERTO = 1.6; // metros: os botões não serviriam para nada
 const FORA_DA_TELA = 100; // metros a mais na conta de quem não aparece
 
-export function criarLigacaoDoPasseio({ muses, visitante, colisao, camera, conversaAberta }) {
+// aoChamar(muse) e aoIr(muse): o visitante chamou alguém ou foi até alguém.
+export function criarLigacaoDoPasseio({
+  muses, visitante, colisao, camera, conversaAberta, aoChamar = () => {}, aoIr = () => {},
+}) {
   const visao = new THREE.Frustum();
   const matriz = new THREE.Matrix4();
   const meio = new THREE.Vector3();
@@ -17,7 +20,9 @@ export function criarLigacaoDoPasseio({ muses, visitante, colisao, camera, conve
   const botoes = criarBotoes({
     aoChamar() {
       visitante.parar(); // senão os dois andam e se desencontram
-      alvo?.irPertoDe(visitante.posicao);
+      if (!alvo) return;
+      alvo.irPertoDe(visitante.posicao);
+      aoChamar(alvo);
     },
     aoIr() {
       if (!alvo) return;
@@ -27,6 +32,7 @@ export function criarLigacaoDoPasseio({ muses, visitante, colisao, camera, conve
       if (!lugar) return;
       alvo.virarPara(lugar.ponto); // já de frente para quem vem
       visitante.seguir(lugar.rota, alvo.posicao);
+      aoIr(alvo);
     },
   });
 

@@ -83,11 +83,20 @@ const CASOS = {
     await foto(jardim, 'de-longe');
     assert.equal(await jardim.evaluate(() => window.__mundo.muses[0].estado), 'andando');
 
+    // O que ele faz também vira lembrança.
+    await chegarPerto(jardim);
+    await espera(400);
+    await jardim.locator('#botao-dancar').click();
+    await jardim.evaluate(() => window.__mundo.visitante.posicao.set(-6, 0, 6));
+    await jardim.locator('#botao-chamar').click();
+    await espera(300);
     await jardim.context().close(); // o Alan saiu
     await cabine.locator('#guardar').waitFor({ timeout: 9000 });
     const texto = await cabine.locator('#lembrancas').textContent();
     assert.match(texto, /Alan disse a você: “Oi Lucy, cheguei!/);
     assert.match(texto, /Você disse a Alan: “Ei, volta aqui!”/);
+    assert.match(texto, /Alan dançou com você/);
+    assert.match(texto, /Alan chamou você para perto/);
     await cabine.click('#guardei');
     await cabine.locator('#guardar').waitFor({ state: 'hidden' });
     await cabine.context().close();
