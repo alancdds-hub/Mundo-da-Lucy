@@ -23,8 +23,9 @@
 | index.html | Página e import map do Three.js |
 | estilo.css | Tela cheia, joystick, medidor de fps e aviso de carregamento |
 | src/main.js | Renderizador, câmera, laço; junta objetos e colisores |
+| src/config.js | Versão, velocidade e altura dos olhos |
 | src/comum/numeros.js | limitar, suavizar, suavizarAngulo |
-| src/comum/formas.js | material, malha, caixa, instancias, sorteador, textura |
+| src/comum/formas.js | material, malha, caixa, instancias, sorteador, textura, sombraRedonda |
 | src/mundo/ceu-chao.js | Céu, névoa, luz e gramado |
 | src/mundo/casa.js | Casa |
 | src/mundo/fonte.js | Fonte com água animada |
