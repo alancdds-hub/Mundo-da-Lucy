@@ -42,7 +42,7 @@ canvas {
 #fps {
   position: fixed;
   left: calc(8px + env(safe-area-inset-left, 0px));
-  top: calc(8px + env(safe-area-inset-top, 0px));
+  top: calc(108px + env(safe-area-inset-top, 0px));
   padding: 4px 8px;
   border-radius: 6px;
   background: rgb(0 0 0 / 0.6);

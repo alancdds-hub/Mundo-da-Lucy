@@ -42,9 +42,20 @@ export function criarPatio(cena, x = 0, z = 5.7) {
   luz.castShadow = false;
   malha(grupo, new THREE.ConeGeometry(0.42, 0.3, 20), material(CHAPEU), px, 2.86, pz);
 
+  // A luz fica sempre na cena (apagada de dia): pôr e tirar luz faz o jogo engasgar.
+  const clarao = new THREE.PointLight(0xffd68a, 0, 10, 1.6);
+  clarao.position.set(px, 2.5, pz);
+  grupo.add(clarao);
+  const apagado = luz.material.emissive.clone();
+  const aceso = new THREE.Color(0xfff0c2);
+
   cena.add(grupo);
   return {
     grupo,
+    noite(quanto) {
+      clarao.intensity = 16 * quanto;
+      luz.material.emissive.copy(apagado).lerp(aceso, quanto);
+    },
     colisores: [{ x: px, z: pz, raio: RAIO_DO_POSTE }],
     lugares: { patio: { x, z } },
   };

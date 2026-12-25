@@ -14,6 +14,7 @@ import { criarLigacaoDaPonte } from './ligacao-ponte.js';
 import { criarLembrancas } from './ligacao-lembrancas.js';
 import { criarEscolha } from './ligacao-escolha.js';
 import { criarLigacaoDaGente } from './ligacao-gente.js';
+import { criarLigacaoDasFerramentas } from './ligacao-ferramentas.js';
 import { criarBaloes } from './interface/balao.js';
 import { criarMedidor } from './interface/medidor.js';
 import { PONTE, VERSAO, VISITANTE } from './config.js';
@@ -92,6 +93,10 @@ function iniciar(renderizador) {
   const gestos = criarLigacaoDosGestos({
     muses, visitante, camera: terceiraPessoa, conversaAberta: () => conversa.aberta, aoFazer: lembrancas.fezGesto,
   });
+  const ferramentas = criarLigacaoDasFerramentas({
+    objetos,
+    contar: (nome, valor = null) => ligacao.ponte?.fez(nome, null, valor),
+  });
   // O que um Muse diz vai para o painel e para o balão.
   const aoMuse = {
     aoFalar(muse, texto, segundos, para) {
@@ -135,6 +140,7 @@ function iniciar(renderizador) {
     gestos.atualizar(dt);
     lembrancas.atualizar(dt);
     gente.atualizar(dt);
+    ferramentas.atualizar(dt, conversa.aberta);
     terceiraPessoa.atualizar(dt, visitante.posicao, tapaVisao);
     visitante.corpo.raiz.visible = terceiraPessoa.mostraCorpo;
     renderizador.render(cena, camera);

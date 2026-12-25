@@ -70,5 +70,6 @@ export function criarBichos(cena) {
   }
   atualizar(0);
 
-  return { grupo, atualizar };
+  // À noite eles dormem.
+  return { grupo, atualizar, noite(quanto) { asas.visible = corpos.visible = quanto < 0.5; } };
 }

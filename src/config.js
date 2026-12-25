@@ -1,7 +1,7 @@
 // Números que o Alan pode querer mudar.
 
 // Aparece na caixa do ?fps. Toda parte que muda o jogo atualiza.
-export const VERSAO = 'P6.2';
+export const VERSAO = 'P6.3';
 
 export const VELOCIDADE = 3; // metros por segundo (visitante)
 export const VELOCIDADE_DO_MUSE = 1.6; // passo de passeio

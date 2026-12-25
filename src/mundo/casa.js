@@ -74,8 +74,11 @@ export function criarCasa(cena, x = 0, z = -10) {
   }
 
   cena.add(grupo);
+  const apagado = vidro.emissive.clone();
+  const aceso = new THREE.Color(0xffc95e).multiplyScalar(0.9);
   return {
     grupo,
+    noite(quanto) { vidro.emissive.copy(apagado).lerp(aceso, quanto); }, // janelas acesas
     colisores: [{ x, z, largura: LARGURA, fundo: FUNDO }],
     lugares: { casa: { x, z: z + FUNDO / 2 + 1.4 } },
     tapaVisao: [grupo],
