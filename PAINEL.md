@@ -3,11 +3,11 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P2.11 — Fechar a Etapa 2
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: 6cf594a
+ARQUIVOS: PAINEL.md, FILA.md, MAPA.md, docs/CONTRATOS.md, src/ (só se algo estiver fora dos contratos)
 
 Etapa atual: **2 — Lucy 3D** ([fila](FILA.md))
 
