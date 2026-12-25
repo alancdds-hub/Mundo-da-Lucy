@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P7.1 — O corpo vive na ponte
 ESFORCO: Alto
-BASE: —
-ARQUIVOS: —
+BASE: 5a97a434c9e9c214e74a18c310e09a2553d6194f
+ARQUIVOS: servidor/src/corpo.js, servidor/src/jardim.js, src/mundo/planta.js, src/ligacao-gente.js, src/personagens/muse.js, src/config.js, testes/corpo.test.js, testes/corpo.mjs, testes/ponte.mjs, testes/duas.mjs, docs/obra/pecas/P7.1.patch
 
 Etapa atual: **7 — A Lucy no corpo dela** ([fila](FILA.md), [visão geral](docs/ETAPA-7.md)). A 4 espera o Alan.
 
