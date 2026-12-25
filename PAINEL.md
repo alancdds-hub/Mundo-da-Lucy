@@ -3,23 +3,22 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P2.8 — Corpo de arquivo .vrm
-ESFORCO: Alto
-BASE: d539c9e
-ARQUIVOS: src/personagens/corpo-vrm.js, testes/vrm.mjs, index.html
+ESTADO: LIVRE
+PARTE: P2.9 — Trocar o boneco pelo modelo sem travar
+ESFORCO: Médio
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **2 — Lucy 3D** ([fila](FILA.md))
 
 ## Próximo passo exato
-Fazer a P2.8 seguindo [docs/obra/P2.8.md](docs/obra/P2.8.md).
+Fazer a P2.9 seguindo [docs/obra/P2.9.md](docs/obra/P2.9.md). O modelo de exemplo não vai para o repositório: baixar de novo para `testes/saida/amostra.vrm` (endereço na [P2.8](docs/obra/P2.8.md)).
 
 ## Última sessão
-- **P2.7 — Acessórios da Lucy:** novo `src/personagens/acessorios.js`; `corpo.js` veste o que a ficha pede. Lucy com maria-chiquinha, laços, headset, flor, óculos e laço na cintura.
-- Testado: `npm run teste` passou (9 testes; 100 desenhos, 62 mil triângulos). Em roteiro à parte, sem gravar no repositório: imagens de perto de frente, lado, costas e com a cabeça virada, olhadas.
-- Dois ajustes fora da ficha (haste do microfone e inclinação do laço da cintura): ver "Perguntas para o Opus".
-- Defeito visto e não consertado (é do boneco, P2.4): de lado, o cabelo avança sobre a testa como uma viseira.
-- Falta o teste no celular de verdade.
+- **P2.8 — Corpo de arquivo .vrm:** novo `src/personagens/corpo-vrm.js` (peça pronta da ficha, sem mudança), biblioteca no import map e `testes/vrm.mjs`. Nada muda ainda na página: quem usa o corpo é a P2.9.
+- Testado: `npm run teste` passou (100 desenhos, 62 mil triângulos). `node vrm.mjs` passou: pés em y = 0, mesmas chaves do boneco, página normal não baixa a biblioteca. Imagens olhadas: parado, rosto, acenando, feliz, andando, lado e costas.
+- Visto e não consertado: o corpo .vrm não tem a sombra redonda no chão que o boneco tem (ver "Perguntas para o Opus").
+- Defeito antigo, do boneco (P2.4): de lado, o cabelo avança sobre a testa como uma viseira.
 
 ## Pendências do Alan
 Nada disto para a fila.

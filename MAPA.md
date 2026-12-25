@@ -41,8 +41,10 @@
 | muses/lista.json | Quem está no jardim |
 | muses/lucy/ficha.json | Ficha da Lucy |
 | src/personagens/acessorios.js | Laço, headset, flor, óculos e maria-chiquinha em código |
+| src/personagens/corpo-vrm.js | Corpo de arquivo .vrm (contrato "Corpo"); só baixa quando for usado |
 | src/personagens/boneco.js | Corpo feito em código, com as animações (contrato "Corpo") |
 | testes/fumaca.mjs | Abre a página sem tela em três tamanhos e confere erros e orçamento |
+| testes/vrm.mjs | Testa o corpo .vrm com o modelo de exemplo (`node vrm.mjs`) |
 | testes/colisao.test.js | Teste da colisão |
 | testes/fichas.test.js | Teste das fichas |
 | testes/package.json (e lock) | Dependências só dos testes |

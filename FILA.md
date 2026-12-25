@@ -24,7 +24,7 @@ Quem faz: **Sonnet 5.6** no esforço indicado, menos onde está escrito Opus.
 - [x] P2.5 — Terceira pessoa — Esforço: Alto — [ficha](docs/obra/P2.5.md)
 - [x] P2.6 — Muse por ficha — Esforço: Alto — [ficha](docs/obra/P2.6.md)
 - [x] P2.7 — Acessórios da Lucy — Esforço: Médio — [ficha](docs/obra/P2.7.md)
-- [ ] P2.8 — Corpo de arquivo .vrm — Esforço: Alto — [ficha](docs/obra/P2.8.md)
+- [x] P2.8 — Corpo de arquivo .vrm — Esforço: Alto — [ficha](docs/obra/P2.8.md)
 - [ ] P2.9 — Trocar o boneco pelo modelo sem travar — Esforço: Médio — [ficha](docs/obra/P2.9.md)
 - [A] P2.10 — Modelo final da Lucy (precisa do arquivo do Alan) — Esforço: Alto — [ficha](docs/obra/P2.10.md)
 - [ ] P2.11 — Fechar a Etapa 2 — Esforço: Médio — [ficha](docs/obra/P2.11.md)

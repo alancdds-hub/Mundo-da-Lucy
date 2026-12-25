@@ -138,3 +138,4 @@ Quem constrói escreve aqui, uma linha por dúvida: `- [P?.?] pergunta — o que
 - [P2.4] a ficha manda o braço direito para `rotation.z = 2.5` ao acenar, mas com a frente em `+z` o braço direito é o de `x` negativo, e `+2.5` atravessaria a cabeça — usei o braço direito com o sinal invertido (`-2.5`).
 - [P2.7] a rotação da haste do microfone na ficha deixa a cápsula solta do fone — fiz a haste como um tubo curvo do fone ao microfone.
 - [P2.7] o laço da cintura sem giro enterra as fitas na saia — inclinei na ficha da Lucy (`giro` x −0,45, z 0,195).
+- [P2.8] a peça pronta do corpo .vrm não põe a sombra redonda da seção 5 — deixei como na ficha; a sugestão é usar `sombraRedonda` nela também.
