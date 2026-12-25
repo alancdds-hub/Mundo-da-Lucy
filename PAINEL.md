@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P6.5 — Corações do dia
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: 947c29679f6088aadbf9144684c68b9534357346
+ARQUIVOS: src/comum/{esconderijos,numeros,formas}.js, src/mundo/coracoes.js, src/ligacao-{coracoes,ferramentas}.js, src/main.js, src/config.js, testes/coracoes.test.js
 
 Etapa atual: **6 — Vida e acabamento** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
