@@ -7,8 +7,9 @@ import { criarColisao } from './jogador/colisao.js';
 import { criarFonte } from './mundo/fonte.js';
 import { criarCasa } from './mundo/casa.js';
 import { criarPlantas } from './mundo/plantas.js';
-import { criarMarcador } from './personagens/marcador.js';
 import { criarBoneco } from './personagens/boneco.js';
+import { carregarFichas } from './personagens/fichas.js';
+import { criarMuse } from './personagens/muse.js';
 import { VERSAO, VISITANTE } from './config.js';
 
 const aviso = document.getElementById('aviso');
@@ -63,13 +64,11 @@ function iniciar(renderizador) {
     casa,
     jardim,
     criarFonte(cena, 0, 0),
-    criarMarcador(cena, { nome: 'Lucy', cor: 0xffd23f, x: 2.5, z: 2 }),
   ];
   const colisao = criarColisao({
     limite: jardim.limite,
     colisores: objetos.flatMap((o) => o.colisores ?? []),
   });
-  colisao.adicionar({ x: 2.5, z: 2, raio: 0.45 }); // Lucy (sai daqui na P2.6)
 
   renderizador.shadowMap.needsUpdate = true; // cena montada
 
@@ -80,13 +79,6 @@ function iniciar(renderizador) {
   cena.add(visitante.corpo.raiz);
   objetos.push(visitante.corpo);
   const tapaVisao = objetos.flatMap((o) => o.tapaVisao ?? []);
-
-  // Boneco parado só para conferir; sai na P2.6.
-  const boneco = criarBoneco({ cabelo: '#f6cf57', roupa: '#f7c948', sapato: '#b5453c', olhos: '#6b3d12', saia: true });
-  boneco.raiz.position.set(1.2, 0, 5);
-  boneco.olharPara(camera.position);
-  cena.add(boneco.raiz);
-  objetos.push(boneco);
 
   function ajustar() {
     const largura = window.innerWidth;
@@ -101,7 +93,8 @@ function iniciar(renderizador) {
 
   const entrada = criarEntrada(renderizador.domElement);
   const medir = criarMedidor(renderizador);
-  if (parametros.has('teste')) window.__mundo = { renderizador, cena, camera, visitante };
+  const muses = []; // enche quando as fichas chegam
+  if (parametros.has('teste')) window.__mundo = { renderizador, cena, camera, visitante, muses };
   const relogio = new THREE.Clock();
 
   renderizador.setAnimationLoop(() => {
@@ -112,12 +105,28 @@ function iniciar(renderizador) {
     terceiraPessoa.aproximar(zoom);
     visitante.atualizar(dt, lado, frente, terceiraPessoa.olhar.giro);
     for (const objeto of objetos) objeto.atualizar?.(dt);
+    for (const muse of muses) muse.atualizar(dt, visitante);
     terceiraPessoa.atualizar(dt, visitante.posicao, tapaVisao);
     visitante.corpo.raiz.visible = terceiraPessoa.mostraCorpo;
     renderizador.render(cena, camera);
     medir();
   });
   aviso.hidden = true;
+
+  // O jardim já está na tela; os Muses entram quando as fichas chegarem.
+  chamarMuses(cena, colisao, muses);
+}
+
+async function chamarMuses(cena, colisao, muses) {
+  for (const { ficha, pasta } of await carregarFichas()) {
+    try {
+      const muse = await criarMuse({ ficha, pasta, colisao });
+      cena.add(muse.corpo.raiz);
+      muses.push(muse);
+    } catch (erro) {
+      console.error(`muses/${ficha.id}:`, erro);
+    }
+  }
 }
 
 let renderizador = null;

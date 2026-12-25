@@ -34,10 +34,16 @@
 | src/jogador/visitante.js | Posição e corpo de quem visita |
 | src/jogador/camera.js | Terceira pessoa, com aproximação até primeira |
 | src/jogador/colisao.js | Impedir atravessar objetos |
-| src/personagens/marcador.js | Marcador com nome, no lugar do modelo 3D |
+| src/personagens/fichas.js | Lê e confere as fichas dos Muses |
+| src/personagens/corpo.js | Escolhe o corpo pela ficha |
+| src/personagens/muse.js | Um personagem do jardim: ficha, corpo e colisor |
+| src/personagens/placa.js | Etiqueta com o nome |
+| muses/lista.json | Quem está no jardim |
+| muses/lucy/ficha.json | Ficha da Lucy |
 | src/personagens/boneco.js | Corpo feito em código, com as animações (contrato "Corpo") |
 | testes/fumaca.mjs | Abre a página sem tela em três tamanhos e confere erros e orçamento |
 | testes/colisao.test.js | Teste da colisão |
+| testes/fichas.test.js | Teste das fichas |
 | testes/package.json (e lock) | Dependências só dos testes |
 | .gitignore | Deixa de fora `node_modules` e as imagens dos testes |
 | .nojekyll | GitHub Pages publica os arquivos sem processar |
