@@ -1,34 +1,35 @@
 # Painel
 
-**Atualizado:** 24/12/2026
+**Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P3.2 — Painel de conversa
-ESFORCO: Alto
-BASE: 1bb82d6
-ARQUIVOS: src/interface/conversa.js, src/interface/conversa.css, index.html, src/personagens/muse.js, src/main.js, src/config.js, muses/lucy/ficha.json, testes/fumaca.mjs
+ESTADO: LIVRE
+PARTE: P3.3 — Balão, boca e expressão
+ESFORCO: Médio
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **3A — Conversa com falas fixas** (a Etapa 2 espera o teste no celular) ([fila](FILA.md))
 
 ## Próximo passo exato
-Fazer a P3.2 seguindo [docs/obra/P3.2.md](docs/obra/P3.2.md). Se o Alan relatar problema no teste do celular, corrigir antes de continuar.
+Fazer a P3.3 seguindo [docs/obra/P3.3.md](docs/obra/P3.3.md). Se o Alan relatar problema no teste do celular, corrigir antes de continuar.
 
 ## Última sessão
-- **P3.1 — Mensagens e mente de falas fixas:** `src/mentes/` e `muses/lucy/falas.json` (24 assuntos). Ainda não aparece no jardim: a ligação é na P3.2. A versão do site continua P2.9.
-- Testado: `npm run teste` (15 testes e três telas) passou; imagem do computador olhada.
-- Não testado: celular de verdade e o site publicado.
-- Na P3.2: a `ficha.json` da Lucy ainda não tem o campo `mente` (vale o padrão `falas`).
-- Visto e não consertado: o corpo .vrm não tem a sombra redonda no chão (ver "Perguntas para o Opus").
-- Defeito antigo, do boneco (P2.4): de lado, o cabelo avança sobre a testa como uma viseira.
+- **P3.2 — Painel de conversa:** perto da Lucy aparece "Conversar com a Lucy"; texto vai e volta. Versão do site: P3.2.
+- Arquivos novos: `src/interface/conversa.js` e `.css`, `src/ligacao-conversa.js` (o "perto e longe" ficou fora do `main.js`).
+- Testado: `npm run teste` (15 testes e três telas, agora com a conversa: "wasd" no campo não move, texto com `<img>` aparece como texto, Esc fecha, sair de perto fecha); imagens olhadas; teclado do celular **simulado** (o campo fica visível).
+- Não testado: celular de verdade (teclado real) e o site publicado.
+- Visto e não consertado: o corpo do visitante pode esconder a Lucy durante a conversa (ver "Perguntas para o Opus").
+- Antigos: o corpo .vrm não tem a sombra redonda no chão; de lado, o cabelo do boneco avança sobre a testa como uma viseira.
 
 ## Teste no celular (fecha P1.6 e Etapa 2)
 Abrir `https://alancdds-hub.github.io/Mundo-da-Lucy/?fps` e conferir:
-1. A caixa mostra **P2.9** (se não, esperar 10 minutos e recarregar).
+1. A caixa mostra **P3.2** (se não, esperar 10 minutos e recarregar).
 2. Anda, gira e não atravessa nada, em pé e deitado.
 3. A câmera não entra na casa.
 4. A Lucy olha para você quando chega perto.
 5. Quantos fps, perto da Lucy e longe (menos de 30: avisar).
+6. Chegar perto, tocar em "Conversar com a Lucy" e mandar "oi", em pé e deitado: o campo de texto continua visível com o teclado aberto?
 
 ## Pendências do Alan
 Nada disto para a fila.

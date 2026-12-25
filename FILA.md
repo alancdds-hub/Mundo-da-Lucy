@@ -31,7 +31,7 @@ Quem faz: **Sonnet 5.6** no esforço indicado, menos onde está escrito Opus.
 
 ## Etapa 3A — Conversa com falas fixas
 - [x] P3.1 — Mensagens e mente de falas fixas — Esforço: Médio — [ficha](docs/obra/P3.1.md)
-- [ ] P3.2 — Painel de conversa — Esforço: Alto — [ficha](docs/obra/P3.2.md)
+- [x] P3.2 — Painel de conversa — Esforço: Alto — [ficha](docs/obra/P3.2.md)
 - [ ] P3.3 — Balão, boca e expressão — Esforço: Médio — [ficha](docs/obra/P3.3.md)
 - [ ] P3.4 — "Ir até ela" e "Vem cá" — Esforço: Alto — [ficha](docs/obra/P3.4.md)
 - [ ] P3.5 — Acenar, dançar e pular — Esforço: Médio — [ficha](docs/obra/P3.5.md)

@@ -23,6 +23,8 @@
 | index.html | Página e import map do Three.js |
 | estilo.css | Tela cheia, joystick, medidor de fps e aviso de carregamento |
 | src/main.js | Renderizador, câmera, laço; junta objetos e colisores |
+| src/ligacao-conversa.js | Quem está perto; liga o painel de conversa aos Muses |
+| src/interface/conversa.js e .css | Botão "Conversar" e painel de mensagens |
 | src/config.js | Versão, velocidade e altura dos olhos |
 | src/comum/numeros.js | limitar, suavizar, suavizarAngulo |
 | src/comum/formas.js | material, malha, caixa, instancias, sorteador, textura, sombraRedonda |
