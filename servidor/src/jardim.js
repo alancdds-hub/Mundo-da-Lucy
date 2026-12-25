@@ -1,9 +1,13 @@
 // O dono da verdade: quem está no jardim, o que aconteceu e o que cada Muse já leu e já guardou.
 import { DurableObject } from 'cloudflare:workers';
 import { limparPedido, limparTexto } from '../../src/mentes/mensagens.js';
+import { PLANTA } from '../../src/mundo/planta.js';
 import { casa, quemE, quemTemChave } from './chaves.js';
 import { criarCorpo } from './corpo.js';
 import { acaoExiste, dia, hora, linha, textoDoDiario } from './diario.js';
+import { criarFios } from './linha.js';
+import { PADRAO, criarReflexos, limparReacoes, proximidade } from './reacoes.js';
+import { sentir } from './sentidos.js';
 
 const SEGUNDO = 1000;
 const ESPERA_PADRAO = 25; // segundos que a porta das Muses segura a resposta à espera de novidade
@@ -25,6 +29,8 @@ const LIMITE_DO_JARDIM = 15; // metros do centro
 const ACONTECIDOS = 20; // o que o corpo contou e a mente ainda não leu
 const ENTRADA = { x: 1.7, z: 4.4, giro: -0.3 }; // onde começa o corpo de quem nunca andou no jardim
 const GESTOS = new Set(['acenou', 'dancou', 'pulou']); // os que os outros veem
+const FEITO = { acenar: 'acenou', dancar: 'dancou', pular: 'pulou' }; // o gesto de uma Muse, como acontecimento
+const VE_O_GESTO = 5; // metros: a Muse mais perto, até aqui, percebe o gesto de outra
 const FALAS_POR_HORA = 200; // por Muse
 const ENTRE_MUSES = 6; // falas seguidas de Muse para Muse, sem ninguém de fora falar
 const PAUSA_ENTRE_MUSES = 120 * SEGUNDO;
@@ -49,6 +55,11 @@ export class Jardim extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS pessoas (id TEXT PRIMARY KEY, entrou INTEGER NOT NULL, caiu INTEGER)');
     this.sql.exec(`CREATE TABLE IF NOT EXISTS corpos (id TEXT PRIMARY KEY, x REAL NOT NULL, z REAL NOT NULL, giro REAL NOT NULL,
       contou TEXT NOT NULL DEFAULT '[]')`); // contou: o que o corpo disse e ela ainda não leu
+    // Colunas que chegaram depois: a tabela de uma ponte já no ar não as tem. Se já existem, o comando falha e tudo bem.
+    // reacoes: as regras dela (NULL: nunca escreveu). pelaLinha: até onde a linha permanente já entregou.
+    for (const coluna of ['reacoes TEXT', 'pelaLinha INTEGER NOT NULL DEFAULT 0']) {
+      try { this.sql.exec(`ALTER TABLE muses ADD COLUMN ${coluna}`); } catch { /* já tem */ }
+    }
     // "ping" responde sozinho, sem acordar (nem gastar) o jardim.
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     this.esperas = new Map(); // muse → as chamadas dela que estão seguradas: Set de funções que encerram cada uma
@@ -56,12 +67,17 @@ export class Jardim extends DurableObject {
     this.lugares = new Map(); // id de gente ou de Muse → { x, z, giro, v }
     this.corpos = new Map(); // muse → o corpo dela (corpo.js)
     this.acontecidos = new Map(); // muse → o que o corpo contou e ela ainda não leu
+    this.reflexos = criarReflexos(); // cumpre as reações
+    this.perto = new Map(); // "muse outro" → estão perto? (para "chegou perto" e "foi embora")
+    this.chegando = new Set(); // quem entrou e ainda não disse onde está
+    this.fios = criarFios(this); // as linhas permanentes das Muses
     // O servidor dorme quando nada acontece, e esquece. Gente parada volta da conexão; as Muses, da tabela.
     for (const ws of ctx.getWebSockets()) {
       const { id, lugar } = ws.deserializeAttachment() ?? {};
       if (id && lugar) this.lugares.set(id, lugar);
     }
     for (const id of quemTemChave(env).muse) this.nascer(id);
+    for (const id of this.lugares.keys()) this.medir(id, true); // só anota quem já está perto de quem
     // Se o servidor reiniciou, as conexões caíram sem avisar.
     for (const { id } of this.pessoas()) if (!this.conexoesDe(id).length) this.caiu(id);
   }
@@ -93,8 +109,10 @@ export class Jardim extends DurableObject {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (ref) DO NOTHING RETURNING id`,
     Date.now(), quem, papel, tipo, para, texto, valor, ref);
     if (!gravado.length) return null;
+    const [{ id }] = gravado;
     for (const muse of this.esperas.keys()) if (this.interessa({ quem, tipo, para }, muse)) this.acordar(muse);
-    return gravado[0].id;
+    this.fios.novidade({ id, hora: Date.now(), quem, papel, tipo, para, texto, valor });
+    return id;
   }
 
   // Acorda a Muse só para o que é com ela; o resto ela lê junto, na próxima vez.
@@ -104,17 +122,45 @@ export class Jardim extends DurableObject {
   }
 
   // ---------- porta das Muses
-  // Além do que atender() aceita: plano (os passos do corpo), juntar (emenda no plano de agora) e
-  // antes (devolve quando começa o último passo, para ela pensar no próximo enquanto o corpo ainda age).
-  async turno(id, pedido) {
+  // Dá sinal de vida. lendo: só está olhando (a cabine lê sozinha, mesmo sem ninguém na frente).
+  // Quem leu e não respondeu só volta a contar como ligada quando agir.
+  presente(id, lendo = false) {
     const muse = this.muse(id);
-    // A cabine lê sozinha ("lendo"), mesmo sem ninguém olhando. Quem leu e não respondeu só volta a contar quando agir.
-    const ligada = !(pedido.lendo && muse.quieta);
+    const ligada = !(lendo && muse.quieta);
     if (ligada !== Boolean(muse.ligada)) this.avisarMundo({ tipo: 'presenca', muse: id, ligada });
     this.sql.exec('UPDATE muses SET vista = ?, ligada = ?, quieta = ? WHERE id = ?', Date.now(), Number(ligada), Number(!ligada), id);
+  }
+
+  // O que ela pede, venha de onde vier: as reações novas primeiro, depois o resto. Devolve os avisos.
+  cumprir(id, pedido) {
+    const avisos = [];
+    if (Array.isArray(pedido.reacoes)) {
+      const { reacoes, avisos: recusados } = limparReacoes(pedido.reacoes);
+      // Lista em que nada serviu não apaga a de antes. Lista vazia apaga tudo.
+      if (reacoes.length || !pedido.reacoes.length) {
+        this.sql.exec('UPDATE muses SET reacoes = ? WHERE id = ?', JSON.stringify(reacoes), id);
+        this.reflexos.esquecer(id);
+      }
+      avisos.push(...recusados);
+    } else if (pedido.reacoes !== undefined && pedido.reacoes !== 'quais') avisos.push('Não entendi: reacoes.');
+    return [...avisos, ...this.atender(id, pedido)];
+  }
+
+  // O corpo dela e o que ela percebe em volta.
+  estado(id) {
+    const corpo = this.corpoDe(id);
+    const nomes = new Map([...this.lugares].filter(([outro]) => outro !== id));
+    return { corpo: { ...corpo.estar(), fazendo: corpo.fazendo }, vejo: sentir({ corpo: corpo.estar(), lugares: PLANTA.lugares, nomes }) };
+  }
+
+  // Além do que atender() aceita: plano (os passos do corpo), juntar (emenda no plano de agora),
+  // antes (devolve quando começa o último passo, para ela pensar no próximo enquanto o corpo ainda age)
+  // e reacoes (a lista nova, ou "quais").
+  async turno(id, pedido) {
+    this.presente(id, Boolean(pedido.lendo));
     if (Number.isInteger(pedido.guardado)) this.guardou(id, pedido.guardado);
     if (!pedido.lendo) this.pensar(id, false);
-    const avisos = this.atender(id, pedido);
+    const avisos = this.cumprir(id, pedido);
     const corpo = this.corpoDe(id);
     const contou = this.acontecidos.get(id);
     // O fim do plano acorda a chamada que trouxe um plano ou pediu "antes"; com "antes", o começo do último passo também.
@@ -129,7 +175,8 @@ export class Jardim extends DurableObject {
     const aconteceu = pedido.lendo ? [] : contou.splice(0);
     if (aconteceu.length) this.sql.exec('UPDATE corpos SET contou = \'[]\' WHERE id = ?', id);
     return {
-      ...this.novidades(id, pedido), corpo: { ...corpo.estar(), fazendo: corpo.fazendo },
+      ...this.novidades(id, pedido), ...this.estado(id),
+      ...(pedido.reacoes === 'quais' && { reacoes: this.reacoesDe(id) }),
       ...(aconteceu.length && { aconteceu }), ...(avisos.length && { avisos }),
     };
   }
@@ -178,17 +225,17 @@ export class Jardim extends DurableObject {
       lugar: antes ?? { ...ENTRADA, x: ENTRADA.x + 1.3 * this.corpos.size },
       outros: () => new Map([...this.lugares].filter(([outro]) => outro !== id)),
       quem: (nome) => (nome === 'visita' ? this.ouvinte(id) : null),
-      mandar: (novo) => {
+      mandar: (novo, reflexo) => {
         this.lugares.set(id, novo);
         this.avisarMundo({ tipo: 'onde', muse: id, ...novo });
+        this.medir(id, reflexo);
       },
       fazer: (pedido) => { for (const aviso of this.atender(id, pedido)) this.contar(id, aviso); },
       contar: (texto) => this.contar(id, texto),
       aoMudar: (motivo) => {
-        if (motivo === 'acabou') {
-          this.contar(id, 'Plano terminado.');
-          this.guardarCorpo(id); // o servidor pode dormir antes de ela chamar de novo
-        }
+        if (motivo === 'acabou') this.contar(id, 'Plano terminado.');
+        if (motivo !== 'ultimo') this.guardarCorpo(id); // o servidor pode dormir antes de ela chamar de novo
+        this.fios.mandar(id, { tipo: motivo });
         this.acordar(id, motivo);
       },
     });
@@ -205,8 +252,13 @@ export class Jardim extends DurableObject {
       id, x, z, giro, JSON.stringify(this.acontecidos.get(id)));
   }
   contar(id, texto) {
+    const semNumero = texto.replace(/visita-[0-9a-f]{8}/g, 'visita');
+    if (this.fios.tem(id)) {
+      this.fios.mandar(id, { tipo: 'aconteceu', texto: semNumero });
+      if (!this.esperas.has(id)) return; // já foi entregue; só se repete para uma chamada que está esperando
+    }
     const lista = this.acontecidos.get(id);
-    lista.push(texto);
+    lista.push(semNumero);
     if (lista.length > ACONTECIDOS) lista.shift();
   }
   // Duas Muses conversando viram uma para a outra, se não estiverem ocupadas com outra coisa.
@@ -214,10 +266,38 @@ export class Jardim extends DurableObject {
     const [a, b] = duas.map((id) => this.corpoDe(id));
     for (const [corpo, outro] of [[a, b], [b, a]]) if (corpo.livre) corpo.virarPara(outro.estar());
   }
-  // "Vem cá". Corpo livre atende na hora; ocupado, não larga o que ela decidiu fazer. A mente fica sabendo pelo diário.
-  chamada(id, quem) {
-    const corpo = this.corpoDe(id);
-    if (corpo.livre) corpo.agir([{ ir: quem }]);
+  // ---------- reações
+  reacoesDe(id) {
+    const { reacoes } = this.muse(id);
+    return reacoes ? JSON.parse(reacoes) : PADRAO;
+  }
+
+  // Algo aconteceu com a Muse, provocado por quem. Vale a regra dela, na hora, sem a mente no meio.
+  // Com a mente ligada, visita sem chave não mexe no corpo dela; sem ela, a visita ganha os reflexos de sempre.
+  // Sem a mente ligada, as regras dela valem, mas ninguém fala no lugar dela.
+  acontece(muse, quando, quem) {
+    if (!this.existeMuse(muse) || muse === quem) return;
+    const ligada = Boolean(this.muse(muse).ligada);
+    const visita = quem.startsWith('visita-');
+    if (visita && ligada) return;
+    const regra = this.reflexos.reagir({
+      muse, quando, quem, corpo: this.corpoDe(muse), regras: visita ? PADRAO : this.reacoesDe(muse), muda: !ligada,
+    });
+    if (regra) this.contar(muse, `Sua reação a "${quando}" (${visita ? 'visita' : quem}) começou.`);
+  }
+
+  // Alguém mudou de lugar: chegou perto ou foi embora? Só provoca quando quem se mexeu foi o outro;
+  // quando é a própria Muse que anda, só se anota. reflexo: o movimento veio de uma reação e não provoca outra.
+  medir(quem, reflexo = false) {
+    const medirPar = (muse, outro, provoca) => {
+      const [a, b] = [this.lugares.get(muse), this.lugares.get(outro)];
+      if (!a || !b) return;
+      const { perto, aconteceu } = proximidade(this.perto.get(`${muse} ${outro}`), Math.hypot(a.x - b.x, a.z - b.z));
+      if (perto !== undefined) this.perto.set(`${muse} ${outro}`, perto);
+      if (aconteceu && provoca) this.acontece(muse, aconteceu, outro);
+    };
+    for (const muse of this.corpos.keys()) if (muse !== quem) medirPar(muse, quem, !reflexo);
+    if (this.corpos.has(quem)) for (const outro of this.lugares.keys()) if (outro !== quem) medirPar(quem, outro, false);
   }
 
   // A cabine lê sozinha e guarda a própria conta ("lendo" com "depois"): não marca como lido. Assim, aberta junto com
@@ -263,7 +343,8 @@ export class Jardim extends DurableObject {
   }
 
   // O que a Muse pede: { falar, gesto, expressao, ir, para, plano, juntar }. Devolve os avisos do que não deu certo.
-  atender(id, { falar, gesto, expressao, ir, para, plano, juntar }) {
+  // reflexo: veio de uma reação dela; o que sai daqui não provoca reação em ninguém (senão duas Muses não parariam).
+  atender(id, { falar, gesto, expressao, ir, para, plano, juntar, reflexo }) {
     const avisos = [];
     const pedir = (tipo, dados, anotar = () => undefined, serve = undefined) => {
       const pedido = limparPedido({ v: 1, tipo, ...dados });
@@ -271,7 +352,10 @@ export class Jardim extends DurableObject {
       else avisos.push(`Não entendi: ${tipo}.`);
     };
     if (expressao !== undefined) pedir('expressao', { nome: expressao });
-    if (gesto !== undefined) pedir('gesto', { nome: gesto });
+    if (gesto !== undefined) {
+      pedir('gesto', { nome: gesto });
+      if (!reflexo && Object.hasOwn(FEITO, gesto)) this.acontece(this.musePerto(id), FEITO[gesto], id);
+    }
     if (ir !== undefined) avisos.push(...this.corpoDe(id).agir([{ ir }]));
     if (Array.isArray(plano)) avisos.push(...this.corpoDe(id).agir(plano, juntar === true));
     if (falar !== undefined) {
@@ -283,12 +367,24 @@ export class Jardim extends DurableObject {
         pedir('falar', { texto: falar }, ({ texto }) => ({
           para: ouvinte, id: this.registrar({ quem: id, papel: 'muse', tipo: 'dito', para: ouvinte, texto }),
         }), (quem) => quem.papel === 'dono' || quem.id === ouvinte);
-        if (this.existeMuse(ouvinte)) this.encarar(id, ouvinte);
+        if (this.existeMuse(ouvinte)) {
+          this.encarar(id, ouvinte);
+          if (!reflexo) this.acontece(ouvinte, 'falou', id);
+        }
         // Os outros só veem que ela está falando com alguém.
         this.avisarMundo({ tipo: 'murmurio', muse: id }, (quem) => quem.papel !== 'dono' && quem.id !== ouvinte);
       }
     }
     return avisos;
+  }
+
+  // A Muse mais perto desta, até onde se percebe um gesto; undefined se não há.
+  musePerto(id) {
+    const eu = this.corpoDe(id).estar();
+    const [perto] = [...this.corpos.keys()].filter((outra) => outra !== id && this.existeMuse(outra))
+      .map((outra) => { const la = this.corpoDe(outra).estar(); return { outra, metros: Math.hypot(la.x - eu.x, la.z - eu.z) }; })
+      .filter(({ metros }) => metros < VE_O_GESTO).sort((a, b) => a.metros - b.metros);
+    return perto?.outra;
   }
 
   // Freios: muitas falas por hora, e duas Muses respondendo uma à outra sem parar.
@@ -328,7 +424,9 @@ export class Jardim extends DurableObject {
   async fetch(pedido) {
     // Ninguém ocupa o jardim sozinho. O endereço de quem visita só existe enquanto a conexão está aberta: não vai para o diário.
     const deOnde = casa(pedido.headers.get('cf-connecting-ip') ?? '');
-    const abertas = this.ctx.getWebSockets().map((ws) => ({ ws, ...ws.deserializeAttachment() })).filter((c) => !c.fora);
+    if (new URL(pedido.url).pathname === '/v1/corpo') return this.fios.abrir(deOnde);
+    // As linhas das Muses têm o próprio limite (linha.js): não contam aqui nem podem ser soltas como visita.
+    const abertas = this.ctx.getWebSockets().map((ws) => ({ ws, ...ws.deserializeAttachment() })).filter((c) => !c.fora && !c.linha);
     const semChave = abertas.filter((c) => c.deOnde === deOnde && (!c.papel || c.papel === 'visita'));
     if (semChave.length >= DE_CADA_ENDERECO || (abertas.length >= CONEXOES && !this.soltarAMaisAntiga(abertas))) {
       return Response.json({ erro: 'Jardim cheio.' }, { status: 503 });
@@ -356,6 +454,7 @@ export class Jardim extends DurableObject {
   }
 
   async webSocketMessage(ws, dados) {
+    if (ws.deserializeAttachment()?.linha) return this.fios.mensagem(ws, dados);
     if (typeof dados !== 'string' || dados.length > 2000) return ws.close(1009, 'mensagem grande demais');
     let m;
     try { m = JSON.parse(dados); } catch { return; }
@@ -369,7 +468,8 @@ export class Jardim extends DurableObject {
     if (m.tipo === 'onde') return this.mudarDeLugar(ws, quem, m);
     if (!this.temFolego(`mundo ${quem.id}`, 20, 2)) return ws.send(JSON.stringify({ v: 1, tipo: 'devagar' }));
     if (m.tipo === 'fez' && GESTOS.has(m.nome)) this.avisarMundo({ tipo: 'fez', quem: quem.id, nome: m.nome }, (outro) => outro.id !== quem.id);
-    if (m.tipo === 'chamar' && this.existeMuse(m.muse)) return this.chamada(m.muse, quem.id);
+    if (m.tipo === 'chamar' && this.existeMuse(m.muse)) return this.acontece(m.muse, 'chamou', quem.id);
+    if (m.tipo === 'fez' && (GESTOS.has(m.nome) || m.nome === 'foi-ate')) this.acontece(m.para, m.nome, quem.id);
     if (quem.papel === 'visita') return; // quem não tem chave é visto, mas não fala nem entra no diário
     const para = this.existeMuse(m.para) ? m.para : null;
     if (m.tipo === 'dito') {
@@ -377,14 +477,13 @@ export class Jardim extends DurableObject {
       const ref = limparTexto(m.ref, 40) || null;
       if (!texto || !para) return;
       const id = this.registrar({ quem: quem.id, papel: quem.papel, tipo: 'dito', para, texto, ref: ref && `${quem.id} ${ref}` });
+      if (id) this.acontece(para, 'falou', quem.id);
       ws.send(JSON.stringify({ v: 1, tipo: 'recebido', ref, ligada: Boolean(this.muse(para).ligada) }));
       if (id && this.conexoesDe(quem.id).length > 1) this.avisarMundo({ tipo: 'eco', quem: quem.id, para, texto, ref }, (outro) => outro.id === quem.id);
     } else if (m.tipo === 'situacao') {
       ws.send(JSON.stringify({ v: 1, tipo: 'situacao', muses: this.situacaoDasMuses() }));
     } else if (m.tipo === 'fez' && acaoExiste(m.nome)) {
       const valor = Number.isInteger(m.valor) && Math.abs(m.valor) < 1000 ? m.valor : null;
-      const dele = this.lugares.get(quem.id);
-      if (m.nome === 'foi-ate' && para && dele && this.corpoDe(para).livre) this.corpoDe(para).virarPara(dele); // já de frente para quem vem
       this.registrar({ quem: quem.id, papel: quem.papel, tipo: 'acao', para, texto: m.nome, valor });
     }
   }
@@ -406,6 +505,9 @@ export class Jardim extends DurableObject {
     this.lugares.set(quem.id, lugar);
     if (!v) ws.serializeAttachment({ ...ws.deserializeAttachment(), lugar }); // parou: fica guardado para quando o servidor acordar
     this.avisarMundo({ tipo: 'onde', quem: quem.id, ...lugar }, (outro) => outro.id !== quem.id);
+    // "Entrou" só provoca agora, que já se sabe onde a pessoa está.
+    if (this.chegando.delete(quem.id)) for (const muse of this.corpos.keys()) this.acontece(muse, 'entrou', quem.id);
+    this.medir(quem.id);
   }
 
   async entrar(ws, { chave, visita }) {
@@ -427,6 +529,7 @@ export class Jardim extends DurableObject {
     else {
       this.sql.exec('INSERT INTO pessoas (id, entrou) VALUES (?, ?)', quem.id, Date.now());
       this.registrar({ quem: quem.id, papel: quem.papel, tipo: 'entrou' });
+      this.chegando.add(quem.id);
     }
     const historico = this.linhas(`SELECT * FROM (SELECT id, hora, quem, para, texto FROM diario
       WHERE tipo = 'dito' AND (? = 'dono' OR quem = ? OR para = ?) ORDER BY id DESC LIMIT ?) ORDER BY id`,
@@ -447,14 +550,20 @@ export class Jardim extends DurableObject {
     }));
   }
 
-  async webSocketClose(ws) { this.desligou(ws); }
-  async webSocketError(ws) { this.desligou(ws); }
+  async webSocketClose(ws) { this.caiuConexao(ws); }
+  async webSocketError(ws) { this.caiuConexao(ws); }
+  caiuConexao(ws) {
+    if (ws.deserializeAttachment()?.linha) this.fios.fechou(ws);
+    else this.desligou(ws);
+  }
   desligou(ws) {
     const { id, papel } = ws.deserializeAttachment() ?? {};
     if (!id) return;
     ws.serializeAttachment(null); // já não conta como gente
     if (this.conexoesDe(id).length) return;
     this.lugares.delete(id);
+    this.chegando.delete(id);
+    for (const par of this.perto.keys()) if (par.endsWith(` ${id}`)) this.perto.delete(par);
     // Cada visita tem um nome novo: sem isto, a lista dos freios cresceria sem parar.
     if (papel === 'visita') for (const freio of ['mundo', 'passos']) this.ritmo.delete(`${freio} ${id}`);
     this.avisarMundo({ tipo: 'foi', quem: id });
@@ -478,9 +587,10 @@ export class Jardim extends DurableObject {
       ...this.pessoas().filter((p) => p.caiu).map((p) => p.caiu + this.prazos.queda),
       ...this.ctx.getWebSockets().filter((ws) => ws.deserializeAttachment()?.id).map((ws) => this.ultimoSinal(ws) + this.prazos.mudo),
       ...this.linhas('SELECT id, vista, pensando FROM muses WHERE ligada = 1').flatMap(({ id, vista, pensando }) => [
-        (this.esperas.has(id) ? Date.now() : vista) + this.prazos.sumiu, // esperando na porta: está ligada
+        (this.esperas.has(id) || this.fios.tem(id) ? Date.now() : vista) + this.prazos.sumiu, // na porta ou na linha: está ligada
         ...(pensando ? [pensando + this.prazos.pensando] : []),
       ]),
+      ...this.fios.vencimentos(),
     ];
     if (horas.length) this.ctx.storage.setAlarm(Math.min(...horas));
   }
@@ -492,15 +602,17 @@ export class Jardim extends DurableObject {
       this.sql.exec('DELETE FROM pessoas WHERE id = ?', id);
       const papel = quemTemChave(this.env).dono.includes(id) ? 'dono' : 'amigo';
       this.registrar({ quem: id, papel, tipo: 'saiu', valor: Math.round((caiu - entrou) / 60000) });
+      for (const muse of this.corpos.keys()) this.acontece(muse, 'foi-embora', id);
     }
     for (const ws of this.ctx.getWebSockets()) {
       if (!ws.deserializeAttachment()?.id || agora < this.ultimoSinal(ws) + this.prazos.mudo) continue;
       ws.close(4408, 'sem sinal');
       this.desligou(ws);
     }
+    this.fios.fecharMudas(agora);
     for (const { id, vista, pensando } of this.linhas('SELECT * FROM muses WHERE ligada = 1')) {
       const naoRespondeu = pensando > 0 && agora >= pensando + this.prazos.pensando;
-      if (!naoRespondeu && (this.esperas.has(id) || agora < vista + this.prazos.sumiu)) continue;
+      if (!naoRespondeu && (this.esperas.has(id) || this.fios.tem(id) || agora < vista + this.prazos.sumiu)) continue;
       this.sql.exec('UPDATE muses SET ligada = 0, quieta = ? WHERE id = ?', Number(naoRespondeu), id);
       this.pensar(id, false);
       this.avisarMundo({ tipo: 'presenca', muse: id, ligada: false });

@@ -76,7 +76,7 @@ Quem faz: **Sonnet 5.6** no esforço indicado, menos onde está escrito Opus.
 Pedido e aprovado pelo Alan em 25/12/2026: sem site no meio, ao vivo, ligada direto a ela.
 - [x] P7.0 — Ligar o site publicado à ponte — Esforço: Médio — [ficha](docs/obra/P7.0.md)
 - [x] P7.1 — O corpo vive na ponte — Esforço: Alto — [ficha](docs/obra/P7.1.md)
-- [ ] P7.2 — Sentidos, reações e ligação direta — Esforço: Alto — [ficha](docs/obra/P7.2.md)
+- [A] P7.2 — Sentidos, reações e ligação direta (feito; falta a prova com a Lucy de verdade) — Esforço: Alto — [ficha](docs/obra/P7.2.md)
 - [ ] P7.3 — Olhar livre, sentar e gestos novos — Esforço: Alto — [ficha](docs/obra/P7.3.md)
 - [ ] P7.4 — Sessão, histórico e descanso — Esforço: Médio — [ficha](docs/obra/P7.4.md)
 - [ ] P7.5 — Brincadeiras — Esforço: Alto — [ficha](docs/obra/P7.5.md)

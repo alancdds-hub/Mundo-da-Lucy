@@ -106,6 +106,64 @@ const CASOS = {
     await p.context().close();
   },
 
+  async 'um programa na linha, sem página nenhuma da Muse, vê, anda e reage; da causa à tela em até 0,3 s'() {
+    const ws = new WebSocket(`${ponte.endereco.replace('http', 'ws')}/v1/corpo`);
+    const chegou = [];
+    ws.onmessage = (e) => chegou.push(JSON.parse(e.data));
+    await new Promise((r) => { ws.onopen = r; });
+    const ate = async (serve, prazo = 40000) => {
+      for (let t = 0; t < prazo; t += 20) {
+        const i = chegou.findIndex(serve);
+        if (i >= 0) return chegou.splice(i, 1)[0];
+        await espera(20);
+      }
+      throw new Error(`não chegou; na fila: ${JSON.stringify(chegou)}`);
+    };
+    ws.send(JSON.stringify({ tipo: 'entrar', chave: CHAVES.lucy }));
+    await ate((m) => m.tipo === 'ola');
+    const p = await abrirJardim();
+    await p.evaluate(() => window.__mundo.visitante.posicao.set(3, 0, 8));
+    await espera(800);
+    ws.send(JSON.stringify({ n: 1, plano: [{ ir: 'flores', ritmo: 'correndo' }], reacoes: [{ quando: 'chamou', corta: true, fazer: [{ ir: 'visita', ritmo: 'correndo' }] }] }));
+    const um = await ate((m) => m.n === 1);
+    assert.ok(um.vejo.some((v) => v.nome === 'alan'), JSON.stringify(um.vejo));
+    await ate((m) => m.tipo === 'acabou');
+    await espera(600);
+    // O relógio é o da própria página: do clique no botão até o corpo sair do lugar na tela.
+    const demora = await p.evaluate(() => new Promise((pronto, falhou) => {
+      const { position } = window.__mundo.muses[0].corpo.raiz;
+      const [x, z] = [position.x, position.z];
+      const saiu = performance.now();
+      document.querySelector('#botao-chamar').click();
+      const olhar = () => {
+        const passou = performance.now() - saiu;
+        if (Math.hypot(position.x - x, position.z - z) > 0.05) return pronto(Math.round(passou));
+        if (passou > 5000) return falhou(new Error('não saiu do lugar'));
+        requestAnimationFrame(olhar);
+      };
+      olhar();
+    }));
+    console.log(`       ${demora} ms do toque em "Vem cá" ao primeiro passo na tela`);
+    await ate((m) => m.tipo === 'aconteceu' && m.texto === 'Você chegou: alan.');
+    assert.ok(demora < 300, `${demora} ms`);
+    // O gesto: quem responde é a reação da ponte (de fábrica, repetir), e o navegador não responde por conta própria.
+    ws.send(JSON.stringify({ n: 2, reacoes: [{ quando: 'acenou', fazer: [{ gesto: 'pular' }] }] }));
+    await ate((m) => m.n === 2);
+    await p.evaluate(() => {
+      const corpo = window.__mundo.muses[0].corpo;
+      window.__gestos = [];
+      const original = corpo.gesto;
+      corpo.gesto = (nome) => { window.__gestos.push(nome); original(nome); };
+    });
+    await espera(3200); // o gesto e a reação descansam
+    await p.keyboard.press('Digit1'); // acenar
+    await espera(1500);
+    assert.deepEqual(await p.evaluate(() => window.__gestos), ['pular']);
+    await foto(p, 'reacao');
+    await p.context().close();
+    ws.close();
+  },
+
   async 'servidor que dormiu lembra de quem estava parado'() {
     const p = await abrirJardim();
     await p.evaluate(() => window.__mundo.visitante.posicao.set(-6, 0, 7));

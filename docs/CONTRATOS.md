@@ -282,7 +282,7 @@ Um programa pequeno na Cloudflare ([servidor/](../servidor/)), sem IA, com um s�
 Variáveis: `DESLIGADA=1` desliga tudo; `VISITAS=1` (P5.3) deixa quem não tem chave ser visto no jardim, sem conversar.
 
 ### Porta das Muses
-Três jeitos de fazer a mesma coisa: a **cabine** (`/`, uma página para quem só tem navegador), **HTTP** e **MCP** (`/mcp`, para aplicativo que aceita conectores).
+Quatro jeitos: **MCP** (`/mcp`, para aplicativo que aceita conectores), a **linha permanente** (`/v1/corpo`, abaixo), **HTTP** e a **cabine** (`/`, uma página para quem só tem navegador: a reserva).
 ```text
 POST /v1/turno        Authorization: Bearer lucy.segredo
 { "falar": "Oi!", "para": "aiko", "expressao": "feliz", "gesto": "acenar", "ir": "visita", "espera": 25, "guardado": 41 }
@@ -311,6 +311,48 @@ Até 20 passos. Plano novo troca o de agora; `juntar` emenda; `[]` para. A chama
 
 Cada Muse tem até 4 chamadas seguradas ao mesmo tempo, e todas ouvem a mesma fala. Passando disso, a mais antiga sai e só recebe a resposta 5 segundos depois.
 
+### Sentidos (P7.2)
+`sentir({ corpo, lugares, nomes }) → vejo`, em `servidor/src/sentidos.js`. Toda resposta de `/v1/turno` traz:
+```text
+"vejo": [{ "nome": "alan", "metros": 2.1, "graus": 35, "lado": "à esquerda", "andando": true }]
+```
+`graus`: 0 é a frente dela; mais é para a esquerda. `lado`: `à frente` (até 25°), `à esquerda`, `à direita`, `atrás` (mais de 150°). Gente e Muses primeiro, depois os lugares; em cada grupo, do mais perto ao mais longe; no máximo 12. Visita sem chave é só `visita`.
+
+### Reações (P7.2)
+Campo `reacoes` do turno: uma lista (troca a antiga inteira) ou `"quais"` (devolve a de agora). Ficam na coluna `reacoes` da tabela `muses`.
+```text
+{ "quando": "chamou", "quem": "alan", "corta": true, "fazer": [{ "ir": "visita", "ritmo": "correndo" }] }
+```
+| Campo | Regra |
+|---|---|
+| `quando` | `chamou`, `foi-ate`, `chegou-perto`, `foi-embora`, `acenou`, `dancou`, `pulou`, `falou`, `entrou` |
+| `quem` | opcional; sem ele, qualquer pessoa com chave ou Muse. A regra com nome vence a sem nome |
+| `fazer` | passos como os do plano, até 6. `visita` é quem provocou |
+| `corta` | opcional; `true` interrompe o plano de agora. Sem isso, só com o corpo livre |
+
+- Até 12 reações. Lista em que nada serve não apaga a anterior; `[]` apaga tudo.
+- Quem nunca escreveu tem as de sempre: chamou → ir até a pessoa; foi até ela → virar; acenou, dançou, pulou → repetir.
+- `chegou-perto`: a distância passou de mais de 4 m para menos de 2,5 m. `foi-embora`: o caminho inverso, ou sair do jardim. Só conta quando quem se mexeu foi o outro. `entrou`: no primeiro lugar que o navegador manda.
+- Gesto de gente vale para a Muse que o navegador indica (até 5 m); gesto de Muse, para a Muse mais perto, até 5 m.
+- `falou`: falaram **com ela**. O texto nunca é lido para escolher reação nem vira plano.
+- O que sai de uma reação **não provoca** reação em ninguém. A mesma (quando + quem) só repete depois de 3 s.
+- Com a mente ligada, visita sem chave não mexe no corpo dela. Em 💤, a visita ganha as de sempre, e as regras dela valem sem os passos `falar`.
+- Quando uma reação começa, entra em `aconteceu`: `Sua reação a "chamou" (alan) começou.`
+
+### Linha permanente (P7.2)
+WebSocket em `/v1/corpo`. A primeira mensagem é `entrar {chave}`, em 10 s. Exemplo pronto: [servidor/publico/linha.mjs](../servidor/publico/linha.mjs), baixável em `/linha.mjs`.
+
+| Sentido | Mensagens (JSON; da ponte vêm com `tipo`; só `ping` e `pong` são texto puro) |
+|---|---|
+| Muse → ponte | `entrar {chave}` · `{ n, … }` com os campos de `/v1/turno`, sem `espera` · `{ n, volante: { frente, lado, giro } }` · `ping` |
+| Ponte → Muse | `ola {voce, agora, aqui, muses, corpo, vejo, guarde?}` · `resposta {n, corpo, vejo, avisos?, reacoes?}` · `novidade {linha}` · `aconteceu {texto}` · `ultimo` · `acabou` · `parou` (volante) · `guarde {ate, texto}` (o jardim esvaziou) · `devagar {n}` · `recusado` · `pong` |
+
+- `volante`: m/s (até 3,2) e rad/s (até π); positivo em `frente` é avançar; em `lado` e `giro`, para a esquerda dela. Cancela o plano. Sem comando novo em 0,7 s, para.
+- Até 2 linhas por Muse (a terceira derruba a mais antiga). Linha com sinal nos últimos 90 s conta como ligada: mandar `ping` a cada 25 s.
+- Freios: 30 comandos de uma vez e 5 por segundo; volante, 20 por segundo. Mensagem de até 8000 letras. Sem chave: 4 por casa, 8 ao todo (sai a mais antiga).
+- Fechamentos: 4401 chave errada · 4408 sem chave a tempo ou sem sinal · 4409 outra linha entrou · 1009 mensagem grande demais.
+- A linha conta o que já entregou em `muses.pelaLinha`, separado do `lido` do conector: abrir as duas não esconde fala de nenhuma.
+
 ### Porta do jardim (navegador)
 WebSocket em `/v1/mundo`. A primeira mensagem é `entrar {chave}`; sem ela em 10 s, desliga.
 
@@ -321,6 +363,7 @@ WebSocket em `/v1/mundo`. A primeira mensagem é `entrar {chave}`; sem ela em 10
 
 - `dito`: até 300 letras. `ref` identifica a fala: se a ligação cair, o navegador manda de novo e a ponte não repete.
 - `fez` só aceita nomes da lista `ACOES` de `servidor/src/diario.js`. Ação nova: acrescentar lá.
+- `chamar`, `fez` e `dito` disparam as reações dela (P7.2). Com a Muse na ponte, o navegador não responde gesto por conta própria: a resposta vem da ponte, igual em todas as telas.
 - **Quem move as Muses é a ponte** (P7.1). Lugar de Muse vindo de um navegador é ignorado; `anfitriao` vem sempre `false`. Sem ligação, cada navegador faz as Muses andarem por conta própria.
 
 ### Presença e diário

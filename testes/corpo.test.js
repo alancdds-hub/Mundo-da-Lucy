@@ -96,6 +96,52 @@ test('quem nasce dentro de um obstáculo novo sai dele; lugar desconhecido só a
   assert.equal(corpo.livre, true);
 });
 
+test('volante: anda e vira, respeita a velocidade e os obstáculos, para sozinho em 0,7 s', () => {
+  const { corpo, lugares, mudou } = criar({ lugar: { x: 5, z: 5, giro: 0 } });
+  corpo.agir([{ esperar: 9 }]);
+  corpo.guiar({ frente: 99, lado: 0, giro: 0 });
+  assert.deepEqual([corpo.fazendo, corpo.livre], ['volante', false]);
+  passar(0.5);
+  assert.equal(corpo.estar().v, 3.2);
+  assert.ok(Math.abs(corpo.estar().z - 6.6) < 0.05 && Math.abs(corpo.estar().x - 5) < 0.05, JSON.stringify(corpo.estar()));
+  passar(1);
+  assert.deepEqual([corpo.fazendo, corpo.livre, corpo.estar().v], [null, true, 0]);
+  assert.equal(mudou.at(-1), 'parou');
+  // Para a esquerda dela (olhando para +z) é +x; o giro positivo também vira para lá.
+  const antes = corpo.estar();
+  corpo.guiar({ lado: 1 });
+  passar(0.5);
+  assert.ok(corpo.estar().x > antes.x + 0.4);
+  corpo.guiar({ giro: 1 });
+  passar(0.5);
+  assert.ok(corpo.estar().giro > 0.4 && corpo.estar().giro < 0.6);
+  // Empurrando contra a fonte por muito tempo, não entra.
+  for (let i = 0; i < 200; i++) {
+    const { x, z } = corpo.estar();
+    corpo.guiar({ frente: 3.2, giro: 0 });
+    if (i === 0) corpo.agir([{ virar: (Math.atan2(-x, -z) - corpo.estar().giro) * 180 / Math.PI }]);
+    passar(0.125);
+  }
+  corpo.guiar({ frente: 'muito', lado: null });
+  passar(1);
+  assert.deepEqual(lugares.filter(dentro), []);
+});
+
+test('passo de reação avisa que o movimento é reflexo', () => {
+  const vistos = [];
+  const corpo = criarCorpo({
+    lugar: { x: 5, z: 5, giro: 0 }, outros: () => new Map(), quem: () => null,
+    mandar: (_, reflexo) => vistos.push(reflexo), fazer: () => {}, contar: () => {}, aoMudar: () => {},
+  });
+  corpo.agir([{ ir: 'patio' }], false, true);
+  passar(0.5);
+  assert.ok(vistos.length && vistos.every(Boolean));
+  vistos.length = 0;
+  corpo.agir([{ ir: 'flores' }]);
+  passar(0.5);
+  assert.ok(vistos.length && !vistos.some(Boolean));
+});
+
 test('limparPlano: um verbo por passo, números no limite, no máximo 20', () => {
   const { passos, avisos } = limparPlano([
     { ir: { x: 2, z: 3, y: 9 }, ritmo: 'voando' }, { ir: ' Pátio ' }, { seguir: 'alan', por: 9999 }, { virar: 'muito' }, { gesto: 'toString' },

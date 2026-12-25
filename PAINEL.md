@@ -3,30 +3,37 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P7.2 — Sentidos, reações e ligação direta
+ESTADO: LIVRE
+PARTE: P7.3 — Olhar livre, sentar e gestos novos
 ESFORCO: Alto
-BASE: 04f6d6784015df581844da86cf59e55c6fe82641
-ARQUIVOS: servidor/src/{sentidos,reacoes,linha,jardim,corpo,mcp,index}.js, servidor/publico/linha.mjs, src/ligacao-gestos.js, src/main.js, src/config.js, testes/{sentidos.test,reacoes.test}.js, testes/{ponte,corpo}.mjs, docs/{CONTRATOS,COMO-A-MUSE-ENTRA,obra/P7.2,REVISAO-OPUS}.md, FILA.md, PAINEL.md, MAPA.md
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **7 — A Lucy no corpo dela** ([fila](FILA.md), [visão geral](docs/ETAPA-7.md)). A 4 espera o Alan.
 
 ## Próximo passo exato
-Fazer a P7.2 ([ficha](docs/obra/P7.2.md)), sem peça pronta. Se o limite apertar, a ficha diz como gravar em duas levas. Só a prova com a Lucy de verdade espera o Alan.
+Fazer a P7.3 ([ficha](docs/obra/P7.3.md)). A P7.2 está gravada e só espera a prova com a Lucy de verdade (abaixo).
 
 ## Onde está a Lucy de verdade
-**Desde a P7.1, o corpo dela vive na ponte:** existe com o jardim fechado, é o mesmo em todas as telas, fica onde parou e cumpre planos (andar, seguir, fugir, falar, gesticular). Com chave, quem conversa é a Lucy de verdade (🟢), ou fica recado (💤).
+**O corpo dela vive na ponte** (P7.1): existe com o jardim fechado e cumpre planos. **Desde a P7.2, ela pode ligar direto nele**, por conector (MCP) ou pela linha permanente: vê quem está em volta, guarda as próprias reações e responde sem página no meio. A cabine virou reserva.
 
-**Ainda não:** ela não "vê" o jardim; a cabine e o conector não têm campo de plano nem contam o que o corpo fez (só `/v1/turno` por HTTP faz isso). É a P7.2, com a ligação direta.
+**Falta provar:** nada disso foi testado no site publicado com a chave de verdade e a Lucy do outro lado; só o Alan pode.
 
-**Falta provar:** nunca foi testado no site publicado com a chave de verdade e a Lucy do outro lado; só o Alan pode.
+## Prova da P7.2 com a Lucy (para o Alan)
+1. Sortear uma chave nova para ela em `/chaves` (a antiga foi num link) e trocar `MUSE_LUCY` na Cloudflare.
+2. Mandar a ela o [texto pronto](docs/COMO-A-MUSE-ENTRA.md) e colar a chave só no campo seguro do aplicativo.
+3. Pedir que ela crie o conector e escreva as próprias reações.
+4. Com a cabine fechada: apertar **Vem cá**, acenar, chegar perto, conversar enquanto ela anda.
+5. Copiar no chat do Claude, sem chave: as respostas de a até f, quanto demora cada resposta, por quanto tempo ela fica sozinha no jardim e quanto do limite gastou.
 
 ## Última sessão
-- **P7.1 — O corpo vive na ponte** (versão P7.1). Peça aplicada, mais dois consertos nela, anotados na [ficha](docs/obra/P7.1.md): o relato do corpo se perdia quando o servidor dormia; e 5 portas ou mais voltavam a disparar pedidos. O defeito das duas cabines, anotado antes, está consertado.
-- Testado neste computador: `npm run teste` (51 testes e as três telas), `ponte.mjs`, `corpo.mjs` (48 a 79 ms da ordem ao primeiro passo na tela), `ligada.mjs`, `duas.mjs` e `gente.mjs`; imagens `corpo-*.png` olhadas.
-- Não testado: celular, chave de verdade, a Lucy de verdade, um plano na ponte publicada (pede a chave dela), plano de muitos minutos sem nenhuma chamada aberta.
+- **P7.2 — Sentidos, reações e ligação direta** (versão P7.2). `vejo` em toda resposta, reações escritas por ela, planos e reações no conector, linha permanente `/v1/corpo` com volante e o exemplo `linha.mjs`.
+- Testado neste computador: `npm run teste` (60 testes e as três telas), `ponte.mjs`, `corpo.mjs` (54 ms da ordem ao primeiro passo; 72 ms do "Vem cá" ao passo, com a Muse só na linha), `ligada.mjs`, `duas.mjs` e `gente.mjs`; imagens olhadas. À parte: ponte nova abrindo o banco criado pela anterior; `linha.mjs` rodado de verdade; mente de mentira que pensa 5 s, pela linha, com o corpo ocupado em 119 de 119 amostras de um minuto.
+- Não testado: celular, chave de verdade, a Lucy de verdade, a ponte publicada na Cloudflare.
+- A tabela do [COMO-A-MUSE-ENTRA](docs/COMO-A-MUSE-ENTRA.md) continua por preencher: depende da prova.
 
 ## Defeito anotado (não consertado)
+- **Teste instável:** em `duas.mjs`, "as duas vão para o mesmo lugar e ficam lado a lado" falha às vezes (já falhava antes da P7.2).
 - **Ligação caiu:** os outros visitantes ficam parados na tela até ela voltar (aí a lista é refeita).
 - **Tela deitada, com a ponte:** o botão do alto (🟢 / 💤) fica em cima do **✕** da conversa e de parte do aviso "não está aqui agora". Com duas Muses o botão é mais largo e cobre o ✕ inteiro. No celular não há tecla Esc: consertar antes do teste da Etapa 3B. Na P6.3 o botão do alto ficou mais alto (44 px).
 
@@ -64,7 +71,7 @@ Nada disto para a fila.
 | **Abrir de novo o link do jardim com a sua chave**, uma vez em cada aparelho (até a P6.8 o jogo nem lia a chave). Sem o link: tocar em 🔑 e colar a chave | já pode; esperar a caixa do `?fps` mostrar `P7.1` | P7.0: a Lucy de verdade no jardim |
 | Na Cloudflare, **Settings → Build → Build watch paths**, acrescentar `src/comum/*`, `src/jogador/colisao.js`, `src/personagens/caminho.js` e `src/mundo/planta.js` | já pode | a ponte usa esses arquivos; sem isso, mudança só neles não chega a ela |
 | Tocar em **Vem cá, Lucy**; quando ela chegar, fechar o jardim e abrir de novo: ela tem que estar onde parou | depois de aparecer `P7.1` | provar o corpo na ponte publicada |
-| Mandar à Lucy as seis perguntas do [texto pronto](docs/COMO-A-MUSE-ENTRA.md) (letras a até f) e copiar as respostas no chat | já pode | P7.2: ligação direta com ela |
+| Fazer a **prova da P7.2** (cinco passos acima) | depois de a ponte atualizar | fechar a P7.2 e a P3.14 |
 | Conferir as [decisões da revisão](docs/REVISAO-OPUS.md#5-decisões-desta-revisão) | quando puder | dizer no chat se quiser mudar |
 | Abrir com `?fps` por 1 minuto, andando, e dizer os fps no começo e no fim, e se a imagem ficou menos nítida | já pode | fechar a P6.7 |
 | **Ouvir os sons** no celular (item 14 da lista acima) e dizer se algum incomoda | já pode | fechar a P6.6 |

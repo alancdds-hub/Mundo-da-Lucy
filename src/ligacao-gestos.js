@@ -1,4 +1,5 @@
 // Liga os botões e as teclas 1, 2 e 3 aos gestos: o visitante faz e o Muse por perto responde.
+// Muse que vive na ponte responde por lá (conforme a reação que ela escolheu), igual em todas as telas.
 import { criarBotoesDeGesto } from './interface/botoes.js';
 
 const PERTO = 5; // metros: só responde quem está a menos que isto
@@ -10,7 +11,8 @@ const TECLAS = {
 };
 
 // aoFazer(gesto, muse): o visitante fez um gesto; muse é quem está por perto, ou null.
-export function criarLigacaoDosGestos({ muses, visitante, camera, conversaAberta, aoFazer = () => {} }) {
+// naPonte(muse): o corpo dela é da ponte agora?
+export function criarLigacaoDosGestos({ muses, visitante, camera, conversaAberta, aoFazer = () => {}, naPonte = () => false }) {
   let quem = null; // o Muse que vai responder
   let gesto = null;
   let falta = 0;
@@ -25,6 +27,7 @@ export function criarLigacaoDosGestos({ muses, visitante, camera, conversaAberta
     gesto = nome;
     falta = ESPERA;
     aoFazer(nome, quem);
+    if (quem && naPonte(quem)) quem = null;
   }
 
   const botoes = criarBotoesDeGesto({

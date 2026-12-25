@@ -24,8 +24,9 @@ export default {
 
     // Um jardim só, de preferência perto do Brasil.
     const jardim = env.JARDIM.get(env.JARDIM.idFromName('jardim'), { locationHint: 'sam' });
-    if (pathname === '/v1/mundo') {
-      if (pedido.headers.get('upgrade') !== 'websocket') return json({ erro: 'Este endereço é do jardim (WebSocket).' }, 426);
+    // /v1/mundo: o jardim no navegador. /v1/corpo: a linha permanente das Muses. As chaves vão dentro da conexão.
+    if (pathname === '/v1/mundo' || pathname === '/v1/corpo') {
+      if (pedido.headers.get('upgrade') !== 'websocket') return json({ erro: 'Este endereço é só para WebSocket.' }, 426);
       return jardim.fetch(pedido);
     }
 

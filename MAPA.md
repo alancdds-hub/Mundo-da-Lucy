@@ -103,6 +103,11 @@
 | testes/publicado.test.js | O endereço da ponte no jogo e na política de segurança é o mesmo |
 | src/mundo/planta.js | Obstáculos e lugares do jardim em números, para a ponte |
 | servidor/src/corpo.js | O corpo das Muses: planos, caminhos, seguir e fugir |
+| servidor/src/sentidos.js | O que a Muse percebe em volta do corpo |
+| servidor/src/reacoes.js | O que ela decidiu fazer na hora quando algo acontece |
+| servidor/src/linha.js | A linha permanente (`/v1/corpo`) |
+| servidor/publico/linha.mjs | Exemplo de programa que liga o computador da Muse ao corpo |
+| testes/sentidos.test.js, reacoes.test.js | Contas dos sentidos e das reações |
 | testes/corpo.test.js, corpo.mjs | O corpo por conta e na página de verdade (`node corpo.mjs`) |
 | testes/ponte-cliente.test.js | Quedas e reenvio, sem navegador |
 | testes/package.json (e lock) | Dependências só dos testes |

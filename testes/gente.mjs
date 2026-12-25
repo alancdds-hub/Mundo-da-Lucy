@@ -64,12 +64,16 @@ const CASOS = {
     assert.equal(await visita.locator('.balao.visivel').textContent(), '💬');
     await foto(visita, 'murmurio');
   },
-  async 'o Alan sai: some da tela da visita, e a Lucy continua andando por lá'() {
+  async 'o Alan sai: some da tela da visita; com a Lucy ligada a visita não a move, sem ela a Lucy vem'() {
     await alan.context().close();
     await espera(800);
     assert.equal((await outroEm(visita)).length, 0);
     await por(visita, 8, 0);
     await espera(400);
+    await visita.locator('#botao-chamar').click();
+    await espera(700);
+    assert.equal(await visita.evaluate(() => window.__mundo.muses[0].estado), 'parado');
+    await espera(5000); // ela some: 💤
     await visita.locator('#botao-chamar').click();
     await espera(1500);
     assert.equal(await visita.evaluate(() => window.__mundo.muses[0].estado), 'andando');

@@ -96,6 +96,7 @@ function iniciar(renderizador) {
   });
   const gestos = criarLigacaoDosGestos({
     muses, visitante, camera: terceiraPessoa, conversaAberta: () => conversa.aberta, aoFazer: lembrancas.fezGesto,
+    naPonte: gente.naPonte,
   });
   const ferramentas = criarLigacaoDasFerramentas({
     cena, objetos, colisao, visitante, muses, tela: renderizador.domElement, temPiso,

@@ -85,7 +85,11 @@ export function criarLigacaoDaGente({ cena, muses, visitante, camera, aoMurmurar
     if (anfitriao) for (const muse of muses) mandarLugar(muse.id, muse.posicao, muse.corpo.raiz.rotation.y, muse.velocidade, { muse: muse.id });
   }
 
+  // Quem manda no corpo desta Muse agora é a ponte?
+  const naPonte = (muse) => !anfitriao && ponte.muses.has(muse.id);
+
   return {
+    naPonte,
     ligar(p) { ponte = p; },
     receber(m) { if (Object.hasOwn(RECEBER, m.tipo)) RECEBER[m.tipo](m); },
     atualizar,
@@ -93,7 +97,7 @@ export function criarLigacaoDaGente({ cena, muses, visitante, camera, aoMurmurar
     chegouMuse() { for (const [id, onde] of guardados) if (achar(id)) { guardados.delete(id); if (!anfitriao) achar(id).seguirDeLonge(onde); } },
     // Chamar uma Muse: quem manda no corpo dela é a ponte. Sem ligação, ou Muse que a ponte não conhece: anda por conta daqui.
     chamar(muse) {
-      if (anfitriao || !ponte.muses.has(muse.id)) return false;
+      if (!naPonte(muse)) return false;
       ponte.mandar({ tipo: 'chamar', muse: muse.id });
       return true;
     },

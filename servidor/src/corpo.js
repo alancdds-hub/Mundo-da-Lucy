@@ -20,6 +20,8 @@ const COLADA = 5; // metros: daqui para perto, corrige o caminho a cada tique
 const REFAZER = 0.5; // segundos entre um caminho novo e outro, de longe
 const LETRAS = 1000;
 export const PASSOS = 20; // por plano
+const VOLANTE_VALE = 700; // ms: sem comando novo, para
+const GIRO_MAXIMO = Math.PI; // radianos por segundo no volante
 
 const numero = (v, menor, maior, padrao) => (Number.isFinite(v) ? limitar(v, menor, maior) : padrao);
 const passada = (v, padrao) => (Object.hasOwn(RITMO, v) ? v : padrao);
@@ -55,8 +57,10 @@ export function limparPlano(plano) {
 }
 
 // lugar: { x, z, giro } de onde o corpo parte. outros(): Map id → { x, z, v } de quem mais está no jardim.
-// quem(nome): id da pessoa ou Muse com esse nome, ou null ("visita" é quem está com ela). mandar(lugar): ela se mexeu.
-// fazer(pedido): fala, gesto ou expressão. contar(texto): para a mente ler. aoMudar(o que): 'ultimo' passo começou, ou 'acabou'.
+// quem(nome): id da pessoa ou Muse com esse nome, ou null ("visita" é quem está com ela).
+// mandar(lugar, reflexo): ela se mexeu; reflexo diz se foi por uma reação (reacoes.js).
+// fazer(pedido): fala, gesto ou expressão. contar(texto): para a mente ler.
+// aoMudar(o que): 'ultimo' passo começou, 'acabou' o plano, ou 'parou' o volante.
 export function criarCorpo({ lugar, outros, quem, mandar, fazer, contar, aoMudar }) {
   const colisao = criarColisao(PLANTA);
   const posicao = { x: lugar.x, z: lugar.z };
@@ -69,6 +73,8 @@ export function criarCorpo({ lugar, outros, quem, mandar, fazer, contar, aoMudar
   let relogio = null;
   let antes = 0;
   let ultimaNoticia = '';
+  let volante = null; // { frente, lado, giro, ate }: a mente dirigindo o corpo direto
+  let reflexo = false; // o passo de agora veio de uma reação?
 
   function verVizinhos() {
     const agora = outros();
@@ -200,22 +206,40 @@ export function criarCorpo({ lugar, outros, quem, mandar, fazer, contar, aoMudar
     const noticia = JSON.stringify(lugarDela);
     if (noticia === ultimaNoticia) return;
     ultimaNoticia = noticia;
-    mandar(lugarDela);
+    mandar(lugarDela, reflexo);
   }
 
   function proximo() {
     atual = null;
     while (!atual && plano.length) {
       const passo = plano.shift();
+      reflexo = Boolean(passo.reflexo);
       const andar = COMECAR[verbo(passo)](passo);
       if (andar && !andar(INSTANTE)) atual = { passo, andar };
     }
     if (!atual) {
-      clearInterval(relogio);
-      relogio = null;
-      velocidade = 0;
+      parar();
       aoMudar('acabou');
     } else if (!plano.length) aoMudar('ultimo');
+  }
+
+  // frente e lado em metros por segundo (mais é para a esquerda dela), giro em radianos por segundo.
+  function dirigir(dt) {
+    const { frente, lado, giro } = volante;
+    rumo += giro * dt;
+    const rapidez = Math.hypot(frente, lado);
+    if (!rapidez) return;
+    const [s, c] = [Math.sin(rumo), Math.cos(rumo)];
+    const [x, z] = [posicao.x, posicao.z];
+    colisao.mover(posicao, (s * frente + c * lado) * dt, (c * frente - s * lado) * dt, { raio: RAIO });
+    if (Math.hypot(posicao.x - x, posicao.z - z) > 1e-4) velocidade = +Math.min(rapidez, RITMO.correndo).toFixed(2);
+  }
+
+  function parar() {
+    clearInterval(relogio);
+    relogio = null;
+    volante = null;
+    velocidade = 0;
   }
 
   function tique() {
@@ -224,34 +248,60 @@ export function criarCorpo({ lugar, outros, quem, mandar, fazer, contar, aoMudar
     antes = agora;
     velocidade = 0;
     verVizinhos();
-    if (!atual || atual.andar(dt)) proximo();
+    if (volante) {
+      if (agora < volante.ate) dirigir(dt);
+      else {
+        parar();
+        aoMudar('parou');
+      }
+    } else if (!atual || atual.andar(dt)) proximo();
     noticiar();
   }
 
   // juntar: emenda no plano de agora em vez de trocar. Plano vazio: parar. Devolve os avisos do que ficou de fora.
-  function agir(pedido, juntar = false) {
+  // deReacao: os passos vêm de uma reação; o que eles fizerem não provoca outras reações.
+  function agir(pedido, juntar = false, deReacao = false) {
     const { passos, avisos } = limparPlano(pedido);
     if (pedido.length && !passos.length) return avisos; // nada serviu: segue com o que estava fazendo
+    if (deReacao) for (const passo of passos) passo.reflexo = true;
     if (juntar && atual) {
       plano = [...plano, ...passos].slice(0, PASSOS);
       return avisos;
     }
     plano = passos;
     atual = null;
+    volante = null;
+    reflexo = deReacao;
     antes = Date.now();
     relogio ??= setInterval(tique, TIQUE);
     tique();
     return avisos;
   }
 
+  // A mente dirige o corpo direto: larga o plano e anda enquanto os comandos chegarem.
+  function guiar({ frente, lado, giro }) {
+    let f = numero(frente, -RITMO.correndo, RITMO.correndo, 0);
+    let l = numero(lado, -RITMO.correndo, RITMO.correndo, 0);
+    const exagero = Math.hypot(f, l) / RITMO.correndo;
+    if (exagero > 1) { f /= exagero; l /= exagero; }
+    plano = [];
+    atual = null;
+    reflexo = false;
+    if (!volante) antes = Date.now(); // o movimento começa agora, não desde o último tique
+    volante = { frente: f, lado: l, giro: numero(giro, -GIRO_MAXIMO, GIRO_MAXIMO, 0), ate: Date.now() + VOLANTE_VALE };
+    relogio ??= setInterval(tique, TIQUE);
+  }
+
   return {
     agir,
+    guiar,
     estar,
-    virarPara(p) { virarPara(p); noticiar(); },
-    get livre() { return !atual; },
+    virarPara(p) { reflexo = false; virarPara(p); noticiar(); },
+    get livre() { return !atual && !volante; },
     get noFim() { return !plano.length; }, // no último passo, ou parada
     // Em palavras, para a mente: "ir fonte", "gesto dancar"; null se parada.
     get fazendo() {
+      if (volante) return 'volante';
       if (!atual) return null;
       const v = verbo(atual.passo);
       const alvo = atual.passo[v];

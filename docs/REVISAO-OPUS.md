@@ -172,3 +172,7 @@ Quem constrói escreve aqui, uma linha por dúvida: `- [P?.?] pergunta — o que
 - [P5.5] `/v1/ola` não pede chave e mostra os nomes de quem tem chave (inclusive amigos): esconder? — nada mudado.
 - [P3.8] No "Ir até ela", a árvore às vezes fica entre a câmera e a Lucy na chegada (ela em `(-8, -4)`, saindo de `(0, 9)`): `acompanhar` deve usar `enxerga` para escolher o lado? — nada mudado; arrastar resolve.
 - [P7.1] A peça guardava só na memória o que o corpo contou, e não limitava bem a quinta porta: conferir o conserto (tabela `corpos`, coluna `contou`; descanso de 5 s) — feito e testado.
+- [P7.2] A ficha não dizia se o efeito de uma reação provoca outra (duas Muses podiam não parar nunca): o que sai de uma reação não provoca; `falou` dispara pela fala em si, sem ler o texto — feito e testado; conferir.
+- [P7.2] Em 💤, as regras que ela escreveu ainda valem? — valem, sem os passos `falar`; visita ganha só as de sempre.
+- [P7.2] Com a mente ligada, a visita já não move a Lucy (pergunta da P5.5 sobre o `chamar`); em 💤 o `chamar` da visita ainda move — nada além disso mudado.
+- [P7.2] `testes/duas.mjs`, "vão para o mesmo lugar e ficam lado a lado", falha às vezes (também no código de antes: 1 em 6) — anotado no PAINEL, sem consertar.
