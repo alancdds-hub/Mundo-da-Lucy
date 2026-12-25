@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P3.12 — O que o Alan faz vira lembrança
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: ee7f058bdfcf75ddd7be4555eeebc23f873b9609
+ARQUIVOS: src/ligacao-lembrancas.js, src/ligacao-gestos.js, src/ligacao-passeio.js, src/main.js, src/config.js, testes/lembrancas.test.js, testes/ligada.mjs
 
 Etapa atual: **3B — A Lucy de verdade no jardim** ([fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
