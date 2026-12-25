@@ -3,11 +3,11 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P2.3 — Sombra congelada, abertura mais leve e avisos certos
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: 922567a0414c331d3b5052dcc02ee99539cfba93
+ARQUIVOS: src/config.js, index.html, src/main.js, src/comum/formas.js, src/personagens/marcador.js
 
 Etapa atual: **2 — Lucy 3D** ([fila](FILA.md))
 
