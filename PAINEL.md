@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P6.1 — Pátio, caminho e poste
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: 463ebe7
+ARQUIVOS: src/mundo/patio.js, src/mundo/cenario.js, src/main.js, muses/lucy/ficha.json, src/comum/formas.js, servidor/publico/index.html, servidor/src/mcp.js
 
 Etapa atual: **5 — Outros Muses e outros visitantes** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
