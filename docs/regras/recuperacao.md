@@ -8,7 +8,7 @@ A trava tem: `BASE` (hash da `main` antes da parte) e `ARQUIVOS` (os da parte).
 
 ## Passos
 1. **A `main` ainda anda?** Logo antes de gravar, comparar o hash da `main` com o que foi pego no começo da conversa. Se mudou por um commit de outra conversa, avisar o Alan em 2 linhas e **não gravar**.
-2. Listar os commits da `main` desde a `BASE` e ler a ficha da parte em `docs/obra/`.
+2. Listar os commits da `main` desde a `BASE` e ler a ficha da parte em `docs/obra/`. Se a ficha tem **Peça** e o arquivo ainda está em `docs/obra/pecas/`, o código da parte não chegou a ser gravado.
 3. **Nenhum commit da parte** depois da trava: recomeçar a parte do zero.
 4. **Há commits da parte:** ver os arquivos de cada um e verificar a consistência (o teste da seção 7 de docs/CONTRATOS.md passa, imports e arquivos que dependem uns dos outros estão todos lá).
    - Consistente: terminar só o que falta.

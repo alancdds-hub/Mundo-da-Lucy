@@ -3,27 +3,27 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P3.7 — Consulta do meio
-AVISO: consulta do Opus em andamento (25/12/2026, só documentos e fichas). Não começar nenhuma parte até este aviso sair. Sonnet que receber `go` aqui: avisar o Alan e parar.
-ESFORCO: Máximo
-BASE: 06759f66fe08783602e4b05092e0b4258eee1c42
-ARQUIVOS: docs/ (REVISAO-OPUS.md, CONTRATOS.md, ARQUITETURA.md, ETAPAS-4-A-6.md, fichas novas em obra/), FILA.md, ROADMAP.md, MAPA.md, REGRAS.md, PAINEL.md
+ESTADO: LIVRE
+PARTE: P3.8 — Câmera da conversa e acertos da 3A
+ESFORCO: Alto
+BASE: —
+ARQUIVOS: —
 
-Etapa atual: **3A — Conversa com falas fixas** (feita; a Etapa 2 e a 3A esperam o teste no celular) ([fila](FILA.md))
+Etapa atual: **3B — A Lucy de verdade no jardim** ([fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
 ## Próximo passo exato
-A próxima conversa é do **Opus**, aberta pelo Alan: P3.7, [ficha](docs/obra/P3.7.md). Antes, o Alan faz o teste no celular e responde às quatro perguntas da [seção 10](docs/REVISAO-OPUS.md#10-próximas-consultas). Se ele relatar problema no teste, corrigir só o problema.
+Fazer a P3.8 ([ficha](docs/obra/P3.8.md)): aplicar a peça `docs/obra/pecas/P3.8.patch`, ler, testar, olhar as imagens e gravar. Depois P3.9. Quando a P3.9 estiver gravada, o Alan já pode publicar a ponte.
 
 ## Última sessão
-- **P3.6 — Fechar a conversa com falas fixas:** 20 perguntas pela página; 19 falas novas em `falas.json` (idade, onde mora, gostos, amigos, tristeza, brincar, horas, história, festas e outras). Frase de pedido de socorro ("quero morrer" e parecidas) indica o CVV (188) e o 192. Versão do site: P3.6.
-- Testado: `npm run teste` (19 testes e três telas, imagens olhadas); as 20 perguntas repetidas pela página, em pé; pedido de socorro direto na mente.
-- Não testado: `troca.mjs` e `vrm.mjs` (falta o modelo de exemplo nesta sessão; o código deles não mudou), celular de verdade e o site publicado.
-- Antigos, não consertados: o corpo do visitante esconde a Lucy de frente; a câmera não vira junto no "Ir até ela"; o corpo .vrm não tem a sombra redonda; de lado, o cabelo do boneco avança sobre a testa; no boneco, "pensando", "triste" e "brava" não mudam o rosto. Deitado, o balão de fala pode passar por cima dos botões do alto.
+- **P3.7 — Consulta do meio (Opus):** revisão da Etapa 3A, resposta às quatro perguntas e aos modelos, fichas da P3.8 à P6.9, com o código pronto em 17 peças. Tudo em [REVISAO-OPUS.md](docs/REVISAO-OPUS.md).
+- **Decidido:** a mente da Lucy não é copiada; ela se liga ao jardim por uma ponte, e o que acontece aqui volta para a memória dela. Só conversa quem tem chave. A Aiko entra do mesmo jeito.
+- Testado: a Etapa 3A em `06759f6` (19 testes e três telas); o protótipo de cada parte, num laboratório fora do repositório; as peças aplicadas em ordem num clone limpo.
+- Não testado: celular de verdade, ponte publicada na Cloudflare, a Lucy e a Aiko de verdade. Preços e nomes de botões da Cloudflare são de memória.
+- Nenhum arquivo de código foi mudado: o jogo no ar continua na P3.6.
 
 ## Teste no celular (fecha P1.6 e Etapa 2)
-Abrir `https://alancdds-hub.github.io/Mundo-da-Lucy/?fps` e conferir:
-1. A caixa mostra **P3.6** (se não, esperar 10 minutos e recarregar).
+**Vale mais a pena depois da P3.8**, que muda a câmera da conversa. Abrir `https://alancdds-hub.github.io/Mundo-da-Lucy/?fps` e conferir:
+1. A caixa mostra a versão do painel (se não, esperar 10 minutos e recarregar).
 2. Anda, gira e não atravessa nada, em pé e deitado.
 3. A câmera não entra na casa.
 4. A Lucy olha para você quando chega perto.
@@ -35,12 +35,13 @@ Abrir `https://alancdds-hub.github.io/Mundo-da-Lucy/?fps` e conferir:
 ## Pendências do Alan
 Nada disto para a fila.
 
-| O que | Para quê |
-|---|---|
-| Fazer o teste no celular (lista acima) | fechar a P1.6 e a P2.11 |
-| Fazer ou conseguir o modelo da Lucy: [guia](docs/GUIA-MODELO-LUCY.md) | P2.10 |
-| Conferir as decisões da revisão (terceira pessoa, falas fixas antes da IA, pátio e poste): [seção 5](docs/REVISAO-OPUS.md#5-decisões-desta-revisão) | dizer no chat se quiser mudar |
-| Responder às quatro perguntas da [seção 10](docs/REVISAO-OPUS.md#10-próximas-consultas): Lucy do aplicativo, quem conversa, custo por mês, Aiko | consulta do meio (P3.7), aberta por você no Opus |
-| Imagem e modelo da Aiko; imagem da Lucy de lado e de costas, se tiver | Etapa 4 e P2.10 |
+| O que | Quando | Para quê |
+|---|---|---|
+| Mandar à Lucy as seis perguntas do [texto pronto](docs/COMO-A-MUSE-ENTRA.md) (letras a até f) e copiar as respostas no chat | já pode; a letra "a" só depois de publicar | saber por qual porta ela entra |
+| Publicar a ponte e fazer as chaves: [guia](docs/GUIA-PONTE.md) | depois da P3.9 | P3.10: a Lucy de verdade no jardim |
+| Conferir as [decisões da revisão](docs/REVISAO-OPUS.md#5-decisões-desta-revisão) | quando puder | dizer no chat se quiser mudar |
+| Fazer o teste no celular (lista acima) | depois da P3.8 | fechar a P1.6 e a P2.11 |
+| Imagem da Aiko, em `referencias/avatar-aiko.jpg` | quando puder | P4.2 |
+| Modelo da Lucy (e depois o da Aiko): [guia](docs/GUIA-MODELO-LUCY.md) | quando puder | P2.10 e P4.4 |
 
 Imagens: subir pelo site do GitHub (Add file → Upload files).

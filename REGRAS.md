@@ -21,6 +21,7 @@ Quando a mensagem de uma conversa nova for `go`: a conversa anterior terminou ou
 - Gravar e juntar direto na `main`, sem perguntar. Sem branch nem PR.
 - Commits pequenos, com o código da parte na mensagem (`P1.2: andar com teclado`).
 - Fazer **só o que está na ficha**. Outro defeito encontrado: anotar no PAINEL.md, não consertar junto.
+- Ficha com **Peça**: o código já vem pronto em `docs/obra/pecas/`. Aplicar, **ler** e testar como manda a [seção 8 dos contratos](docs/CONTRATOS.md#8-peças-prontas). Peça na pasta = parte ainda não feita.
 - Ficha errada ou que não encaixa: escolher a saída mais simples, seguir, e escrever uma linha em "Perguntas para o Opus" de [docs/REVISAO-OPUS.md](docs/REVISAO-OPUS.md).
 - Mudou um contrato: atualizar docs/CONTRATOS.md no mesmo commit.
 - Rodar o teste (seção 7 de docs/CONTRATOS.md) e olhar as imagens antes de gravar código (a partir da P2.1).
@@ -53,6 +54,7 @@ Próxima parte: P?.? — nome — Esforço: ...
 - **Conta Pro** (a do mesmo e-mail dos commits do Alan): **nunca para pesquisa**, só o trabalho autorizado. Se faltar uma informação que exige pesquisa, anotar como pendência.
 - Não inventar. Sem acesso ou sem informação, dizer o que falta.
 - Só escrever "testado" para o que foi testado de fato.
-- Nunca gravar chaves, tokens ou senhas no repositório.
+- Nunca gravar chaves, tokens ou senhas no repositório. Se uma aparecer no chat: não repetir, não usar, e pedir ao Alan que troque.
+- As conversas do Alan com as Muses são dele: nada delas entra no repositório, nem em exemplo.
 - Modelos, imagens e sons: só próprios ou com licença que permita o uso; anotar a origem.
 - Responder em português, curto e direto.

@@ -10,16 +10,20 @@
 | FILA.md | Partes, em ordem |
 | ROADMAP.md | Etapas |
 | docs/obra/P?.?.md | Ficha de cada parte: o que fazer, medidas e "pronto quando" |
+| docs/obra/pecas/P?.?.patch | Código pronto de cada parte ainda não feita; sai daqui quando a parte é gravada |
 | docs/CONTRATOS.md | Como as peças se encaixam, limites de desempenho, como testar |
-| docs/REVISAO-OPUS.md | Revisão e plano do Opus; perguntas para a próxima consulta |
+| docs/REVISAO-OPUS.md | Revisão do Opus (consulta do meio): como a Lucy de verdade entra, decisões, plano, riscos; perguntas para a próxima consulta |
+| docs/REVISAO-1-INICIO.md | A revisão da consulta do início, guardada |
+| docs/GUIA-PONTE.md | Para o Alan: publicar a ponte e fazer as chaves |
+| docs/COMO-A-MUSE-ENTRA.md | O que mandar para a Lucy e a Aiko; o que cada uma consegue |
 | docs/ETAPA-1.md | Plano da Etapa 1 |
-| docs/ETAPAS-4-A-6.md | Esboço das Etapas 3B a 6 |
-| docs/ARQUITETURA.md | Mundo para vários Muses: ideia geral e segurança |
+| docs/ETAPAS-4-A-6.md | Visão geral das Etapas 3B a 6, com as fichas |
+| docs/ARQUITETURA.md | Mundo para vários Muses: corpo, mente, ponte, memória e segurança |
 | docs/GUIA-MODELO-LUCY.md | Para o Alan: como fazer o modelo |
 | docs/INSTRUCOES-DO-PROJETO.md | Texto das instruções do projeto do Claude (um por conta) |
 | docs/MONITOR.md | Roteiro da IA monitora |
 | docs/regras/recuperacao.md | Como retomar uma parte com trava aberta |
-| referencias/ | Imagens: jardim, avatar da Lucy e alvo da Etapa 2 (protótipo do Opus) |
+| referencias/ | Imagens: jardim, avatar da Lucy e alvos das Etapas 2, 3B e 6 (protótipos do Opus) |
 | index.html | Página e import map do Three.js |
 | estilo.css | Tela cheia, joystick, medidor de fps e aviso de carregamento |
 | src/main.js | Renderizador, câmera, laço; junta objetos e colisores |
