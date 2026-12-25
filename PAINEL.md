@@ -3,21 +3,22 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P2.1 — Teste automático
-ESFORCO: Médio
-BASE: d1200c5
-ARQUIVOS: testes/package.json, testes/fumaca.mjs, testes/colisao.test.js, .gitignore, .nojekyll
+ESTADO: LIVRE
+PARTE: P2.2 — Formas comuns e objetos com os próprios colisores
+ESFORCO: Alto
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **2 — Lucy 3D** ([fila](FILA.md))
 
 ## Próximo passo exato
-Fazer a P2.1 seguindo [docs/obra/P2.1.md](docs/obra/P2.1.md).
+Fazer a P2.2 seguindo [docs/obra/P2.2.md](docs/obra/P2.2.md).
 
 ## Última sessão
-- **Revisão do Opus** (início do projeto): [docs/REVISAO-OPUS.md](docs/REVISAO-OPUS.md). Só documentos; nenhum código mudou.
-- Agora cada parte tem uma ficha em `docs/obra/`, e os encaixes entre as peças estão em [docs/CONTRATOS.md](docs/CONTRATOS.md).
-- O GitHub Pages **já está no ar**: página e Three.js carregam. Falta só o teste no celular de verdade.
+- **P2.1 — Teste automático:** `cd testes && npm i && npm run teste`.
+- Testado: passou (teste de colisão e página em três telas, 4 imagens olhadas; 116 chamadas, 57 mil triângulos). Com um erro posto de propósito em `src/main.js`, deu `FALHOU`.
+- A parte "andou" do teste só confere o movimento a partir da P2.5.
+- O GitHub Pages **já está no ar**. Falta o teste no celular de verdade.
 
 ## Pendências do Alan
 Nada disto para a fila.

@@ -30,6 +30,11 @@
 | src/jogador/controles.js | Andar e olhar (teclado, mouse, toque) |
 | src/jogador/colisao.js | Impedir atravessar objetos |
 | src/personagens/marcador.js | Marcador com nome, no lugar do modelo 3D |
+| testes/fumaca.mjs | Abre a página sem tela em três tamanhos e confere erros e orçamento |
+| testes/colisao.test.js | Teste da colisão |
+| testes/package.json (e lock) | Dependências só dos testes |
+| .gitignore | Deixa de fora `node_modules` e as imagens dos testes |
+| .nojekyll | GitHub Pages publica os arquivos sem processar |
 
 ## Para onde vai
 O mapa das peças que ainda serão construídas está na seção 2 de [docs/CONTRATOS.md](docs/CONTRATOS.md). Cada parte passa para a tabela acima o que criar, tirar ou mover.
