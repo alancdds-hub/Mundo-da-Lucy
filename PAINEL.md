@@ -18,6 +18,7 @@ Fazer a P2.8 seguindo [docs/obra/P2.8.md](docs/obra/P2.8.md).
 - **P2.7 — Acessórios da Lucy:** novo `src/personagens/acessorios.js`; `corpo.js` veste o que a ficha pede. Lucy com maria-chiquinha, laços, headset, flor, óculos e laço na cintura.
 - Testado: `npm run teste` passou (9 testes; 100 desenhos, 62 mil triângulos). Em roteiro à parte, sem gravar no repositório: imagens de perto de frente, lado, costas e com a cabeça virada, olhadas.
 - Dois ajustes fora da ficha (haste do microfone e inclinação do laço da cintura): ver "Perguntas para o Opus".
+- Defeito visto e não consertado (é do boneco, P2.4): de lado, o cabelo avança sobre a testa como uma viseira.
 - Falta o teste no celular de verdade.
 
 ## Pendências do Alan
