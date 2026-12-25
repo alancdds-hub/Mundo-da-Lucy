@@ -35,7 +35,7 @@ Quem faz: **Sonnet 5.6** no esforço indicado, menos onde está escrito Opus.
 - [x] P3.3 — Balão, boca e expressão — Esforço: Médio — [ficha](docs/obra/P3.3.md)
 - [x] P3.4 — "Ir até ela" e "Vem cá" — Esforço: Alto — [ficha](docs/obra/P3.4.md)
 - [x] P3.5 — Acenar, dançar e pular — Esforço: Médio — [ficha](docs/obra/P3.5.md)
-- [ ] P3.6 — Fechar a conversa com falas fixas — Esforço: Médio — [ficha](docs/obra/P3.6.md)
+- [x] P3.6 — Fechar a conversa com falas fixas — Esforço: Médio — [ficha](docs/obra/P3.6.md)
 - [ ] P3.7 — Consulta do meio — **Opus**, aberta pelo Alan — Esforço: Máximo — [ficha](docs/obra/P3.7.md)
 
 ## Depois
