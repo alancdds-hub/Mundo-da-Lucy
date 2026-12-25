@@ -3,11 +3,11 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P3.2 — Painel de conversa
 ESFORCO: Alto
-BASE: —
-ARQUIVOS: —
+BASE: 1bb82d6
+ARQUIVOS: src/interface/conversa.js, src/interface/conversa.css, index.html, src/personagens/muse.js, src/main.js, src/config.js, muses/lucy/ficha.json, testes/fumaca.mjs
 
 Etapa atual: **3A — Conversa com falas fixas** (a Etapa 2 espera o teste no celular) ([fila](FILA.md))
 
