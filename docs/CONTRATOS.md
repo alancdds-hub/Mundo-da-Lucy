@@ -15,7 +15,7 @@ Vale para todo código a partir da P2.1. Cada ficha em [docs/obra/](obra/) diz *
 src/main.js                     monta tudo e roda o laço (sem regra de jogo aqui)
 src/config.js                   números que o Alan pode querer mudar
 src/comum/numeros.js            limitar, suavizar, suavizarAngulo
-src/comum/formas.js             material, malha, caixa, instancias, sorteador, textura, sombraRedonda
+src/comum/formas.js             material, malha, caixa, instancias, sorteador, textura; sombraRedonda (ainda não existe)
 src/mundo/*.js                  cenário
 src/jogador/entrada.js          teclado, mouse e toque → intenção
 src/jogador/visitante.js        posição e corpo do visitante
@@ -50,6 +50,7 @@ criarCasa(cena, x, z) → {
   grupo,                 // THREE.Group
   colisores: [...],      // opcional: { x, z, raio } ou { x, z, largura, fundo }, em coordenadas do mundo
   tapaVisao: [...],      // opcional: grupos que a câmera não pode atravessar (poucas malhas)
+  limite,                // opcional: até onde se anda, do centro (vem da cerca)
   atualizar(dt),         // opcional
 }
 ```

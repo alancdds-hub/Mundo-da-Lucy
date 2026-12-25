@@ -3,22 +3,22 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P2.2 — Formas comuns e objetos com os próprios colisores
-ESFORCO: Alto
-BASE: be4dc65
-ARQUIVOS: src/comum/numeros.js, src/comum/formas.js, src/mundo/*.js, src/jogador/colisao.js, src/jogador/controles.js, src/main.js, testes/colisao.test.js, src/personagens/marcador.js
+ESTADO: LIVRE
+PARTE: P2.3 — Sombra congelada, abertura mais leve e avisos certos
+ESFORCO: Médio
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **2 — Lucy 3D** ([fila](FILA.md))
 
 ## Próximo passo exato
-Fazer a P2.2 seguindo [docs/obra/P2.2.md](docs/obra/P2.2.md).
+Fazer a P2.3 seguindo [docs/obra/P2.3.md](docs/obra/P2.3.md).
 
 ## Última sessão
-- **P2.1 — Teste automático:** `cd testes && npm i && npm run teste`.
-- Testado: passou (teste de colisão e página em três telas, 4 imagens olhadas; 116 chamadas, 57 mil triângulos). Com um erro posto de propósito em `src/main.js`, deu `FALHOU`.
-- A parte "andou" do teste só confere o movimento a partir da P2.5.
-- O GitHub Pages **já está no ar**. Falta o teste no celular de verdade.
+- **P2.2 — Formas comuns e colisores:** `src/comum/` criado; casa, fonte e plantas devolvem os próprios colisores; colisão com `adicionar`, `remover`, `raio` e `ignorar`. O colisor da Lucy fica em `main.js` até a P2.6.
+- Testado: `npm run teste` passou (5 testes de colisão; 116 chamadas, 57 mil triângulos, iguais a antes). Comparação antes/depois em 5 direções, com sorteio e relógio travados: só as gotas da água mudam.
+- O colisor da fonte passou de 1,9 para 1,89 m (raio da borda, como na ficha).
+- O GitHub Pages está no ar. Falta o teste no celular de verdade.
 
 ## Pendências do Alan
 Nada disto para a fila.

@@ -18,7 +18,7 @@ Quem faz: **Sonnet 5.6** no esforço indicado, menos onde está escrito Opus.
 
 ## Etapa 2 — Lucy 3D
 - [x] P2.1 — Teste automático — Esforço: Médio — [ficha](docs/obra/P2.1.md)
-- [ ] P2.2 — Formas comuns e objetos com os próprios colisores — Esforço: Alto — [ficha](docs/obra/P2.2.md)
+- [x] P2.2 — Formas comuns e objetos com os próprios colisores — Esforço: Alto — [ficha](docs/obra/P2.2.md)
 - [ ] P2.3 — Sombra congelada, abertura mais leve e avisos certos — Esforço: Médio — [ficha](docs/obra/P2.3.md)
 - [ ] P2.4 — Boneco feito em código — Esforço: Alto — [ficha](docs/obra/P2.4.md)
 - [ ] P2.5 — Terceira pessoa — Esforço: Alto — [ficha](docs/obra/P2.5.md)

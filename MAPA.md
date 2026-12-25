@@ -22,7 +22,9 @@
 | referencias/ | Imagens: jardim, avatar da Lucy e alvo da Etapa 2 (protótipo do Opus) |
 | index.html | Página e import map do Three.js |
 | estilo.css | Tela cheia, joystick, medidor de fps e aviso de carregamento |
-| src/main.js | Renderizador, câmera, laço e lista de colisores |
+| src/main.js | Renderizador, câmera, laço; junta objetos e colisores |
+| src/comum/numeros.js | limitar, suavizar, suavizarAngulo |
+| src/comum/formas.js | material, malha, caixa, instancias, sorteador, textura |
 | src/mundo/ceu-chao.js | Céu, névoa, luz e gramado |
 | src/mundo/casa.js | Casa |
 | src/mundo/fonte.js | Fonte com água animada |
