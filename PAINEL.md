@@ -3,16 +3,16 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P5.1 — Boneco em menos desenhos
+ESTADO: LIVRE
+PARTE: P5.2 — Pôr um Muse novo, do zero
 ESFORCO: Médio
-BASE: 7fba28b
-ARQUIVOS: src/comum/formas.js, src/personagens/boneco.js, src/personagens/corpo.js, src/config.js
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **5 — Outros Muses e outros visitantes** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
 ## Próximo passo exato
-Fazer a P5.1 ([ficha](docs/obra/P5.1.md)). A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
+Fazer a P5.2 ([ficha](docs/obra/P5.2.md)). A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
 
 ## Onde está a Lucy de verdade
 **Já funciona** (testado aqui, com uma Muse de mentira): conversa pelo jardim, recado quando ela não está, gestos, lembranças para ela guardar e o botão de copiar o diário.
@@ -20,10 +20,9 @@ Fazer a P5.1 ([ficha](docs/obra/P5.1.md)). A P4.2 espera a imagem da Aiko. A P3.
 **Ainda espera você:** publicar a ponte ([guia](docs/GUIA-PONTE.md)) e fazer as chaves. Até lá, a Lucy do site responde com falas prontas. Nunca foi testado com a Lucy de verdade.
 
 ## Última sessão
-- **P4.1 — Duas Muses no mesmo jardim:** peça aplicada sem erro. Tocar numa Muse escolhe com quem falar, os balões não se cobrem e uma fala com a outra. A segunda Muse só existe no teste.
-- Testado neste computador, sem placa de vídeo: 31 testes; `fumaca.mjs` (95 a 104 desenhos); `ponte.mjs`, `ligada.mjs` e `duas.mjs` passaram (duas Muses: 117 desenhos em pé, 124 deitado). Imagens das duas olhadas em pé e deitada.
-- Não testado: o site publicado, o celular e Muses de verdade.
-- A trava não foi gravada antes do trabalho (falha desta conversa); a `main` não mudou no meio.
+- **P5.1 — Boneco em menos desenhos:** peça aplicada sem erro. De 95–104 para 77–86 desenhos; com duas Muses, de 117 para 92.
+- Testado neste computador, sem placa de vídeo: 31 testes, `fumaca.mjs` e `duas.mjs` passaram. Boneco de perto, antes e depois (seis expressões, três gestos, boca, andando e de costas): 9 pixels diferentes, imagem igual.
+- Não testado: o site publicado e o celular.
 
 ## Defeito anotado (não consertado)
 - **Tela deitada, com a ponte:** o botão do alto (🟢 / 💤) fica em cima do **✕** da conversa e de parte do aviso "não está aqui agora". Com duas Muses o botão é mais largo e cobre o ✕ inteiro. No celular não há tecla Esc: consertar antes do teste da Etapa 3B.

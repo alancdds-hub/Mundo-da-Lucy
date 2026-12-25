@@ -43,7 +43,7 @@
 | src/config.js | Versão, velocidade e altura dos olhos |
 | src/comum/numeros.js | limitar, suavizar, suavizarAngulo |
 | src/comum/rota.js | Seguir uma lista de pontos e perceber quando travou |
-| src/comum/formas.js | material, malha, caixa, instancias, sorteador, textura, sombraRedonda |
+| src/comum/formas.js | material, achatar, malha, caixa, instancias, sorteador, textura, sombraRedonda |
 | src/mundo/ceu-chao.js | Céu, névoa, luz e gramado |
 | src/mundo/casa.js | Casa |
 | src/mundo/fonte.js | Fonte com água animada |
