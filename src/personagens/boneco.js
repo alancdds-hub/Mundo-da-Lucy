@@ -10,12 +10,34 @@ const RAIO_CABECA = 0.27;
 const BRACO_ABERTO = 0.25;
 const OLHO_ABERTO = 1.25;
 const BRACO_NO_ALTO = 2.5;
+const SOBRANCELHA = 0.066; // altura, a partir do meio da cabeça
+// Rosto de cada expressão: altura e giro das sobrancelhas, largura e altura da boca, arco (1 sorri, -1 entristece).
+const ROSTOS = {
+  neutra: [0, 0, 1, 0.25, 0],
+  feliz: [0.006, 0, 1.2, 0.25, 1],
+  triste: [0.004, 0.35, 0.8, 0.2, -1],
+  surpresa: [0.02, 0, 1, 1, 0],
+  pensando: [0.012, -0.12, 0.7, 0.2, 0],
+  brava: [-0.006, -0.4, 0.9, 0.2, 0],
+};
 const PADRAO = {
   altura: ALTURA_BASE, pele: '#ffdcc4', cabelo: '#3b2a20', roupa: '#2f73c4', detalhe: '#fdfaf4',
   sapato: '#333333', olhos: '#222222', calca: '#2b3d63', saia: false,
 };
 
 let formas = null; // as mesmas para todos os bonecos
+
+// Calota que afina até encostar na pele: com a borda solta, de lado parecia um boné.
+function formaDoCabelo() {
+  const fim = Math.PI * 0.56;
+  const perfil = Array.from({ length: 17 }, (_, i) => {
+    const t = (i / 16) * fim;
+    const u = limitar((fim - t) / 0.5, 0, 1);
+    const raio = RAIO_CABECA + 0.003 + 0.028 * u * (2 - u);
+    return new THREE.Vector2(Math.sin(t) * raio, Math.cos(t) * raio);
+  }).reverse(); // de baixo para cima: a frente das faces fica para fora
+  return new THREE.LatheGeometry(perfil, 36);
+}
 
 function criarFormas() {
   const capsula = (raio, comprimento) => new THREE.CapsuleGeometry(raio, comprimento, 4, 12);
@@ -29,9 +51,12 @@ function criarFormas() {
     manga: esfera(0.085),
     braco: capsula(0.045, 0.26),
     cabeca: esfera(RAIO_CABECA, 24, 18),
-    cabelo: new THREE.SphereGeometry(0.29, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.56),
+    cabelo: formaDoCabelo(),
+    sobrancelha: new THREE.CapsuleGeometry(0.009, 0.05, 2, 6).rotateZ(Math.PI / 2),
     olho: esfera(0.036, 12, 10),
     boca: esfera(0.03, 12, 8),
+    // Arco para baixo do meio: sorriso. De cabeça para baixo, tristeza.
+    sorriso: new THREE.TorusGeometry(0.05, 0.008, 6, 14, Math.PI * 0.62).rotateZ(-Math.PI * 0.81).translate(0, 0.04, 0),
   };
 }
 
@@ -91,15 +116,22 @@ export function criarBoneco(aparencia = {}) {
   const cabeca = junta(tronco, 0, 0.72, 0);
   cabeca.rotation.order = 'YXZ'; // primeiro vira para os lados, depois inclina
   peca(cabeca, formas.cabeca, cor(a.pele));
-  peca(cabeca, formas.cabelo, cor(a.cabelo), 0, 0.01, -0.02).rotation.x = -0.45;
+  peca(cabeca, formas.cabelo, cor(a.cabelo)).rotation.x = -0.55;
   const olhos = [-1, 1].map((s) => {
     const olho = peca(cabeca, formas.olho, branco, s * 0.095, 0, 0.246);
     olho.rotation.y = Math.atan2(s * 0.095, 0.246); // acompanha a curva do rosto
     olho.scale.set(0.8, OLHO_ABERTO, 0.4);
     return olho;
   });
+  const sobrancelhas = [-1, 1].map((s) => {
+    const m = peca(cabeca, formas.sobrancelha, cor(`#${new THREE.Color(a.cabelo).multiplyScalar(0.45).getHexString()}`), s * 0.095, SOBRANCELHA, 0.25);
+    m.rotation.y = Math.atan2(s * 0.095, 0.25);
+    return m;
+  });
   const boca = peca(cabeca, formas.boca, labio, 0, -0.1, 0.247);
   boca.rotation.x = Math.atan2(0.1, 0.247);
+  const arco = peca(cabeca, formas.sorriso, labio, 0, -0.1, 0.25);
+  arco.rotation.x = boca.rotation.x;
 
   const apoioCabeca = junta(cabeca, 0, 0, 0);
   apoioCabeca.scale.setScalar(RAIO_CABECA);
@@ -153,12 +185,16 @@ export function criarBoneco(aparencia = {}) {
     const piscando = tempo % 3.7 < 0.12;
     for (const olho of olhos) olho.scale.y = piscando ? OLHO_ABERTO * 0.1 : OLHO_ABERTO;
 
-    const aberta = expressaoAtual === 'surpresa' ? 1 : 0.25;
-    boca.scale.set(
-      expressaoAtual === 'feliz' ? 1.5 : 1,
-      falando ? 0.35 + Math.abs(Math.sin(tempo * 11)) * 0.7 : aberta,
-      0.3
-    );
+    const [alto, giro, largura, aberta, curva] = ROSTOS[expressaoAtual];
+    arco.visible = curva !== 0 && !falando;
+    arco.scale.set(1, curva || 1, 1);
+    boca.visible = !arco.visible;
+    boca.scale.set(largura, falando ? 0.35 + Math.abs(Math.sin(tempo * 11)) * 0.7 : aberta, 0.3);
+    sobrancelhas.forEach((m, i) => {
+      const s = i ? 1 : -1;
+      m.position.y = SOBRANCELHA + alto + (expressaoAtual === 'pensando' && i ? 0.014 : 0); // uma mais alta que a outra
+      m.rotation.z = -s * giro;
+    });
 
     // Levanta o braço para fora do corpo (sinal do lado).
     for (const { s, braco } of lados) {
@@ -184,7 +220,7 @@ export function criarBoneco(aparencia = {}) {
     olharPara(alvo) { alvoDoOlhar = alvo; },
     falar(ativo) { falando = ativo; },
     gesto: gestos.iniciar,
-    expressao(nome) { expressaoAtual = nome; },
+    expressao(nome) { expressaoAtual = Object.hasOwn(ROSTOS, nome) ? nome : 'neutra'; },
     assentar() {}, // só o corpo .vrm precisa
     atualizar,
     descartar() {

@@ -12,6 +12,7 @@ const ATE_ONDE_A_MENTE_MANDA = 14; // metros do centro
 const DISTANCIA_DO_OLHAR = 5; // metros
 const ALTURA_DOS_OLHOS = 0.82; // fração da altura
 const INTERVALO_DA_PLACA = 250; // ms: no máximo 4 atualizações por segundo
+const PLACA_INTEIRA = 5; // metros da câmera; mais perto, ela encolhe
 const SEGUNDOS_POR_LETRA = 0.055; // quanto a boca mexe
 
 let fila = Promise.resolve(); // um modelo baixando de cada vez, na ordem em que os Muses chegam
@@ -165,7 +166,11 @@ export async function criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) {
   const muse = {
     id: ficha.id, nome: ficha.nome, corpo, posicao, colisor, estado: 'parado',
     temMente: false, executar, avisar, irPara, irPertoDe, parar, virarPara, atualizar,
-    mostrarPlaca(sim) { placa.visible = sim; },
+    // De perto a placa encolhe, para não cobrir a tela.
+    mostrarPlaca(sim, distancia = PLACA_INTEIRA) {
+      placa.visible = sim;
+      placa.scale.set(0.8, 0.3, 1).multiplyScalar(limitar(distancia / PLACA_INTEIRA, 0.4, 1));
+    },
   };
   const mente = await criarMente(ficha, pasta, (m) => {
     const pedido = limparPedido(m);

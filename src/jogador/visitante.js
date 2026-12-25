@@ -60,5 +60,8 @@ export function criarVisitante({ corpo, colisao, x, z }) {
     corpo.andar(andou * VELOCIDADE);
   }
 
-  return { posicao, colisor, corpo, atualizar, seguir, parar };
+  return {
+    posicao, colisor, corpo, atualizar, seguir, parar,
+    get andandoSozinho() { return rota.ativa; },
+  };
 }

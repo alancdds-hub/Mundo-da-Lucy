@@ -37,18 +37,28 @@ export function criarBaloes() {
     return painel && !painel.hidden && painel.offsetLeft > 0 ? painel.offsetLeft : window.innerWidth;
   }
 
+  // Os botões de gesto ficam no alto: o balão não passa por cima deles.
+  function topoLivre() {
+    const botoes = document.getElementById('gestos');
+    return botoes && !botoes.hidden ? botoes.offsetTop + botoes.offsetHeight : 0;
+  }
+
   // Chamar depois de desenhar o quadro: usa a câmera já no lugar.
   function atualizar(camera, muses, dt) {
     for (const muse of muses) {
       const balao = baloes.get(muse.id);
-      if (!balao) continue;
-      balao.resta = Math.max(0, balao.resta - dt);
       ponto.copy(muse.posicao).setY(muse.corpo.altura + ACIMA_DA_CABECA);
-      const perto = camera.position.distanceTo(ponto) <= DISTANCIA;
+      const distancia = camera.position.distanceTo(ponto);
+      if (!balao) {
+        muse.mostrarPlaca(true, distancia);
+        continue;
+      }
+      balao.resta = Math.max(0, balao.resta - dt);
+      const perto = distancia <= DISTANCIA;
       ponto.project(camera);
       const visivel = balao.resta > 0 && perto && ponto.z < 1 && Math.abs(ponto.x) < 1.1;
       balao.div.classList.toggle('visivel', visivel);
-      muse.mostrarPlaca(!visivel);
+      muse.mostrarPlaca(!visivel, distancia);
       if (!visivel) continue;
       // Medir custa: só quando o texto ou a tela mudam.
       if (!balao.largura || balao.tela !== window.innerWidth) {
@@ -59,7 +69,7 @@ export function criarBaloes() {
       const meia = balao.largura / 2 + MARGEM;
       const x = THREE.MathUtils.clamp((ponto.x * 0.5 + 0.5) * window.innerWidth, meia, larguraLivre() - meia);
       const y = THREE.MathUtils.clamp((-ponto.y * 0.5 + 0.5) * window.innerHeight,
-        balao.altura + MARGEM, window.innerHeight - MARGEM);
+        topoLivre() + balao.altura + MARGEM, window.innerHeight - MARGEM);
       balao.div.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
     }
   }

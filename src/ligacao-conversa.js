@@ -6,9 +6,10 @@ import { suavizarAngulo } from './comum/numeros.js';
 
 const PERTO = 2.5; // metros: vira o alvo da conversa
 const LONGE = 3.5; // deixa de ser (a folga evita o botão piscando)
+const CONFORTO = 1.7; // mais longe que isto, ela chega perto ao abrir a conversa
 const ENTRE_CUMPRIMENTOS = 60000; // ms, por Muse
 
-export function criarLigacaoDaConversa({ muses, visitante, entrada, tela }) {
+export function criarLigacaoDaConversa({ muses, visitante, entrada, tela, camera, tapaVisao }) {
   const cumprimentados = new Map(); // muse → hora do último "perto"
   let alvo = null;
   let com = null; // quem está na conversa aberta
@@ -20,19 +21,29 @@ export function criarLigacaoDaConversa({ muses, visitante, entrada, tela }) {
       entrada.ativar(false);
       visitante.parar();
       com.parar();
-      com.virarPara(visitante.posicao);
+      // De longe, ela chega mais perto para a conversa caber na tela.
+      if (distancia(com) <= CONFORTO || !com.irPertoDe(visitante.posicao)) com.virarPara(visitante.posicao);
+      cobrir();
+      camera.conversar(com.posicao, visitante.posicao, tapaVisao);
     },
     aoEnviar(texto) {
       com.avisar(mensagem('dito', { quem: 'visitante', texto }));
     },
     aoFechar() {
       com = null;
+      camera.conversar(null, visitante.posicao);
       entrada.ativar(true);
       tela.focus();
     },
   });
 
   const distancia = (muse) => Math.hypot(muse.posicao.x - visitante.posicao.x, muse.posicao.z - visitante.posicao.z);
+
+  // Quanto da tela o painel tapa agora (muda com o teclado do celular).
+  function cobrir() {
+    const { direita, baixo } = conversa.coberto();
+    camera.cobrir(direita, baixo);
+  }
 
   function procurarAlvo() {
     let achado = alvo && distancia(alvo) <= LONGE ? alvo : null;
@@ -63,6 +74,7 @@ export function criarLigacaoDaConversa({ muses, visitante, entrada, tela }) {
       const { rotation } = visitante.corpo.raiz;
       const rumo = Math.atan2(com.posicao.x - visitante.posicao.x, com.posicao.z - visitante.posicao.z);
       rotation.y = suavizarAngulo(rotation.y, rumo, 12, dt);
+      cobrir();
       return;
     }
     const novo = procurarAlvo();

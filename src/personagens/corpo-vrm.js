@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 import { limitar, suavizar } from '../comum/numeros.js';
+import { sombraRedonda } from '../comum/formas.js';
 import { criarGestos } from '../comum/gestos.js';
 
 // Nome da expressão no projeto → nome no padrão VRM 1.0.
@@ -30,7 +31,8 @@ export async function criarCorpoVrm({ url, altura, progresso }) {
   vrm.scene.traverse((o) => { if (o.isMesh) o.frustumCulled = false; }); // a animação sai da caixa calculada
 
   const raiz = new THREE.Group();
-  raiz.add(vrm.scene);
+  const sombra = sombraRedonda(0.55); // fica no chão quando ela pula
+  raiz.add(vrm.scene, sombra);
   vrm.scene.scale.multiplyScalar(altura / new THREE.Box3().setFromObject(vrm.scene).max.y);
   raiz.updateMatrixWorld(true);
   const apoios = { cabeca: criarApoio(vrm, 'head'), cintura: criarApoio(vrm, 'hips') };
@@ -103,6 +105,11 @@ export async function criarCorpoVrm({ url, altura, progresso }) {
     },
     // Chamar depois de mudar o corpo de lugar de uma vez, senão o cabelo voa.
     assentar() { raiz.updateMatrixWorld(true); vrm.springBoneManager?.reset(); },
-    descartar() { raiz.removeFromParent(); VRMUtils.deepDispose(vrm.scene); },
+    descartar() {
+      raiz.removeFromParent();
+      VRMUtils.deepDispose(vrm.scene);
+      sombra.geometry.dispose();
+      sombra.material.dispose();
+    },
   };
 }

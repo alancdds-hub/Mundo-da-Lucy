@@ -128,5 +128,12 @@ export function criarConversa({ aoEnviar, aoAbrir, aoFechar }) {
     pensando,
     receber: (nome, texto) => guardar(nome, 'muse', texto),
     get aberta() { return atual !== null; },
+    // Quantos pixels da tela o painel tapa: coluna à direita (deitado) ou faixa embaixo (em pé).
+    coberto() {
+      if (painel.hidden) return { direita: 0, baixo: 0 };
+      return painel.offsetLeft > 0
+        ? { direita: window.innerWidth - painel.offsetLeft, baixo: 0 }
+        : { direita: 0, baixo: window.innerHeight - painel.offsetTop };
+    },
   };
 }

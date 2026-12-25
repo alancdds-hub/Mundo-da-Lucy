@@ -18,6 +18,7 @@ import { VERSAO, VISITANTE } from './config.js';
 
 const aviso = document.getElementById('aviso');
 const TEMPO_DE_LEITURA = 1.5; // segundos que o balão fica depois que a boca para
+const TEMPO_DE_CHEGAR = 1.5; // segundos de câmera virando depois do "Ir até ela"
 
 // Com o celular em pé a visão fica estreita: abre o campo vertical (até 75°)
 // para chegar perto de 42° na horizontal.
@@ -79,7 +80,7 @@ function iniciar(renderizador) {
 
   const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 300);
   // Visitante olhando para a casa (-z), com a câmera atrás.
-  const terceiraPessoa = criarCamera(camera, { distancia: 3.4 });
+  const terceiraPessoa = criarCamera(camera, { distancia: 3.4, limite: jardim.limite });
   const visitante = criarVisitante({ corpo: criarBoneco(VISITANTE), colisao, x: 0, z: 9 });
   cena.add(visitante.corpo.raiz);
   objetos.push(visitante.corpo);
@@ -99,7 +100,9 @@ function iniciar(renderizador) {
   const entrada = criarEntrada(renderizador.domElement);
   const medir = criarMedidor(renderizador);
   const muses = []; // enche quando as fichas chegam
-  const conversa = criarLigacaoDaConversa({ muses, visitante, entrada, tela: renderizador.domElement });
+  const conversa = criarLigacaoDaConversa({
+    muses, visitante, entrada, tela: renderizador.domElement, camera: terceiraPessoa, tapaVisao,
+  });
   const baloes = criarBaloes();
   const passeio = criarLigacaoDoPasseio({
     muses, visitante, colisao, camera, conversaAberta: () => conversa.aberta,
@@ -120,15 +123,23 @@ function iniciar(renderizador) {
   };
   if (parametros.has('teste')) window.__mundo = { renderizador, cena, camera, visitante, muses };
   const relogio = new THREE.Clock();
+  let seguirRumo = true;
+  let chegando = 0; // segundos em que a câmera ainda vira depois que o visitante para
 
   renderizador.setAnimationLoop(() => {
     // Teto de 0,25 s: depois de uma pausa longa o visitante não dá um salto.
     const dt = Math.min(relogio.getDelta(), 0.25);
     const { lado, frente, giroX, giroY, zoom, tocou } = entrada.ler();
     if (tocou) visitante.parar();
+    if (giroX || giroY) seguirRumo = false; // quem arrasta manda na câmera
+    if (!visitante.andandoSozinho) seguirRumo = true;
+    if (tocou || giroX || giroY || conversa.aberta) chegando = 0;
     terceiraPessoa.girar(giroX, giroY);
     terceiraPessoa.aproximar(zoom);
     visitante.atualizar(dt, lado, frente, terceiraPessoa.olhar.giro);
+    // O fim do caminho é curto demais para a câmera virar: ela termina de virar já parada.
+    chegando = visitante.andandoSozinho ? (seguirRumo ? TEMPO_DE_CHEGAR : 0) : Math.max(chegando - dt, 0);
+    if (chegando > 0) terceiraPessoa.acompanhar(visitante.corpo.raiz.rotation.y, dt);
     for (const objeto of objetos) objeto.atualizar?.(dt);
     for (const muse of muses) muse.atualizar(dt, visitante);
     conversa.atualizar(dt);
