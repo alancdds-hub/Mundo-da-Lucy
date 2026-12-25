@@ -21,7 +21,7 @@ Quem faz: **Sonnet 5.6** no esforço indicado, menos onde está escrito Opus.
 - [x] P2.2 — Formas comuns e objetos com os próprios colisores — Esforço: Alto — [ficha](docs/obra/P2.2.md)
 - [x] P2.3 — Sombra congelada, abertura mais leve e avisos certos — Esforço: Médio — [ficha](docs/obra/P2.3.md)
 - [x] P2.4 — Boneco feito em código — Esforço: Alto — [ficha](docs/obra/P2.4.md)
-- [ ] P2.5 — Terceira pessoa — Esforço: Alto — [ficha](docs/obra/P2.5.md)
+- [x] P2.5 — Terceira pessoa — Esforço: Alto — [ficha](docs/obra/P2.5.md)
 - [ ] P2.6 — Muse por ficha — Esforço: Alto — [ficha](docs/obra/P2.6.md)
 - [ ] P2.7 — Acessórios da Lucy — Esforço: Médio — [ficha](docs/obra/P2.7.md)
 - [ ] P2.8 — Corpo de arquivo .vrm — Esforço: Alto — [ficha](docs/obra/P2.8.md)

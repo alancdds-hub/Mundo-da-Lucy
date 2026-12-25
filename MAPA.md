@@ -30,7 +30,9 @@
 | src/mundo/casa.js | Casa |
 | src/mundo/fonte.js | Fonte com água animada |
 | src/mundo/plantas.js | Árvore, canteiros, flores, pinheirinhos e cerca |
-| src/jogador/controles.js | Andar e olhar (teclado, mouse, toque) |
+| src/jogador/entrada.js | Teclado, mouse e toque viram intenção (andar, girar, aproximar) |
+| src/jogador/visitante.js | Posição e corpo de quem visita |
+| src/jogador/camera.js | Terceira pessoa, com aproximação até primeira |
 | src/jogador/colisao.js | Impedir atravessar objetos |
 | src/personagens/marcador.js | Marcador com nome, no lugar do modelo 3D |
 | src/personagens/boneco.js | Corpo feito em código, com as animações (contrato "Corpo") |
