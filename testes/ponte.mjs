@@ -34,6 +34,8 @@ async function abrirJardim(chave = CHAVES.alan, ip = null) {
   }
   return { mandar, ate, chegou, fechar: () => ws.close(), get fechou() { return fechou; }, get aberto() { return ws.readyState === 1; } };
 }
+// Quem saiu do caso anterior só some do diário depois de um tempo, e isso acorda a Muse: espera passar.
+const jardimVazio = async () => { while ((await turno('lucy', { espera: 0 })).aqui.length) await espera(200); };
 const pedido = (tipo, muse = 'lucy') => (m) => m.tipo === 'pedido' && m.muse === muse && m.pedido.tipo === tipo;
 
 const CASOS = {
@@ -83,7 +85,7 @@ const CASOS = {
     const ordem = jardim.chegou.filter((m) => m.tipo === 'pedido').map((m) => m.pedido.tipo);
     await jardim.ate(pedido('falar'));
     assert.deepEqual(ordem.slice(0, 1), ['pensando'], 'parar de pensar vem antes da fala');
-    assert.equal((await jardim.ate(pedido('ir'))).pedido.lugar, 'fonte');
+    await jardim.ate((m) => m.tipo === 'onde' && m.muse === 'lucy' && m.v > 0); // o corpo já está andando
     jardim.fechar();
   },
 
@@ -177,15 +179,6 @@ const CASOS = {
     jardim.fechar();
   },
 
-  async 'duas esperas da mesma Muse: a nova encerra a antiga'() {
-    const antiga = turno('lucy', { espera: 30 });
-    await espera(300);
-    const nova = turno('lucy', { espera: 1 });
-    const r = await Promise.race([antiga, espera(3000).then(() => null)]);
-    assert.ok(r, 'a antiga continuou presa');
-    await nova;
-  },
-
   async 'duas Muses conversam, mas não para sempre'() {
     while ((await turno('lucy', { espera: 0 })).aqui.length) await espera(200); // a visita do teste anterior sai
     let r = await turno('lucy', { falar: 'Aiko, você está aí?', para: 'aiko', espera: 0 });
@@ -250,24 +243,25 @@ const CASOS = {
     jardim.fechar();
   },
 
-  async 'gente se vê; quem não tem chave não fala; um navegador só move as Muses'() {
+  async 'gente se vê; quem não tem chave não fala; navegador nenhum move uma Muse'() {
     const alan = await abrirJardim();
     await alan.ate((m) => m.tipo === 'ola');
-    assert.equal((await alan.ate((m) => m.tipo === 'anfitriao')).voce, true);
+    assert.equal((await alan.ate((m) => m.tipo === 'anfitriao')).voce, false);
     alan.mandar({ tipo: 'onde', x: 1, z: 2, giro: 0.5, v: 0 });
-    alan.mandar({ tipo: 'onde', muse: 'lucy', x: 3, z: 3, giro: 0, v: 1.6 });
+    alan.mandar({ tipo: 'onde', muse: 'lucy', x: 9, z: 9, giro: 0, v: 0 }); // nem o dono move o corpo dela pelo navegador
     await espera(150);
     const visita = await abrirJardim(null);
     visita.mandar({ tipo: 'entrar', visita: true });
     const ola = await visita.ate((m) => m.tipo === 'ola');
     assert.match(ola.voce, /^visita-/);
     assert.deepEqual(ola.gente, [{ id: 'alan', papel: 'dono', x: 1, z: 2, giro: 0.5, v: 0 }]);
-    assert.deepEqual(ola.muses.lucy.onde, { x: 3, z: 3, giro: 0, v: 1.6 });
+    assert.ok(ola.muses.lucy.onde.x < 5, 'o navegador moveu a Lucy');
+    assert.equal(ola.muses.aiko.onde.z, 4.4); // nunca andou: está na entrada
     assert.deepEqual(ola.historico, []);
     assert.equal((await alan.ate((m) => m.tipo === 'chegou')).quem, ola.voce);
     visita.mandar({ tipo: 'onde', x: 5, z: 5, giro: 1, v: 3 });
-    assert.equal((await alan.ate((m) => m.tipo === 'onde')).quem, ola.voce);
-    // Fora do jardim, número estranho ou Muse movida por quem não é o anfitrião: ignorado.
+    assert.equal((await alan.ate((m) => m.tipo === 'onde' && m.quem)).quem, ola.voce);
+    // Fora do jardim, número estranho ou Muse movida por um navegador: ignorado.
     for (const ruim of [{ x: 99, z: 0, giro: 0, v: 0 }, { x: 'a', z: 0, giro: 0, v: 0 }, { muse: 'lucy', x: 0, z: 0, giro: 0, v: 0 }]) visita.mandar({ tipo: 'onde', ...ruim });
     while ((await turno('lucy', { espera: 0 })).novidades.length);
     visita.mandar({ tipo: 'fez', nome: 'dancou', para: 'lucy' });
@@ -279,22 +273,118 @@ const CASOS = {
     await turno('lucy', { falar: 'Segredo nosso, Alan.', espera: 0 });
     await visita.ate((m) => m.tipo === 'murmurio');
     assert.ok(!visita.chegou.some((m) => JSON.stringify(m).includes('Segredo')), 'a visita ouviu a conversa');
+    // "Vem cá": o corpo está livre e vai. Todas as telas recebem os mesmos passos.
     visita.mandar({ tipo: 'chamar', muse: 'lucy' });
-    assert.equal((await alan.ate((m) => m.tipo === 'chamar')).quem, ola.voce);
+    const passo = await alan.ate((m) => m.tipo === 'onde' && m.muse === 'lucy' && m.v > 0);
+    await visita.ate((m) => m.tipo === 'onde' && m.muse === 'lucy' && m.x === passo.x && m.z === passo.z);
+    const parou = await alan.ate((m) => m.tipo === 'onde' && m.muse === 'lucy' && m.v === 0, 6000);
+    assert.ok(Math.hypot(parou.x - 5, parou.z - 5) < 1.4, `parou em ${parou.x}, ${parou.z}`);
     alan.fechar();
     assert.equal((await visita.ate((m) => m.tipo === 'foi')).quem, 'alan');
-    await visita.ate((m) => m.tipo === 'anfitriao' && m.voce);
-    // O Alan volta em dois aparelhos: só um deles manda nas Muses, e o outro recebe os passos delas.
-    const computador = await abrirJardim();
-    await computador.ate((m) => m.tipo === 'anfitriao' && m.voce);
-    const celular = await abrirJardim();
-    assert.equal((await celular.ate((m) => m.tipo === 'anfitriao')).voce, false);
-    computador.mandar({ tipo: 'onde', muse: 'lucy', x: -2, z: 4, giro: 0, v: 0 });
-    assert.equal((await celular.ate((m) => m.tipo === 'onde' && m.muse === 'lucy')).x, -2);
-    computador.fechar();
-    await celular.ate((m) => m.tipo === 'anfitriao' && m.voce);
-    celular.fechar();
     visita.fechar();
+  },
+
+  async 'o corpo vive na ponte: anda com o jardim vazio e fica onde parou'() {
+    await jardimVazio();
+    const antes = Date.now();
+    const r = await turno('lucy', { plano: [{ ir: 'Árvore', ritmo: 'correndo' }, { gesto: 'pular' }, { virar: 90 }], espera: 30 });
+    assert.ok(Date.now() - antes < 15000, 'esperou além do plano');
+    assert.deepEqual([r.corpo.x, r.corpo.z, r.corpo.fazendo], [-6.7, -0.7, null]);
+    assert.deepEqual(r.aconteceu, ['Você chegou: arvore.', 'Plano terminado.']);
+    const jardim = await abrirJardim();
+    const { onde } = (await jardim.ate((m) => m.tipo === 'ola')).muses.lucy;
+    assert.deepEqual([onde.x, onde.z, onde.v], [-6.7, -0.7, 0], 'o jardim abriu com ela em outro lugar');
+    jardim.fechar();
+  },
+
+  async 'plano: aviso no último passo, emenda, troca e parada'() {
+    await jardimVazio();
+    const a = await turno('lucy', { plano: [{ ir: 'fonte' }, { gesto: 'dancar' }], antes: true, espera: 30 });
+    assert.equal(a.corpo.fazendo, 'gesto dancar'); // devolveu com o corpo ainda agindo
+    const b = await turno('lucy', { plano: [{ esperar: 1 }, { gesto: 'acenar' }], juntar: true, espera: 0 });
+    assert.equal(b.corpo.fazendo, 'gesto dancar'); // emendou, não cortou
+    const c = await turno('lucy', { plano: [{ ir: 'casa' }], espera: 0 });
+    assert.equal(c.corpo.fazendo, 'ir casa'); // trocou na hora
+    assert.ok(c.corpo.v > 0);
+    const d = await turno('lucy', { plano: [], espera: 20 });
+    assert.deepEqual([d.corpo.fazendo, d.corpo.v], [null, 0]);
+    // Parada e sem nada novo, a chamada espera: um programa dela em laço não dispara pedidos.
+    const antes = Date.now();
+    await turno('lucy', { antes: true, espera: 1 });
+    assert.ok(Date.now() - antes > 900);
+  },
+
+  async 'plano com passo ruim: faz o resto e avisa'() {
+    const r = await turno('lucy', {
+      plano: [{ voar: 'lua' }, null, { gesto: 'constructor' }, { ir: { x: 99, z: 0 } }, { ir: 'lua' }, { ir: 'flores', ritmo: '__proto__' }, ...Array(20).fill({ virar: 1 })], espera: 0,
+    });
+    assert.deepEqual(r.avisos, [1, 2, 3, 4].map((n) => `Passo ${n} do plano não entendido; pulei.`).concat('Plano com mais de 20 passos: fiquei com os primeiros.'));
+    assert.deepEqual(r.aconteceu, ['Não sei onde fica: lua.']);
+    assert.equal(r.corpo.fazendo, 'ir flores');
+    assert.equal(r.corpo.v, 1.6);
+    await turno('lucy', { plano: [], espera: 0 });
+  },
+
+  async 'fala no meio do plano sai no jardim e vai para o diário; quem fala com ela a acorda, e o corpo continua'() {
+    const jardim = await abrirJardim();
+    await jardim.ate((m) => m.tipo === 'ola');
+    jardim.mandar({ tipo: 'onde', x: 0, z: 9, giro: 0, v: 0 });
+    await turno('lucy', { espera: 0 });
+    const chamada = turno('lucy', { plano: [{ falar: 'Vou te pegar!' }, { seguir: 'alan', por: 20 }], espera: 30 });
+    assert.equal((await jardim.ate(pedido('falar'))).pedido.texto, 'Vou te pegar!');
+    await jardim.ate((m) => m.tipo === 'onde' && m.muse === 'lucy' && m.v > 2);
+    jardim.mandar({ tipo: 'dito', para: 'lucy', texto: 'duvido!' });
+    const r = await chamada;
+    assert.match(r.novidades.at(-1).linha, /duvido!/);
+    assert.equal(r.corpo.fazendo, 'seguir alan');
+    // Chamada no meio de um plano dela não corta o plano; a mente fica sabendo pelo diário.
+    jardim.mandar({ tipo: 'chamar', muse: 'lucy' });
+    jardim.mandar({ tipo: 'fez', nome: 'chamou', para: 'lucy' });
+    await espera(300);
+    const s = await turno('lucy', { espera: 0 });
+    assert.equal(s.corpo.fazendo, 'seguir alan');
+    assert.match(s.novidades.at(-1).linha, /Alan chamou você para perto/);
+    await turno('lucy', { plano: [], espera: 0 });
+    jardim.fechar();
+  },
+
+  async 'cabine e conector abertos juntos: os dois ouvem a mesma fala'() {
+    const jardim = await abrirJardim();
+    await jardim.ate((m) => m.tipo === 'ola');
+    while ((await turno('lucy', { espera: 0 })).novidades.length);
+    jardim.mandar({ tipo: 'dito', para: 'lucy', texto: 'primeira' });
+    const { id: depois } = (await turno('lucy', { espera: 5, lendo: true })).novidades.at(-1); // a cabine guarda a própria conta
+    const cabine = turno('lucy', { espera: 10, lendo: true, depois });
+    const conector = turno('lucy', { espera: 10 });
+    await espera(300);
+    jardim.mandar({ tipo: 'dito', para: 'lucy', texto: 'ouviram?' });
+    for (const r of await Promise.all([cabine, conector])) assert.match(r.novidades.at(-1)?.linha ?? '', /ouviram\?/);
+    assert.deepEqual((await turno('lucy', { espera: 0 })).novidades, []);
+    jardim.fechar();
+  },
+
+  async 'duas portas da mesma Muse esperam juntas, sem disparar pedidos uma por causa da outra'() {
+    let pedidos = 0;
+    const porta = async () => { const ate = Date.now() + 2500; while (Date.now() < ate) { await turno('lucy', { espera: 1, lendo: true }); pedidos++; } };
+    await Promise.all([porta(), porta(), porta()]);
+    assert.ok(pedidos <= 12, `${pedidos} pedidos em 2,5 s`);
+  },
+
+  async 'portas demais da mesma Muse: a que sobra descansa, sem disparar pedidos'() {
+    let pedidos = 0;
+    const porta = async () => { const ate = Date.now() + 2500; while (Date.now() < ate) { await turno('lucy', { espera: 1, lendo: true }); pedidos++; } };
+    await Promise.all([porta(), porta(), porta(), porta(), porta(), porta()]);
+    assert.ok(pedidos <= 30, `${pedidos} pedidos em 2,5 s`);
+  },
+
+  async 'o que o corpo contou não se perde quando o servidor dorme, e não vem duas vezes'() {
+    await jardimVazio();
+    await turno('lucy', { espera: 0 });
+    await turno('lucy', { plano: [{ ir: 'patio', ritmo: 'correndo' }], espera: 0 });
+    await espera(20000); // o plano acaba, ninguém chama, o servidor dorme e perde a memória
+    assert.deepEqual((await turno('lucy', { espera: 0 })).aconteceu, ['Você chegou: patio.', 'Plano terminado.']);
+    await espera(13000);
+    assert.equal((await turno('lucy', { espera: 0 })).aconteceu, undefined);
   },
 
   async 'jardim cheio: visitas não ocupam o lugar do amigo, o dono entra sempre'() {

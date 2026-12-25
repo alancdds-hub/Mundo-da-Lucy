@@ -91,7 +91,11 @@ export function criarLigacaoDaGente({ cena, muses, visitante, camera, aoMurmurar
     atualizar,
     // Uma Muse entrou no jardim: se já se sabe onde ela está para os outros, vai para lá.
     chegouMuse() { for (const [id, onde] of guardados) if (achar(id)) { guardados.delete(id); if (!anfitriao) achar(id).seguirDeLonge(onde); } },
-    // Chamar uma Muse: quem manda nela é o anfitrião; os outros pedem.
-    chamar(muse) { if (anfitriao) return false; ponte.mandar({ tipo: 'chamar', muse: muse.id }); return true; },
+    // Chamar uma Muse: quem manda no corpo dela é a ponte. Sem ligação, ou Muse que a ponte não conhece: anda por conta daqui.
+    chamar(muse) {
+      if (anfitriao || !ponte.muses.has(muse.id)) return false;
+      ponte.mandar({ tipo: 'chamar', muse: muse.id });
+      return true;
+    },
   };
 }

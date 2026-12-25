@@ -171,3 +171,4 @@ Quem constrói escreve aqui, uma linha por dúvida: `- [P?.?] pergunta — o que
 - [P5.5] Com visitas ligadas e sem ninguém com chave no jardim, a visita é a anfitriã e move o corpo da Lucy; com o Alan lá, o `chamar` da visita ainda faz a Lucy ir até ela. A tabela da P5.5 diz "nada chega ao corpo dela": manter assim (desenho da P5.3)? — nada mudado.
 - [P5.5] `/v1/ola` não pede chave e mostra os nomes de quem tem chave (inclusive amigos): esconder? — nada mudado.
 - [P3.8] No "Ir até ela", a árvore às vezes fica entre a câmera e a Lucy na chegada (ela em `(-8, -4)`, saindo de `(0, 9)`): `acompanhar` deve usar `enxerga` para escolher o lado? — nada mudado; arrastar resolve.
+- [P7.1] A peça guardava só na memória o que o corpo contou, e não limitava bem a quinta porta: conferir o conserto (tabela `corpos`, coluna `contou`; descanso de 5 s) — feito e testado.

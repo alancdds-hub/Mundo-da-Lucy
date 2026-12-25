@@ -134,6 +134,7 @@ export async function criarMuse({
     visita = visitante;
     if (deLonge) {
       const { giro, v } = deLonge.atualizar(dt);
+      muse.estado = v > 0 ? 'andando' : 'parado';
       rumo = giro;
       corpo.andar(v);
       colisor.x = posicao.x;
@@ -206,6 +207,7 @@ export async function criarMuse({
     seguirDeLonge(onde) {
       if (!onde) {
         deLonge = null;
+        muse.estado = 'parado';
         corpoParado();
         return;
       }

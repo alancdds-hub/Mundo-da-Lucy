@@ -42,7 +42,7 @@ imagens/                        ícones e prévia do link, feitos por testes/ima
 testes/                         não faz parte do site
 ```
 
-**Quem pode importar quem:** `comum` não importa ninguém. `mundo`, `jogador`, `personagens`, `mentes` e `interface` **não se importam entre si**; todos podem usar `comum` e `config`. Quem liga uns aos outros é o `main.js` e os `ligacao-*.js`. Exceção: dentro da própria pasta pode, e `muse.js` usa `mentes/`. `mentes/` nunca importa `three`. `servidor/` só usa, de fora da pasta dele, o `src/mentes/mensagens.js`.
+**Quem pode importar quem:** `comum` não importa ninguém. `mundo`, `jogador`, `personagens`, `mentes` e `interface` **não se importam entre si**; todos podem usar `comum` e `config`. Quem liga uns aos outros é o `main.js` e os `ligacao-*.js`. Exceção: dentro da própria pasta pode, e `muse.js` usa `mentes/`. `mentes/` nunca importa `three`. `servidor/` usa, de fora da pasta dele, só peças sem `three`: `src/mentes/mensagens.js`, `src/comum/`, `src/jogador/colisao.js`, `src/personagens/caminho.js` e `src/mundo/planta.js`.
 
 **Nada só para uma Muse.** Se aparecer `if (id === 'lucy')`, "Lucy" ou "Aiko" escrito em `src/`, está errado: é dado de ficha.
 
@@ -245,6 +245,7 @@ Os outros são chamados em `testes/`, quando a ficha pedir. Os que usam a ponte 
 | `node ligada.mjs` | jardim num navegador, cabine da Muse em outro, ponte no meio | P3.11 |
 | `node duas.mjs` | duas Muses no mesmo jardim | P4.1 |
 | `node gente.mjs` | o Alan e uma visita ao mesmo tempo | P5.3 |
+| `node corpo.mjs` | o corpo que vive na ponte, visto na página; a planta bate com o cenário | P7.1 |
 | `node vrm.mjs`, `node troca.mjs` | corpo `.vrm`; precisam do modelo de exemplo ([P2.8](obra/P2.8.md), passo 3) | P2.8, P2.9 |
 
 Depois de gravar, o site leva alguns minutos para atualizar e o navegador pode guardar a versão velha por uns 10 minutos: por isso a caixa do `?fps` mostra a versão.
@@ -292,17 +293,35 @@ Todos os campos são opcionais. Diz ou faz o que foi pedido e **segura a respost
 ```
 `linha` é a frase pronta ("14:02 Alan disse a você: “oi”"). `guarde` aparece quando a visita acaba: é o que ela deve salvar na memória dela; depois de salvar, manda `guardado: ate`. `GET /v1/diario` devolve o que falta guardar (Muse) ou os últimos 1000 acontecimentos (dono). `GET /v1/ola` não pede chave e diz quais nomes têm chave.
 
+**O corpo (P7.1).** Ele vive na ponte e cumpre planos, mesmo com o jardim fechado. Os campos abaixo são opcionais:
+```text
+{ "plano": [{ "falar": "Vou te pegar!" }, { "seguir": "alan", "por": 15 }, { "gesto": "pular" }], "juntar": false, "antes": true, "espera": 50 }
+```
+
+| Passo | Exemplo |
+|---|---|
+| `ir` | `"fonte"`, `"alan"`, `"visita"` ou `{ "x": 3, "z": -2 }`; `"ritmo"`: `passeando` ou `correndo` |
+| `seguir`, `fugir` | nome; `"por"`: segundos, até 60 |
+| `olhar`, `virar` | nome ou ponto; graus (mais é para a esquerda dela) |
+| `gesto`, `expressao` | os do contrato "Corpo" |
+| `falar` | texto; não para o corpo, a não ser que o próximo passo também seja fala |
+| `esperar` | segundos, até 30 |
+
+Até 20 passos. Plano novo troca o de agora; `juntar` emenda; `[]` para. A chamada volta quando alguém fala com ela, quando o plano acaba ou, com `antes`, quando começa o último passo. A resposta traz também `corpo: { x, z, giro, v, fazendo }` e `aconteceu: ["Você chegou: fonte."]`. O que o corpo contou fica guardado até ela ler, mesmo que o servidor durma. A leitura da cabine (`lendo`) não consome.
+
+Cada Muse tem até 4 chamadas seguradas ao mesmo tempo, e todas ouvem a mesma fala. Passando disso, a mais antiga sai e só recebe a resposta 5 segundos depois.
+
 ### Porta do jardim (navegador)
 WebSocket em `/v1/mundo`. A primeira mensagem é `entrar {chave}`; sem ela em 10 s, desliga.
 
 | Sentido | Mensagens |
 |---|---|
 | Navegador → ponte | `entrar {chave}` ou `{visita: true}` · `dito {para, texto, ref}` · `fez {nome, para, valor}` · `situacao` · `onde {x, z, giro, v, muse?}` (P5.3) · `chamar {muse}` (P5.3) · `ping` |
-| Ponte → navegador | `ola {voce, papel, muses, historico, gente}` · `recusado` · `recebido {ref, ligada}` · `eco` · `pedido {muse, pedido, para, id}` · `presenca {muse, ligada}` · `guardou {muse, faltam}` · `situacao` · `devagar` · `chegou`, `foi`, `onde`, `fez`, `murmurio`, `anfitriao {voce}`, `chamar`, `cheio` (P5.3) · `pong` |
+| Ponte → navegador | `ola {voce, papel, muses, historico, gente}` · `recusado` · `recebido {ref, ligada}` · `eco` · `pedido {muse, pedido, para, id}` · `presenca {muse, ligada}` · `guardou {muse, faltam}` · `situacao` · `devagar` · `chegou`, `foi`, `onde`, `fez`, `murmurio`, `anfitriao {voce}`, `cheio` (P5.3) · `pong` |
 
 - `dito`: até 300 letras. `ref` identifica a fala: se a ligação cair, o navegador manda de novo e a ponte não repete.
 - `fez` só aceita nomes da lista `ACOES` de `servidor/src/diario.js`. Ação nova: acrescentar lá.
-- **Anfitrião** (P5.3): um navegador só faz as Muses andarem (o do dono; sem ele, o de quem chegou primeiro); os outros copiam.
+- **Quem move as Muses é a ponte** (P7.1). Lugar de Muse vindo de um navegador é ignorado; `anfitriao` vem sempre `false`. Sem ligação, cada navegador faz as Muses andarem por conta própria.
 
 ### Presença e diário
 - Muse **ligada** 🟢: deu sinal nos últimos 3 minutos. Leu e não respondeu em 2 min e meio, ou sumiu: 💤.

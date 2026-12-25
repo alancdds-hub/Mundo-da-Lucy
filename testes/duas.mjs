@@ -8,7 +8,6 @@ import { abrirNavegador, servirSite, prepararPagina, SAIDA } from './pagina.mjs'
 
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const lucy = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../muses/lucy/ficha.json')));
-lucy.entrada = { x: 2.5, z: 2, giro: 0.3 }; // as contas abaixo partem daqui
 const teste = {
   versao: 1, id: 'teste', nome: 'Bia', altura: 1.45, entrada: { x: 4.2, z: 2.4, giro: -0.4 }, modelo: null,
   boneco: { pele: '#e8b48f', cabelo: '#3a2f4d', roupa: '#6fb7e8', detalhe: '#fdfaf4', sapato: '#444466', olhos: '#2d4a6b', saia: true },
@@ -32,6 +31,11 @@ async function turno(chave, corpo = {}) {
   const r = await fetch(`${ponte.endereco}/v1/turno`, { method: 'POST', headers: { authorization: `Bearer ${chave}` }, body: JSON.stringify(corpo) });
   return r.json();
 }
+// As contas abaixo partem daqui. Quem põe as Muses no lugar é a ponte, onde o corpo delas vive.
+const LUGARES = [[CHAVES.lucy, { x: 2.5, z: 2 }], [TESTE, { x: 4.2, z: 2.4 }]];
+for (const [chave, ir] of LUGARES) await turno(chave, { plano: [{ ir, ritmo: 'correndo' }, { virar: 1 }], espera: 0 });
+while (!(await Promise.all(LUGARES.map(([chave]) => turno(chave, { espera: 0 })))).every((r) => r.corpo.fazendo === null)) await espera(200);
+await espera(500);
 const por = (x, z) => pagina.evaluate(([x, z]) => window.__mundo.visitante.posicao.set(x, 0, z), [x, z]);
 const texto = (id) => pagina.locator(id).textContent();
 const foto = (nome) => pagina.screenshot({ path: path.join(SAIDA, `duas-${nome}.png`) });
