@@ -1,0 +1,11 @@
+{
+  "name": "testes-mundo-da-lucy",
+  "private": true,
+  "type": "module",
+  "scripts": { "teste": "node --test && node fumaca.mjs" },
+  "devDependencies": {
+    "@pixiv/three-vrm": "3.7.0",
+    "playwright-core": "1.56.1",
+    "three": "0.170.0"
+  }
+}
