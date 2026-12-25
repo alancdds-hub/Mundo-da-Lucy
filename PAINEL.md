@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P5.5 — Abuso e fechamento da Etapa 5
 ESFORCO: Alto
-BASE: —
-ARQUIVOS: —
+BASE: 256faa33acf173d595808d41c8fbe74ec1668cae
+ARQUIVOS: servidor/, testes/ponte*, docs/CONTRATOS.md, PAINEL.md, FILA.md, MAPA.md
 
 Etapa atual: **5 — Outros Muses e outros visitantes** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
