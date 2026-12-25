@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P6.2 — Borboletas, abelhas e cerca viva
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: ee86287
+ARQUIVOS: src/mundo/bichos.js, src/mundo/cenario.js, src/config.js, MAPA.md
 
 Etapa atual: **6 — Vida e acabamento** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
