@@ -6,6 +6,7 @@ import { criarFonte } from './mundo/fonte.js';
 import { criarCasa } from './mundo/casa.js';
 import { criarPlantas } from './mundo/plantas.js';
 import { criarMarcador } from './personagens/marcador.js';
+import { criarBoneco } from './personagens/boneco.js';
 import { VERSAO, ALTURA_OLHOS } from './config.js';
 
 const aviso = document.getElementById('aviso');
@@ -73,6 +74,13 @@ function iniciar(renderizador) {
   // Início do visitante: olhando para a casa (-z).
   const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 300);
   camera.position.set(0, ALTURA_OLHOS, 9);
+
+  // Boneco parado só para conferir; a P2.5 e a P2.6 dão o lugar certo.
+  const boneco = criarBoneco({ cabelo: '#f6cf57', roupa: '#f7c948', sapato: '#b5453c', olhos: '#6b3d12', saia: true });
+  boneco.raiz.position.set(1.2, 0, 5);
+  boneco.olharPara(camera.position);
+  cena.add(boneco.raiz);
+  objetos.push(boneco);
 
   function ajustar() {
     const largura = window.innerWidth;
