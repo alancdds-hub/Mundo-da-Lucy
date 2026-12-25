@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P6.4 — Foto
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: 0ff876e
+ARQUIVOS: src/interface/foto.js, src/ligacao-ferramentas.js, src/main.js, src/config.js
 
 Etapa atual: **6 — Vida e acabamento** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
