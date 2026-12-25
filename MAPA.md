@@ -53,6 +53,8 @@
 | src/mundo/noite.js | Dia e noite |
 | src/ligacao-ferramentas.js, src/interface/ferramentas.js | A fileira do alto: noite, foto, som, roupa |
 | src/interface/foto.js | Monta e entrega a foto |
+| src/ligacao-coracoes.js, src/mundo/coracoes.js, src/comum/esconderijos.js | Corações do dia |
+| testes/coracoes.test.js | Um ano de sorteios: sempre 8 corações, todos alcançáveis |
 | src/mundo/cenario.js | Monta o cenário e junta colisores e lugares |
 | src/mundo/plantas.js | Árvore, canteiros, flores, pinheirinhos e cerca |
 | src/jogador/entrada.js | Teclado, mouse e toque viram intenção (andar, girar, aproximar) |

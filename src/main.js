@@ -94,7 +94,7 @@ function iniciar(renderizador) {
     muses, visitante, camera: terceiraPessoa, conversaAberta: () => conversa.aberta, aoFazer: lembrancas.fezGesto,
   });
   const ferramentas = criarLigacaoDasFerramentas({
-    objetos, tela: renderizador.domElement,
+    cena, objetos, colisao, visitante, muses, tela: renderizador.domElement,
     contar: (nome, valor = null) => ligacao.ponte?.fez(nome, null, valor),
   });
   // O que um Muse diz vai para o painel e para o balão.

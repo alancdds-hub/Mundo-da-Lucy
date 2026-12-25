@@ -1,6 +1,7 @@
 // Peças que o cenário e os personagens repetem.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+export { sorteador } from './numeros.js';
 
 // emissive clareia a frente, que recebe pouco sol.
 export const material = (cor, brilho = 0.18) =>
@@ -75,15 +76,6 @@ export function instancias(pai, geometria, mat, itens, sombra = true) {
   m.receiveShadow = true;
   pai.add(m);
   return m;
-}
-
-// Sorteio com semente: o jardim sai igual em toda visita.
-export function sorteador(semente) {
-  let s = semente;
-  return () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
 }
 
 // Imagem desenhada em código (sem arquivo).

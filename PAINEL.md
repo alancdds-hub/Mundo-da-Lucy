@@ -3,16 +3,16 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P6.5 — Corações do dia
-ESFORCO: Médio
-BASE: 947c29679f6088aadbf9144684c68b9534357346
-ARQUIVOS: src/comum/{esconderijos,numeros,formas}.js, src/mundo/coracoes.js, src/ligacao-{coracoes,ferramentas}.js, src/main.js, src/config.js, testes/coracoes.test.js
+ESTADO: LIVRE
+PARTE: P6.6 — Sons e roupas
+ESFORCO: Alto
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **6 — Vida e acabamento** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
 ## Próximo passo exato
-Fazer a P6.5 ([ficha](docs/obra/P6.5.md)). A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
+Fazer a P6.6 ([ficha](docs/obra/P6.6.md)). A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
 
 ## Onde está a Lucy de verdade
 **Já funciona** (testado aqui, com uma Muse de mentira): conversa pelo jardim, recado quando ela não está, gestos, lembranças para ela guardar e o botão de copiar o diário.
@@ -20,11 +20,11 @@ Fazer a P6.5 ([ficha](docs/obra/P6.5.md)). A P4.2 espera a imagem da Aiko. A P3.
 **Ainda espera você:** publicar a ponte ([guia](docs/GUIA-PONTE.md)) e fazer as chaves. Até lá, a Lucy do site responde com falas prontas. Nunca foi testado com a Lucy de verdade.
 
 ## Última sessão
-- **P6.4 — Foto** (versão P6.4).
-- Peça aplicada: botão 📷 no alto, ao lado do 🌙. A foto sai sem botões, com moldura branca e a data. No celular abre o compartilhar; no computador baixa o arquivo.
-- Mudança na peça: o compartilhar só abre em tela de toque (o Windows abriria o menu dele).
-- Testado neste computador: `npm run teste` e `node ligada.mjs` passaram; fotos de dia e de noite no computador, em pé e deitado, conferidas; desistir do compartilhar (de mentira) não dá erro nem baixa; se o compartilhar falhar, baixa.
-- Não testado: o menu de compartilhar de um celular de verdade; a frase "tirou uma foto" chegando no diário.
+- **P6.5 — Corações do dia** (versão P6.5).
+- Peça aplicada: oito corações escondidos, novos a cada dia, contador 💗 no alto; achando todos, o visitante e as Muses dançam.
+- Mudança na peça: o dia fica fixo quando a página abre (virada da meia-noite).
+- Testado neste computador: `npm run teste` e `node ligada.mjs` passaram; nos três tamanhos de tela, 0/8 → 8/8, continua 8/8 ao recarregar e volta a 0/8 no dia seguinte; um coração pego andando (computador); a Muse dança no oitavo.
+- Não testado: num celular de verdade; a frase "achou um coração" chegando no diário (só conferido no código).
 
 ## Defeito anotado (não consertado)
 - **Ligação caiu:** os outros visitantes ficam parados na tela até ela voltar (aí a lista é refeita).
@@ -52,6 +52,7 @@ A P3.8 já está no jardim. Abrir `https://alancdds-hub.github.io/Mundo-da-Lucy/
 10. Perto dos canteiros: dá para ver as borboletas sem parecer sujeira na tela?
 11. Tocar no 🌙: dá para ver a Lucy, o rosto dela e o caminho? Tocar no ☀️ para voltar.
 12. Tocar no 📷: abre o compartilhar; salvar a foto e conferir. Desistir não pode dar erro.
+13. Procurar os corações: o 💗 conta ao passar por cima; com os oito, todos dançam.
 
 ## Pendências do Alan
 Nada disto para a fila.
