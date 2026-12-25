@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: ESPERA
-PARTE: P6.9 — Consulta final (Opus, aberta pelo Alan)
+ESTADO: TRAVA
+PARTE: P7 — Pôr a Etapa 7 na fila (P7.0 a P7.6)
 ESFORCO: Máximo
-BASE: —
-ARQUIVOS: —
+BASE: 3a44ecb
+ARQUIVOS: FILA.md, MAPA.md, ROADMAP.md, docs/ETAPA-7.md, docs/obra/P7.0.md a P7.6.md, docs/obra/pecas/P7.1.patch
 
 Etapa atual: **6 — Vida e acabamento** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
