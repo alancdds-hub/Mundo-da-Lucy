@@ -58,5 +58,8 @@ export function criarPatio(cena, x = 0, z = 5.7) {
     },
     colisores: [{ x: px, z: pz, raio: RAIO_DO_POSTE }],
     lugares: { patio: { x, z } },
+    // Para o som do passo: aqui é pedra ou grama?
+    temPiso: (px, pz) => Math.hypot(px - x, pz - z) < RAIO || Math.hypot(px, pz) < FONTE + LARGURA * 0.75
+      || (Math.abs(px) < LARGURA / 2 && pz < 0 && pz > PORTA),
   };
 }

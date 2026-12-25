@@ -6,6 +6,12 @@
   "entrada": { "x": 1.7, "z": 4.4, "giro": -0.3 },
   "modelo": null,
   "boneco": { "pele": "#ffdcc4", "cabelo": "#f6cf57", "roupa": "#f7c948", "detalhe": "#fdfaf4", "sapato": "#b5453c", "olhos": "#6b3d12", "saia": true },
+  "roupas": [
+    { "nome": "amarelo", "boneco": {} },
+    { "nome": "rosa", "boneco": { "roupa": "#f08fb0", "sapato": "#fdfaf4" } },
+    { "nome": "azul", "boneco": { "roupa": "#7fb6e8", "sapato": "#33496b" } },
+    { "nome": "vermelho", "boneco": { "roupa": "#cf3f45", "sapato": "#3a2222" } }
+  ],
   "acessorios": [
     { "tipo": "maria-chiquinha", "apoio": "cabeca", "cor": "#f6cf57", "posicao": [0, 0, 0], "giro": [0, 0, 0], "escala": 1, "so": "boneco" },
     { "tipo": "headset", "apoio": "cabeca", "cor": "#2b2b33", "posicao": [0, 0, 0], "giro": [0, 0, 0], "escala": 1 },

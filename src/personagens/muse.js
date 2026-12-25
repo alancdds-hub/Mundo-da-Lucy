@@ -170,6 +170,13 @@ export async function criarMuse({
     velho.descartar();
   }
 
+  // Troca as cores do boneco por uma das roupas da ficha. Modelo .vrm tem a roupa dele: não muda.
+  function vestirRoupa(numero) {
+    const roupa = ficha.roupas[numero];
+    if (!roupa || ficha.modelo) return;
+    trocarCorpo(criarCorpo({ ...ficha, boneco: { ...ficha.boneco, ...roupa.boneco } }));
+  }
+
   async function trazerModelo() {
     let ultima = -Infinity;
     const progresso = ({ lengthComputable, loaded, total }) => {
@@ -193,6 +200,8 @@ export async function criarMuse({
     id: ficha.id, nome: ficha.nome, artigo: ficha.artigo, corpo, posicao, colisor, estado: 'parado',
     temMente: false, executar, avisar, irPara, irPertoDe, parar, virarPara, atualizar,
     // De perto a placa encolhe, para não cobrir a tela.
+    roupas: ficha.modelo ? [] : ficha.roupas,
+    vestirRoupa,
     // Lugar que veio de outro navegador, ou null para voltar a andar por conta deste.
     seguirDeLonge(onde) {
       if (!onde) {

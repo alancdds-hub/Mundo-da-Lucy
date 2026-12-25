@@ -3,6 +3,8 @@ import { suavizarAngulo } from '../comum/numeros.js';
 import { criarRota } from '../comum/rota.js';
 import { VELOCIDADE } from '../config.js';
 
+const PASSADA = 0.75; // metros: meia volta da animação das pernas (velocidade * 4,2 rad por metro)
+
 export function criarVisitante({ corpo, colisao, x, z }) {
   const posicao = corpo.raiz.position;
   posicao.set(x, 0, z);
@@ -12,6 +14,7 @@ export function criarVisitante({ corpo, colisao, x, z }) {
   const rota = criarRota({ posicao, colisao, velocidade: VELOCIDADE, opcoes: comoAndar });
   let olharNoFim = null; // para quem se vira ao chegar
   let velocidade = 0;
+  let andado = 0; // metros desde o último passo
 
   function virar(dx, dz, dt) {
     corpo.raiz.rotation.y = suavizarAngulo(corpo.raiz.rotation.y, Math.atan2(dx, dz), 12, dt);
@@ -47,6 +50,7 @@ export function criarVisitante({ corpo, colisao, x, z }) {
 
   // lado e frente são em relação à câmera, que está girada em "giro".
   function atualizar(dt, lado, frente, giro) {
+    andado += velocidade * dt;
     if (rota.ativa) {
       if (!lado && !frente) return andarSozinho(dt);
       rota.parar();
@@ -67,6 +71,12 @@ export function criarVisitante({ corpo, colisao, x, z }) {
   return {
     posicao, colisor, corpo, atualizar, seguir, parar,
     get andandoSozinho() { return rota.ativa; },
+    // O pé tocou o chão desde a última pergunta? Um passo a cada 0,75 m, no ritmo das pernas.
+    pisou() {
+      if (andado < PASSADA) return false;
+      andado %= PASSADA;
+      return true;
+    },
     get velocidade() { return +velocidade.toFixed(1); },
   };
 }

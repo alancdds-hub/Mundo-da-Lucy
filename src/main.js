@@ -48,7 +48,7 @@ function iniciar(renderizador) {
   });
 
   const cena = new THREE.Scene();
-  const { objetos, limite, colisores, tapaVisao, lugares } = montarCenario(cena);
+  const { objetos, limite, colisores, tapaVisao, lugares, temPiso } = montarCenario(cena);
   const colisao = criarColisao({ limite, colisores });
 
   renderizador.shadowMap.needsUpdate = true; // cena montada
@@ -94,8 +94,8 @@ function iniciar(renderizador) {
     muses, visitante, camera: terceiraPessoa, conversaAberta: () => conversa.aberta, aoFazer: lembrancas.fezGesto,
   });
   const ferramentas = criarLigacaoDasFerramentas({
-    cena, objetos, colisao, visitante, muses, tela: renderizador.domElement,
-    contar: (nome, valor = null) => ligacao.ponte?.fez(nome, null, valor),
+    cena, objetos, colisao, visitante, muses, tela: renderizador.domElement, temPiso,
+    contar: (nome, valor = null, para = null) => ligacao.ponte?.fez(nome, para, valor),
   });
   // O que um Muse diz vai para o painel e para o balão.
   const aoMuse = {
@@ -106,6 +106,7 @@ function iniciar(renderizador) {
         outra.virarPara(muse.posicao);
       }
       conversa.aoFalar(muse, texto, outra);
+      ferramentas.aoFalar();
       baloes.mostrar(muse.id, texto, segundos + TEMPO_DE_LEITURA);
     },
     aoPensar(muse, ativo) {

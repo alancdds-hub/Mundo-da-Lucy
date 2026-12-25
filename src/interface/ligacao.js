@@ -43,9 +43,10 @@ export function criarPainelDaLigacao({ aoAbrir, aoEntrar, aoSair, aoCopiar, aoCh
   // estado: 'sem-chave' | 'ligando' | 'aberta' | 'caiu' | 'recusada'. muses: [{ id, nome, ligada, faltam }]
   function mostrar(estado, muses) {
     const dentro = estado === 'aberta' || estado === 'caiu' || estado === 'ligando';
+    const curto = muses.length > 1 && window.innerWidth < 480; // em pé, só a inicial de cada uma
     botao.textContent = !dentro ? '🔑'
       : estado !== 'aberta' ? '… ligando'
-        : muses.map((m) => `${m.nome} ${m.ligada ? '🟢' : '💤'}`).join(' ') || '🔗';
+        : muses.map((m) => `${curto ? m.nome[0] : m.nome} ${m.ligada ? '🟢' : '💤'}`).join(' ') || '🔗';
     botao.ariaLabel = dentro ? 'Quem está ligada ao jardim' : 'Entrar com a chave';
     titulo.textContent = dentro ? 'Quem está ligada' : 'Entrar no jardim';
     texto.textContent = {

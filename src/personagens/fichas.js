@@ -31,6 +31,7 @@ export function conferirFicha(dados) {
     modelo,
     boneco: dados.boneco ?? {},
     acessorios: dados.acessorios ?? [],
+    roupas: Array.isArray(dados.roupas) ? dados.roupas : [],
     mente: dados.mente ?? { tipo: 'falas' },
   };
 }

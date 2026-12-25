@@ -76,6 +76,7 @@
 #acoes[hidden],
 #gestos[hidden],
 #ferramentas[hidden],
+#ferramentas button[hidden],
 #conversa[hidden],
 #conversa .mensagem[hidden] { display: none; }
 #conversa header {

@@ -8,12 +8,14 @@ import { criarBichos } from './bichos.js';
 
 export function montarCenario(cena) {
   const jardim = criarPlantas(cena, -8, -2);
-  const objetos = [criarCeuChao(cena), criarCasa(cena, 0, -10), jardim, criarFonte(cena, 0, 0), criarPatio(cena), criarBichos(cena)];
+  const patio = criarPatio(cena);
+  const objetos = [criarCeuChao(cena), criarCasa(cena, 0, -10), jardim, criarFonte(cena, 0, 0), patio, criarBichos(cena)];
   return {
     objetos,
     limite: jardim.limite,
     colisores: objetos.flatMap((o) => o.colisores ?? []),
     tapaVisao: objetos.flatMap((o) => o.tapaVisao ?? []),
     lugares: Object.assign({}, ...objetos.map((o) => o.lugares)),
+    temPiso: patio.temPiso,
   };
 }

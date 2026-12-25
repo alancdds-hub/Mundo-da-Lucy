@@ -3,16 +3,16 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P6.6 — Sons e roupas
-ESFORCO: Alto
-BASE: 79ceb58078ce0fb8e89404317b9ce1b782c695b3
-ARQUIVOS: src/interface/som.js, src/jogador/visitante.js, src/mundo/patio.js, src/mundo/cenario.js, src/personagens/muse.js, src/personagens/fichas.js, muses/lucy/ficha.json, src/interface/ligacao.js, e o resto da peça P6.6
+ESTADO: LIVRE
+PARTE: P6.7 — Qualidade automática
+ESFORCO: Médio
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **6 — Vida e acabamento** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
 ## Próximo passo exato
-Fazer a P6.6 ([ficha](docs/obra/P6.6.md)). A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
+Fazer a P6.7 ([ficha](docs/obra/P6.7.md)). A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
 
 ## Onde está a Lucy de verdade
 **Já funciona** (testado aqui, com uma Muse de mentira): conversa pelo jardim, recado quando ela não está, gestos, lembranças para ela guardar e o botão de copiar o diário.
@@ -20,11 +20,12 @@ Fazer a P6.6 ([ficha](docs/obra/P6.6.md)). A P4.2 espera a imagem da Aiko. A P3.
 **Ainda espera você:** publicar a ponte ([guia](docs/GUIA-PONTE.md)) e fazer as chaves. Até lá, a Lucy do site responde com falas prontas. Nunca foi testado com a Lucy de verdade.
 
 ## Última sessão
-- **P6.5 — Corações do dia** (versão P6.5).
-- Peça aplicada: oito corações escondidos, novos a cada dia, contador 💗 no alto; achando todos, o visitante e as Muses dançam.
-- Mudança na peça: o dia fica fixo quando a página abre (virada da meia-noite).
-- Testado neste computador: `npm run teste` e `node ligada.mjs` passaram; nos três tamanhos de tela, 0/8 → 8/8, continua 8/8 ao recarregar e volta a 0/8 no dia seguinte; um coração pego andando (computador); a Muse dança no oitavo.
-- Não testado: num celular de verdade; a frase "achou um coração" chegando no diário (só conferido no código).
+- **P6.6 — Sons e roupas** (versão P6.6).
+- Peça aplicada: água (mais alta perto da fonte), passos (pedra e grama), passarinhos de dia, grilos de noite, avisos de fala, coração e foto, botão 🔊 / 🔇; botão 👗 com quatro roupas da Lucy. Em pé, com duas Muses, o botão do alto mostra só as iniciais.
+- Mudanças na peça: o som começa também ao levantar o dedo e para com a página escondida.
+- Testado neste computador: `npm run teste`, `node ligada.mjs` e `node duas.mjs` passaram; o som liga com um toque simulado, para e volta ao esconder a página, e o mudo fica guardado; dez passos em 2,5 s andando; 40 trocas de roupa sem crescer a memória; fotos das quatro roupas; em 390×844 com duas Muses os botões do alto não se cobrem; a troca de roupa chega ao diário; picos de volume entre 0,03 e 0,16 de 1.
+- Não testado: **o som de ouvido** e num celular de verdade.
+- A Aiko ainda não ganhou roupas: faltam ela e a imagem (P4.2).
 
 ## Defeito anotado (não consertado)
 - **Ligação caiu:** os outros visitantes ficam parados na tela até ela voltar (aí a lista é refeita).
@@ -53,6 +54,8 @@ A P3.8 já está no jardim. Abrir `https://alancdds-hub.github.io/Mundo-da-Lucy/
 11. Tocar no 🌙: dá para ver a Lucy, o rosto dela e o caminho? Tocar no ☀️ para voltar.
 12. Tocar no 📷: abre o compartilhar; salvar a foto e conferir. Desistir não pode dar erro.
 13. Procurar os corações: o 💗 conta ao passar por cima; com os oito, todos dançam.
+14. Ouvir, com e sem fone: água perto da fonte, passos na pedra e na grama, passarinhos, grilos de noite. Está agradável? O 🔇 cala? Ao trocar de aplicativo, o som para?
+15. Perto da Lucy, tocar no 👗: a roupa muda.
 
 ## Pendências do Alan
 Nada disto para a fila.
@@ -62,6 +65,7 @@ Nada disto para a fila.
 | Mandar à Lucy as seis perguntas do [texto pronto](docs/COMO-A-MUSE-ENTRA.md) (letras a até f) e copiar as respostas no chat | já pode; a letra "a" só depois de publicar | saber por qual porta ela entra |
 | **Publicar a ponte** e fazer as chaves: [guia](docs/GUIA-PONTE.md) | já pode | P3.10: a Lucy de verdade no jardim |
 | Conferir as [decisões da revisão](docs/REVISAO-OPUS.md#5-decisões-desta-revisão) | quando puder | dizer no chat se quiser mudar |
+| **Ouvir os sons** no celular (item 14 da lista acima) e dizer se algum incomoda | já pode | fechar a P6.6 |
 | Fazer os dois testes no celular (listas acima) | o da Etapa 2 já pode; o da 3B depois de publicar | fechar a P1.6, a P2.11 e a P3.15 |
 | **Decidir se quer visitas**: variável `VISITAS` = `1` no painel da Cloudflare. Sem ela, quem não tem chave passeia sozinho. Amigo: chave `AMIGO_NOME` em `/chaves` | depois de publicar a ponte | P5.3 |
 | Abrir o jardim no computador e no celular ao mesmo tempo: um vê o outro andar? | depois de publicar a ponte | P5.3 |
