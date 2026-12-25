@@ -168,3 +168,4 @@ O Alan pode chamar o Opus antes, fora da fila, se a P3.10 mostrar que a Lucy nã
 
 ### Perguntas para o Opus
 Quem constrói escreve aqui, uma linha por dúvida: `- [P?.?] pergunta — o que foi feito enquanto isso`.
+- [P3.8] No "Ir até ela", a árvore às vezes fica entre a câmera e a Lucy na chegada (ela em `(-8, -4)`, saindo de `(0, 9)`): `acompanhar` deve usar `enxerga` para escolher o lado? — nada mudado; arrastar resolve.

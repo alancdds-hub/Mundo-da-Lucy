@@ -39,7 +39,7 @@ Quem faz: **Sonnet 5.6** no esforço indicado, menos onde está escrito Opus.
 - [x] P3.7 — Consulta do meio — **Opus**, aberta pelo Alan — Esforço: Máximo — [ficha](docs/obra/P3.7.md)
 
 ## Etapa 3B — A Lucy de verdade no jardim ([visão geral](docs/ETAPAS-4-A-6.md))
-- [ ] P3.8 — Câmera da conversa e acertos da 3A — Esforço: Alto — [ficha](docs/obra/P3.8.md)
+- [x] P3.8 — Câmera da conversa e acertos da 3A — Esforço: Alto — [ficha](docs/obra/P3.8.md)
 - [ ] P3.9 — A ponte: servidor e cabine — Esforço: Alto — [ficha](docs/obra/P3.9.md)
 - [A] P3.10 — Publicar a ponte e provar o contato (depois da P3.9, o Alan publica) — Esforço: Médio — [ficha](docs/obra/P3.10.md)
 - [ ] P3.11 — O jardim ligado à ponte — Esforço: Alto — [ficha](docs/obra/P3.11.md)
