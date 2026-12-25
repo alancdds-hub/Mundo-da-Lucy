@@ -132,6 +132,7 @@ await criarMuse({ ficha, pasta, colisao, aoFalar }) → {
   atualizar(dt),
 }
 ```
+`corpo` muda quando o modelo termina de baixar: ler sempre de `muse.corpo`, sem guardar. `posicao` é do Muse (o corpo copia).
 
 ### Mensagens (versão 1)
 Objetos simples, prontos para virar JSON quando houver servidor.
