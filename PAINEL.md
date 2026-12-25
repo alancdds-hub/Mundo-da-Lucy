@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P6.3 — Noite
 ESFORCO: Alto
-BASE: —
-ARQUIVOS: —
+BASE: 9a78641f88e308992b4d4dc0b7e61027f58be933
+ARQUIVOS: src/mundo/noite.js, ceu-chao.js, casa.js, patio.js, bichos.js, src/interface/ferramentas.js, src/ligacao-ferramentas.js, estilo.css, src/interface/conversa.css
 
 Etapa atual: **6 — Vida e acabamento** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
