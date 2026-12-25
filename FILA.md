@@ -27,7 +27,7 @@ Quem faz: **Sonnet 5.6** no esforço indicado, menos onde está escrito Opus.
 - [x] P2.8 — Corpo de arquivo .vrm — Esforço: Alto — [ficha](docs/obra/P2.8.md)
 - [x] P2.9 — Trocar o boneco pelo modelo sem travar — Esforço: Médio — [ficha](docs/obra/P2.9.md)
 - [A] P2.10 — Modelo final da Lucy (precisa do arquivo do Alan) — Esforço: Alto — [ficha](docs/obra/P2.10.md)
-- [ ] P2.11 — Fechar a Etapa 2 — Esforço: Médio — [ficha](docs/obra/P2.11.md)
+- [A] P2.11 — Fechar a Etapa 2 (feito; falta o Alan testar no celular) — Esforço: Médio — [ficha](docs/obra/P2.11.md)
 
 ## Etapa 3A — Conversa com falas fixas
 - [ ] P3.1 — Mensagens e mente de falas fixas — Esforço: Médio — [ficha](docs/obra/P3.1.md)

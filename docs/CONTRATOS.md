@@ -154,10 +154,10 @@ Por quadro, no celular (o teste automático confere os dois primeiros):
 
 | Medida | Limite | Em 24/12/2026 |
 |---|---|---|
-| Chamadas de desenho | 150 | 63 (sombra desenhada uma vez só) |
-| Triângulos | 200 mil | 47 mil |
+| Chamadas de desenho | 150 | 91 a 100 (boneco, visitante e acessórios; sombra uma vez só) |
+| Triângulos | 200 mil | 57 a 62 mil |
 | Modelo de um Muse | 40 mil triângulos, 8 materiais, 15 MB | modelo de teste: 39 mil, 10,8 MB |
-| Baixar antes de aparecer o jardim | 400 KB, sem contar modelos | cerca de 280 KB |
+| Baixar antes de aparecer o jardim | 400 KB, sem contar modelos | cerca de 204 KB comprimidos (780 KB sem comprimir) |
 | Celular do Alan | 30 fps ou mais | falta medir |
 
 Repetiu mais de 5 vezes: `InstancedMesh`. Material e geometria iguais: criar uma vez e reaproveitar.
