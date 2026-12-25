@@ -1,21 +1,23 @@
 import * as THREE from 'three';
 import { criarCeuChao } from './mundo/ceu-chao.js';
-import { criarControles } from './jogador/controles.js';
+import { criarEntrada } from './jogador/entrada.js';
+import { criarVisitante } from './jogador/visitante.js';
+import { criarCamera } from './jogador/camera.js';
 import { criarColisao } from './jogador/colisao.js';
 import { criarFonte } from './mundo/fonte.js';
 import { criarCasa } from './mundo/casa.js';
 import { criarPlantas } from './mundo/plantas.js';
 import { criarMarcador } from './personagens/marcador.js';
 import { criarBoneco } from './personagens/boneco.js';
-import { VERSAO, ALTURA_OLHOS } from './config.js';
+import { VERSAO, VISITANTE } from './config.js';
 
 const aviso = document.getElementById('aviso');
 
-// Com o celular em pé a visão fica estreita: abre o campo vertical (até 88°)
-// para manter cerca de 48° na horizontal.
+// Com o celular em pé a visão fica estreita: abre o campo vertical (até 75°)
+// para chegar perto de 42° na horizontal.
 function campoDeVisao(proporcao) {
-  const vertical = 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(24)) / proporcao));
-  return THREE.MathUtils.clamp(vertical, 70, 88);
+  const vertical = 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(21)) / proporcao));
+  return THREE.MathUtils.clamp(vertical, 60, 75);
 }
 
 const parametros = new URLSearchParams(location.search);
@@ -71,11 +73,15 @@ function iniciar(renderizador) {
 
   renderizador.shadowMap.needsUpdate = true; // cena montada
 
-  // Início do visitante: olhando para a casa (-z).
   const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 300);
-  camera.position.set(0, ALTURA_OLHOS, 9);
+  // Visitante olhando para a casa (-z), com a câmera atrás.
+  const terceiraPessoa = criarCamera(camera, { distancia: 3.4 });
+  const visitante = criarVisitante({ corpo: criarBoneco(VISITANTE), colisao, x: 0, z: 9 });
+  cena.add(visitante.corpo.raiz);
+  objetos.push(visitante.corpo);
+  const tapaVisao = objetos.flatMap((o) => o.tapaVisao ?? []);
 
-  // Boneco parado só para conferir; a P2.5 e a P2.6 dão o lugar certo.
+  // Boneco parado só para conferir; sai na P2.6.
   const boneco = criarBoneco({ cabelo: '#f6cf57', roupa: '#f7c948', sapato: '#b5453c', olhos: '#6b3d12', saia: true });
   boneco.raiz.position.set(1.2, 0, 5);
   boneco.olharPara(camera.position);
@@ -93,16 +99,21 @@ function iniciar(renderizador) {
   window.addEventListener('resize', ajustar);
   ajustar();
 
-  const controles = criarControles(camera, renderizador.domElement, colisao);
+  const entrada = criarEntrada(renderizador.domElement);
   const medir = criarMedidor(renderizador);
-  if (parametros.has('teste')) window.__mundo = { renderizador, cena, camera };
+  if (parametros.has('teste')) window.__mundo = { renderizador, cena, camera, visitante };
   const relogio = new THREE.Clock();
 
   renderizador.setAnimationLoop(() => {
     // Teto de 0,25 s: depois de uma pausa longa o visitante não dá um salto.
     const dt = Math.min(relogio.getDelta(), 0.25);
-    controles.atualizar(dt);
+    const { lado, frente, giroX, giroY, zoom } = entrada.ler();
+    terceiraPessoa.girar(giroX, giroY);
+    terceiraPessoa.aproximar(zoom);
+    visitante.atualizar(dt, lado, frente, terceiraPessoa.olhar.giro);
     for (const objeto of objetos) objeto.atualizar?.(dt);
+    terceiraPessoa.atualizar(dt, visitante.posicao, tapaVisao);
+    visitante.corpo.raiz.visible = terceiraPessoa.mostraCorpo;
     renderizador.render(cena, camera);
     medir();
   });

@@ -1,12 +1,9 @@
-// Andar e olhar em primeira pessoa: teclado, mouse e toque.
+// Teclado, mouse e toque viram intenção: andar, girar e aproximar. Não mexe em câmera nem visitante.
 // No toque, a metade esquerda da tela é o joystick e a direita gira a visão.
-
-import { limitar } from '../comum/numeros.js';
-import { VELOCIDADE } from '../config.js';
 
 const GIRO_MOUSE = 0.004; // radianos por pixel
 const GIRO_TOQUE = 0.006;
-const INCLINACAO_MAXIMA = (80 * Math.PI) / 180;
+const ZOOM_RODA = 0.004; // metros por unidade da roda do mouse
 const RAIO_JOYSTICK = 56; // pixels
 
 // event.code é a posição física da tecla: WASD funciona em qualquer layout.
@@ -17,12 +14,14 @@ const TECLAS = {
   KeyD: 'direita', ArrowRight: 'direita',
 };
 
-export function criarControles(camera, tela, colisao) {
-  camera.rotation.order = 'YXZ'; // primeiro vira para os lados, depois inclina
-
+export function criarEntrada(tela) {
   const teclas = new Set();
   const joystick = { id: null, origemX: 0, origemY: 0, x: 0, y: 0 };
   const olhar = { id: null, x: 0, y: 0, giro: 0 };
+  // Reaproveitado a cada leitura. giroX, giroY e zoom acumulam até alguém ler.
+  const intencao = { lado: 0, frente: 0, giroX: 0, giroY: 0, zoom: 0 };
+  const soma = { giroX: 0, giroY: 0, zoom: 0 };
+  let ativa = true;
 
   const base = document.createElement('div');
   base.id = 'joystick';
@@ -31,7 +30,8 @@ export function criarControles(camera, tela, colisao) {
   base.appendChild(pino);
   document.body.appendChild(base);
   // Em telas de toque o joystick já aparece parado, para o visitante saber que existe.
-  base.classList.toggle('visivel', window.matchMedia('(pointer: coarse)').matches);
+  let comToque = window.matchMedia('(pointer: coarse)').matches;
+  base.classList.toggle('visivel', comToque);
 
   function soltarJoystick() {
     joystick.id = null;
@@ -48,7 +48,7 @@ export function criarControles(camera, tela, colisao) {
   }
 
   window.addEventListener('keydown', (e) => {
-    if (!TECLAS[e.code] || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!ativa || !TECLAS[e.code] || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
     e.preventDefault();
     teclas.add(e.code);
@@ -62,7 +62,7 @@ export function criarControles(camera, tela, colisao) {
 
   tela.addEventListener('pointerdown', (e) => {
     const toque = e.pointerType === 'touch';
-    if (!toque && e.button !== 0) return;
+    if (!ativa || (!toque && e.button !== 0)) return;
 
     if (toque && e.clientX < window.innerWidth / 2) {
       if (joystick.id !== null) return;
@@ -72,6 +72,7 @@ export function criarControles(camera, tela, colisao) {
       base.style.left = `${e.clientX}px`;
       base.style.top = `${e.clientY}px`;
       base.classList.add('visivel', 'ativo');
+      comToque = true;
     } else {
       if (olhar.id !== null) return;
       olhar.id = e.pointerId;
@@ -95,12 +96,8 @@ export function criarControles(camera, tela, colisao) {
       joystick.y = dy;
       pino.style.transform = `translate(${dx * RAIO_JOYSTICK}px, ${dy * RAIO_JOYSTICK}px)`;
     } else if (e.pointerId === olhar.id) {
-      camera.rotation.y -= (e.clientX - olhar.x) * olhar.giro;
-      camera.rotation.x = limitar(
-        camera.rotation.x - (e.clientY - olhar.y) * olhar.giro,
-        -INCLINACAO_MAXIMA,
-        INCLINACAO_MAXIMA
-      );
+      soma.giroX += (e.clientX - olhar.x) * olhar.giro;
+      soma.giroY += (e.clientY - olhar.y) * olhar.giro;
       olhar.x = e.clientX;
       olhar.y = e.clientY;
     }
@@ -114,29 +111,39 @@ export function criarControles(camera, tela, colisao) {
   tela.addEventListener('pointercancel', soltarPonteiro);
   tela.addEventListener('lostpointercapture', soltarPonteiro);
 
-  const apertada = (direcao) => [...teclas].some((codigo) => TECLAS[codigo] === direcao);
+  tela.addEventListener('wheel', (e) => {
+    e.preventDefault(); // não rolar a página
+    if (ativa) soma.zoom += e.deltaY * ZOOM_RODA;
+  }, { passive: false });
 
-  // segundos: tempo desde o quadro anterior.
-  function atualizar(segundos) {
-    let lado = apertada('direita') - apertada('esquerda') + joystick.x;
-    let frente = apertada('frente') - apertada('tras') - joystick.y;
-    const tamanho = Math.hypot(lado, frente);
-    if (tamanho === 0) return;
-    if (tamanho > 1) {
-      // na diagonal não anda mais rápido
-      lado /= tamanho;
-      frente /= tamanho;
-    }
-
-    const passo = VELOCIDADE * segundos;
-    const sen = Math.sin(camera.rotation.y);
-    const cos = Math.cos(camera.rotation.y);
-    colisao.mover(
-      camera.position,
-      (lado * cos - frente * sen) * passo,
-      -(lado * sen + frente * cos) * passo
-    );
+  function apertada(direcao) {
+    for (const codigo of teclas) if (TECLAS[codigo] === direcao) return 1;
+    return 0;
   }
 
-  return { atualizar };
+  // lado e frente têm comprimento máximo 1: na diagonal não anda mais rápido.
+  function ler() {
+    const lado = apertada('direita') - apertada('esquerda') + joystick.x;
+    const frente = apertada('frente') - apertada('tras') - joystick.y;
+    const tamanho = Math.max(Math.hypot(lado, frente), 1);
+    intencao.lado = lado / tamanho;
+    intencao.frente = frente / tamanho;
+    intencao.giroX = soma.giroX;
+    intencao.giroY = soma.giroY;
+    intencao.zoom = soma.zoom;
+    soma.giroX = soma.giroY = soma.zoom = 0;
+    return intencao;
+  }
+
+  // false: solta tudo e ignora (conversa aberta).
+  function ativar(sim) {
+    ativa = sim;
+    if (!sim) {
+      soltarTudo();
+      soma.giroX = soma.giroY = soma.zoom = 0;
+    }
+    base.classList.toggle('visivel', sim && comToque);
+  }
+
+  return { ler, ativar };
 }
