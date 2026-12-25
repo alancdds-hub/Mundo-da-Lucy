@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P3.13 — Página que só roda código daqui
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: 9de62b9
+ARQUIVOS: index.html, src/carregou.js, vendor/, testes/
 
 Etapa atual: **3B — A Lucy de verdade no jardim** ([fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
