@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P3.6 — Fechar a conversa com falas fixas
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: cd8630d4de49a8e3175248b4c5c2bcc461188c45
+ARQUIVOS: muses/lucy/falas.json, docs/CONTRATOS.md, PAINEL.md, FILA.md
 
 Etapa atual: **3A — Conversa com falas fixas** (a Etapa 2 espera o teste no celular) ([fila](FILA.md))
 
