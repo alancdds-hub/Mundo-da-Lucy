@@ -6,6 +6,7 @@ import { criarFonte } from './mundo/fonte.js';
 import { criarCasa } from './mundo/casa.js';
 import { criarPlantas } from './mundo/plantas.js';
 import { criarMarcador } from './personagens/marcador.js';
+import { VERSAO, ALTURA_OLHOS } from './config.js';
 
 const aviso = document.getElementById('aviso');
 
@@ -16,9 +17,11 @@ function campoDeVisao(proporcao) {
   return THREE.MathUtils.clamp(vertical, 70, 88);
 }
 
-// Abrir com ?fps no fim do endereço mostra os quadros por segundo.
-function criarMedidor() {
-  if (!new URLSearchParams(location.search).has('fps')) return () => {};
+const parametros = new URLSearchParams(location.search);
+
+// Abrir com ?fps no fim do endereço mostra quadros por segundo, versão e chamadas de desenho.
+function criarMedidor(renderizador) {
+  if (!parametros.has('fps')) return () => {};
   const caixa = document.createElement('div');
   caixa.id = 'fps';
   caixa.textContent = '… fps';
@@ -29,18 +32,24 @@ function criarMedidor() {
     quadros++;
     const agora = performance.now();
     if (agora - inicio < 1000) return;
-    caixa.textContent = `${Math.round((quadros * 1000) / (agora - inicio))} fps`;
+    const fps = Math.round((quadros * 1000) / (agora - inicio));
+    caixa.textContent = `${fps} fps · ${VERSAO} · ${renderizador.info.render.calls} desenhos`;
     quadros = 0;
     inicio = agora;
   };
 }
 
-function iniciar() {
-  const renderizador = new THREE.WebGLRenderer({ antialias: true });
+function iniciar(renderizador) {
   renderizador.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderizador.shadowMap.enabled = true;
   renderizador.shadowMap.type = THREE.PCFSoftShadowMap;
+  // O cenário não se mexe: a sombra é desenhada uma vez, não a cada quadro.
+  renderizador.shadowMap.autoUpdate = false;
   document.body.appendChild(renderizador.domElement);
+  // Se o celular derrubar o 3D e devolver, a sombra precisa ser desenhada de novo.
+  renderizador.domElement.addEventListener('webglcontextrestored', () => {
+    renderizador.shadowMap.needsUpdate = true;
+  });
 
   const cena = new THREE.Scene();
   criarCeuChao(cena);
@@ -59,9 +68,11 @@ function iniciar() {
   });
   colisao.adicionar({ x: 2.5, z: 2, raio: 0.45 }); // Lucy (sai daqui na P2.6)
 
-  // Início do visitante: olhos a 1,6 m, olhando para a casa (-z).
+  renderizador.shadowMap.needsUpdate = true; // cena montada
+
+  // Início do visitante: olhando para a casa (-z).
   const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 300);
-  camera.position.set(0, 1.6, 9);
+  camera.position.set(0, ALTURA_OLHOS, 9);
 
   function ajustar() {
     const largura = window.innerWidth;
@@ -75,7 +86,8 @@ function iniciar() {
   ajustar();
 
   const controles = criarControles(camera, renderizador.domElement, colisao);
-  const medir = criarMedidor();
+  const medir = criarMedidor(renderizador);
+  if (parametros.has('teste')) window.__mundo = { renderizador, cena, camera };
   const relogio = new THREE.Clock();
 
   renderizador.setAnimationLoop(() => {
@@ -89,9 +101,18 @@ function iniciar() {
   aviso.hidden = true;
 }
 
+let renderizador = null;
 try {
-  iniciar();
+  renderizador = new THREE.WebGLRenderer({ antialias: true });
 } catch (erro) {
   console.error(erro);
   aviso.textContent = 'Este aparelho ou navegador não conseguiu abrir o 3D (WebGL).';
+}
+if (renderizador) {
+  try {
+    iniciar(renderizador);
+  } catch (erro) {
+    console.error(erro);
+    aviso.textContent = `Algo deu errado ao montar o jardim. Recarregue; se continuar, mande esta mensagem ao Alan: ${erro.message}`;
+  }
 }

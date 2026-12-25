@@ -2,8 +2,8 @@
 // No toque, a metade esquerda da tela é o joystick e a direita gira a visão.
 
 import { limitar } from '../comum/numeros.js';
+import { VELOCIDADE } from '../config.js';
 
-const VELOCIDADE = 3; // metros por segundo
 const GIRO_MOUSE = 0.004; // radianos por pixel
 const GIRO_TOQUE = 0.006;
 const INCLINACAO_MAXIMA = (80 * Math.PI) / 180;

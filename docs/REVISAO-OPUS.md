@@ -134,4 +134,4 @@ Revisar tudo: desempenho no celular, segurança do servidor, código sem uso, te
 
 ### Perguntas para o Opus
 Quem constrói escreve aqui, uma linha por dúvida: `- [P?.?] pergunta — o que foi feito enquanto isso`.
-- (nenhuma)
+- [P2.3] a ficha manda pôr a velocidade em `config.js`, mas não lista `controles.js` — troquei nele só a constante pelo `import`.

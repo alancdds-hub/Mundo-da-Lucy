@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { textura } from '../comum/formas.js';
+import { textura, sombraRedonda } from '../comum/formas.js';
 
 // Marca o lugar de um personagem enquanto o modelo 3D não existe.
 // Serve para qualquer Muse: nome, cor e posição vêm de fora.
@@ -34,7 +34,6 @@ export function criarMarcador(cena, { nome, cor, x, z }) {
   ponta.position.y = 0.7;
   const bola = new THREE.Mesh(new THREE.SphereGeometry(0.28, 24, 16), material);
   bola.position.y = 1.25;
-  ponta.castShadow = bola.castShadow = true;
   pino.add(ponta, bola);
 
   const anel = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.04, 8, 40), material);
@@ -43,7 +42,7 @@ export function criarMarcador(cena, { nome, cor, x, z }) {
 
   const etiqueta = placa(nome);
   etiqueta.position.y = 1.8;
-  grupo.add(pino, anel, etiqueta);
+  grupo.add(sombraRedonda(0.55), pino, anel, etiqueta);
   cena.add(grupo);
 
   let tempo = 0;

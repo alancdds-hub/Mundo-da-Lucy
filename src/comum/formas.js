@@ -55,3 +55,23 @@ export function textura(largura, altura, desenhar) {
   imagem.colorSpace = THREE.SRGBColorSpace;
   return imagem;
 }
+
+let texturaDaSombra = null; // uma só para todos os personagens
+
+// Sombra falsa no chão, para quem se mexe: a sombra de verdade só é desenhada uma vez.
+export function sombraRedonda(raio) {
+  texturaDaSombra ??= textura(64, 64, (ctx) => {
+    const degrade = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    degrade.addColorStop(0, 'rgba(20,50,20,.55)');
+    degrade.addColorStop(1, 'rgba(20,50,20,0)');
+    ctx.fillStyle = degrade;
+    ctx.fillRect(0, 0, 64, 64);
+  });
+  const sombra = new THREE.Mesh(
+    new THREE.PlaneGeometry(raio * 2, raio * 2),
+    new THREE.MeshBasicMaterial({ map: texturaDaSombra, transparent: true, depthWrite: false })
+  );
+  sombra.rotation.x = -Math.PI / 2;
+  sombra.position.y = 0.02; // um pouco acima do chão, para não piscar
+  return sombra;
+}

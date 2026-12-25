@@ -15,7 +15,7 @@ Vale para todo código a partir da P2.1. Cada ficha em [docs/obra/](obra/) diz *
 src/main.js                     monta tudo e roda o laço (sem regra de jogo aqui)
 src/config.js                   números que o Alan pode querer mudar
 src/comum/numeros.js            limitar, suavizar, suavizarAngulo
-src/comum/formas.js             material, malha, caixa, instancias, sorteador, textura; sombraRedonda (ainda não existe)
+src/comum/formas.js             material, malha, caixa, instancias, sorteador, textura, sombraRedonda
 src/mundo/*.js                  cenário
 src/jogador/entrada.js          teclado, mouse e toque → intenção
 src/jogador/visitante.js        posição e corpo do visitante
@@ -153,8 +153,8 @@ Por quadro, no celular (o teste automático confere os dois primeiros):
 
 | Medida | Limite | Em 24/12/2026 |
 |---|---|---|
-| Chamadas de desenho | 150 | 116 (54 são de sombra) |
-| Triângulos | 200 mil | 57 mil |
+| Chamadas de desenho | 150 | 63 (sombra desenhada uma vez só) |
+| Triângulos | 200 mil | 47 mil |
 | Modelo de um Muse | 40 mil triângulos, 8 materiais, 15 MB | modelo de teste: 39 mil, 10,8 MB |
 | Baixar antes de aparecer o jardim | 400 KB, sem contar modelos | cerca de 280 KB |
 | Celular do Alan | 30 fps ou mais | falta medir |
