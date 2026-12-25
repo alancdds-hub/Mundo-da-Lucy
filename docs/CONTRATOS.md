@@ -131,10 +131,21 @@ await criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) → {   // aoPensa
   executar(pedido),        // mensagem da mente, já limpa
   avisar(mensagem),        // mensagem do mundo para a mente
   irPara(ponto) → bool, parar(), virarPara(ponto),
+  mostrarPlaca(sim),       // o balão esconde a placa do nome
   atualizar(dt),
 }
 ```
+`aoFalar(muse, texto, segundos)`: `segundos` é o tempo de boca mexendo.
+
 `corpo` muda quando o modelo termina de baixar: ler sempre de `muse.corpo`, sem guardar. `posicao` é do Muse (o corpo copia).
+
+### Balão
+```js
+criarBaloes() → {
+  mostrar(id, texto, segundos),   // segundos = 0 fecha
+  atualizar(camera, muses, dt),   // depois de desenhar o quadro
+}
+```
 
 ### Mensagens (versão 1)
 Objetos simples, prontos para virar JSON quando houver servidor.

@@ -11,9 +11,11 @@ import { criarBoneco } from './personagens/boneco.js';
 import { carregarFichas } from './personagens/fichas.js';
 import { criarMuse } from './personagens/muse.js';
 import { criarLigacaoDaConversa } from './ligacao-conversa.js';
+import { criarBaloes } from './interface/balao.js';
 import { VERSAO, VISITANTE } from './config.js';
 
 const aviso = document.getElementById('aviso');
+const TEMPO_DE_LEITURA = 1.5; // segundos que o balão fica depois que a boca para
 
 // Com o celular em pé a visão fica estreita: abre o campo vertical (até 75°)
 // para chegar perto de 42° na horizontal.
@@ -96,6 +98,18 @@ function iniciar(renderizador) {
   const medir = criarMedidor(renderizador);
   const muses = []; // enche quando as fichas chegam
   const conversa = criarLigacaoDaConversa({ muses, visitante, entrada, tela: renderizador.domElement });
+  const baloes = criarBaloes();
+  // O que um Muse diz vai para o painel e para o balão.
+  const aoMuse = {
+    aoFalar(muse, texto, segundos) {
+      conversa.aoFalar(muse, texto);
+      baloes.mostrar(muse.id, texto, segundos + TEMPO_DE_LEITURA);
+    },
+    aoPensar(muse, ativo) {
+      conversa.aoPensar(muse, ativo);
+      baloes.mostrar(muse.id, '…', ativo ? 30 : 0);
+    },
+  };
   if (parametros.has('teste')) window.__mundo = { renderizador, cena, camera, visitante, muses };
   const relogio = new THREE.Clock();
 
@@ -112,12 +126,13 @@ function iniciar(renderizador) {
     terceiraPessoa.atualizar(dt, visitante.posicao, tapaVisao);
     visitante.corpo.raiz.visible = terceiraPessoa.mostraCorpo;
     renderizador.render(cena, camera);
+    baloes.atualizar(camera, muses, dt);
     medir();
   });
   aviso.hidden = true;
 
   // O jardim já está na tela; os Muses entram quando as fichas chegarem.
-  chamarMuses(cena, colisao, muses, conversa);
+  chamarMuses(cena, colisao, muses, aoMuse);
 }
 
 async function chamarMuses(cena, colisao, muses, { aoFalar, aoPensar }) {

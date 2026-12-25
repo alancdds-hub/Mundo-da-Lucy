@@ -1,0 +1,68 @@
+// Balão de fala sobre a cabeça de cada Muse, em HTML por cima do canvas.
+// Texto entra só com textContent (docs/CONTRATOS.md, seção 5).
+import * as THREE from 'three';
+
+const MAXIMO = 160; // letras; o texto inteiro fica no painel
+const DISTANCIA = 8; // metros da câmera
+const ACIMA_DA_CABECA = 0.35;
+const MARGEM = 8; // px das bordas
+
+export function criarBaloes() {
+  const baloes = new Map(); // id → { div, resta, largura, altura }
+  const ponto = new THREE.Vector3();
+
+  function criar(id) {
+    const div = document.createElement('div');
+    div.className = 'balao';
+    div.setAttribute('aria-hidden', 'true'); // o painel já anuncia a mensagem
+    // No começo do body: o botão e o painel ficam por cima.
+    document.body.prepend(div);
+    const balao = { div, resta: 0, largura: 0, altura: 0 };
+    baloes.set(id, balao);
+    return balao;
+  }
+
+  // segundos = 0 fecha o balão.
+  function mostrar(id, texto, segundos) {
+    const balao = baloes.get(id) ?? criar(id);
+    balao.resta = segundos;
+    if (segundos <= 0) return;
+    balao.div.textContent = texto.length > MAXIMO ? `${texto.slice(0, MAXIMO - 1)}…` : texto;
+    balao.largura = 0; // medir de novo
+  }
+
+  // Deitado, o painel da conversa é uma coluna à direita: o balão fica à esquerda dele.
+  function larguraLivre() {
+    const painel = document.getElementById('conversa');
+    return painel && !painel.hidden && painel.offsetLeft > 0 ? painel.offsetLeft : window.innerWidth;
+  }
+
+  // Chamar depois de desenhar o quadro: usa a câmera já no lugar.
+  function atualizar(camera, muses, dt) {
+    for (const muse of muses) {
+      const balao = baloes.get(muse.id);
+      if (!balao) continue;
+      balao.resta = Math.max(0, balao.resta - dt);
+      ponto.copy(muse.posicao).setY(muse.corpo.altura + ACIMA_DA_CABECA);
+      const perto = camera.position.distanceTo(ponto) <= DISTANCIA;
+      ponto.project(camera);
+      const visivel = balao.resta > 0 && perto && ponto.z < 1 && Math.abs(ponto.x) < 1.1;
+      balao.div.classList.toggle('visivel', visivel);
+      muse.mostrarPlaca(!visivel);
+      if (!visivel) continue;
+      // Medir custa: só quando o texto ou a tela mudam.
+      if (!balao.largura || balao.tela !== window.innerWidth) {
+        balao.largura = balao.div.offsetWidth;
+        balao.altura = balao.div.offsetHeight;
+        balao.tela = window.innerWidth;
+      }
+      const meia = balao.largura / 2 + MARGEM;
+      const x = THREE.MathUtils.clamp((ponto.x * 0.5 + 0.5) * window.innerWidth, meia, larguraLivre() - meia);
+      const y = THREE.MathUtils.clamp((-ponto.y * 0.5 + 0.5) * window.innerHeight,
+        balao.altura + MARGEM, window.innerHeight - MARGEM);
+      balao.div.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
+    }
+  }
+
+  return { mostrar, atualizar };
+}

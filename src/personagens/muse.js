@@ -1,6 +1,6 @@
 // Um personagem do jardim: ficha + corpo + mente (contrato "Muse").
 import * as THREE from 'three';
-import { suavizarAngulo } from '../comum/numeros.js';
+import { limitar, suavizarAngulo } from '../comum/numeros.js';
 import { criarCorpo, carregarModelo } from './corpo.js';
 import { criarPlaca } from './placa.js';
 import { criarMenteFalas } from '../mentes/falas.js';
@@ -10,6 +10,7 @@ const RAIO = 0.4;
 const DISTANCIA_DO_OLHAR = 5; // metros
 const ALTURA_DOS_OLHOS = 0.82; // fração da altura
 const INTERVALO_DA_PLACA = 250; // ms: no máximo 4 atualizações por segundo
+const SEGUNDOS_POR_LETRA = 0.055; // quanto a boca mexe
 
 let fila = Promise.resolve(); // um modelo baixando de cada vez, na ordem em que os Muses chegam
 
@@ -59,10 +60,25 @@ export async function criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) {
     rumo = Math.atan2(ponto.x - posicao.x, ponto.z - posicao.z);
   }
 
-  // O que a mente pede. Gesto, expressão e andar entram nas próximas partes.
+  let falaResta = 0; // segundos de boca mexendo
+
+  // O que a mente pede. "ir" e "parar" entram na próxima parte.
   function executar(pedido) {
-    if (pedido.tipo === 'falar') aoFalar?.(muse, pedido.texto);
-    else if (pedido.tipo === 'pensando') aoPensar?.(muse, pedido.ativo);
+    const { corpo } = muse;
+    if (pedido.tipo === 'falar') {
+      falaResta = limitar(pedido.texto.length * SEGUNDOS_POR_LETRA, 1.2, 6);
+      corpo.falar(true);
+      aoFalar?.(muse, pedido.texto, falaResta);
+    } else if (pedido.tipo === 'pensando') {
+      // Uma fala nova corta a anterior, senão o fim dela desfaz a cara de pensar.
+      if (pedido.ativo) {
+        falaResta = 0;
+        corpo.falar(false);
+      }
+      corpo.expressao(pedido.ativo ? 'pensando' : 'neutra');
+      aoPensar?.(muse, pedido.ativo);
+    } else if (pedido.tipo === 'gesto') corpo.gesto(pedido.nome);
+    else if (pedido.tipo === 'expressao') corpo.expressao(pedido.nome);
   }
 
   // Um erro nas falas não pode parar o laço que desenha o jardim.
@@ -82,6 +98,13 @@ export async function criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) {
     if (Math.hypot(vx - posicao.x, vz - posicao.z) < DISTANCIA_DO_OLHAR) {
       corpo.olharPara(olhos.set(vx, visitante.corpo.altura * ALTURA_DOS_OLHOS, vz));
     } else corpo.olharPara(null);
+    if (falaResta > 0) {
+      falaResta -= dt;
+      if (falaResta <= 0) {
+        corpo.falar(false);
+        corpo.expressao('neutra');
+      }
+    }
     corpo.atualizar(dt);
   }
 
@@ -122,6 +145,7 @@ export async function criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) {
   const muse = {
     id: ficha.id, nome: ficha.nome, corpo, posicao, colisor, estado: 'parado',
     temMente: false, executar, avisar, virarPara, atualizar,
+    mostrarPlaca(sim) { placa.visible = sim; },
   };
   const mente = await criarMente(ficha, pasta, (m) => {
     const pedido = limparPedido(m);
