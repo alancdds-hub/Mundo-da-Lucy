@@ -50,6 +50,8 @@
 | src/mundo/fonte.js | Fonte com água animada |
 | src/mundo/patio.js | Pátio, caminho e poste |
 | src/mundo/bichos.js | Borboletas, abelhas e cerca viva |
+| src/mundo/noite.js | Dia e noite |
+| src/ligacao-ferramentas.js, src/interface/ferramentas.js | A fileira do alto: noite, foto, som, roupa |
 | src/mundo/cenario.js | Monta o cenário e junta colisores e lugares |
 | src/mundo/plantas.js | Árvore, canteiros, flores, pinheirinhos e cerca |
 | src/jogador/entrada.js | Teclado, mouse e toque viram intenção (andar, girar, aproximar) |

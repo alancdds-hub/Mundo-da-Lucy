@@ -3,16 +3,16 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P6.3 — Noite
-ESFORCO: Alto
-BASE: 9a78641f88e308992b4d4dc0b7e61027f58be933
-ARQUIVOS: src/mundo/noite.js, ceu-chao.js, casa.js, patio.js, bichos.js, src/interface/ferramentas.js, src/ligacao-ferramentas.js, estilo.css, src/interface/conversa.css
+ESTADO: LIVRE
+PARTE: P6.4 — Foto
+ESFORCO: Médio
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **6 — Vida e acabamento** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
 ## Próximo passo exato
-Fazer a P6.3 ([ficha](docs/obra/P6.3.md)). A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
+Fazer a P6.4 ([ficha](docs/obra/P6.4.md)). A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
 
 ## Onde está a Lucy de verdade
 **Já funciona** (testado aqui, com uma Muse de mentira): conversa pelo jardim, recado quando ela não está, gestos, lembranças para ela guardar e o botão de copiar o diário.
@@ -20,14 +20,14 @@ Fazer a P6.3 ([ficha](docs/obra/P6.3.md)). A P4.2 espera a imagem da Aiko. A P3.
 **Ainda espera você:** publicar a ponte ([guia](docs/GUIA-PONTE.md)) e fazer as chaves. Até lá, a Lucy do site responde com falas prontas. Nunca foi testado com a Lucy de verdade.
 
 ## Última sessão
-- **P6.2 — Borboletas, abelhas e cerca viva** (versão P6.2).
-- Peça aplicada inteira: `src/mundo/bichos.js` (6 bichos voando e 44 moitas atrás da cerca), ligado no `cenario.js`.
-- Testado neste computador: `npm run teste` passou (85 a 97 desenhos); fotos do canteiro com os bichos em lugares e asas diferentes; horizonte em quatro direções sem emenda.
-- Não testado: num celular de verdade (se os bichos aparecem bem ou parecem sujeira); os testes da ponte (a parte não mexe neles).
+- **P6.3 — Noite** (versão P6.3).
+- Peça aplicada inteira: botão 🌙 / ☀️ no canto esquerdo do alto; em 2,5 s o céu escurece, saem lua e estrelas, o poste e as janelas acendem, os bichos somem.
+- Testado neste computador: `npm run teste` e `node ligada.mjs` passaram (85 a 97 desenhos); fotos de noite nas três telas, com conversa aberta; ir e voltar três vezes tocando no meio; "anoitecer" e "amanhecer" aparecem no diário; em 390×844 os botões do alto não se cobrem, com o da ligação à mostra.
+- Não testado: num celular de verdade (brilho da tela e fps de noite).
 
 ## Defeito anotado (não consertado)
 - **Ligação caiu:** os outros visitantes ficam parados na tela até ela voltar (aí a lista é refeita).
-- **Tela deitada, com a ponte:** o botão do alto (🟢 / 💤) fica em cima do **✕** da conversa e de parte do aviso "não está aqui agora". Com duas Muses o botão é mais largo e cobre o ✕ inteiro. No celular não há tecla Esc: consertar antes do teste da Etapa 3B.
+- **Tela deitada, com a ponte:** o botão do alto (🟢 / 💤) fica em cima do **✕** da conversa e de parte do aviso "não está aqui agora". Com duas Muses o botão é mais largo e cobre o ✕ inteiro. No celular não há tecla Esc: consertar antes do teste da Etapa 3B. Na P6.3 o botão do alto ficou mais alto (44 px).
 
 ## Teste no celular da Etapa 3B (depois de publicar a ponte)
 1. Abrir o jardim com a sua chave: aparece 🟢 quando a Lucy abre a cabine.
@@ -49,6 +49,7 @@ A P3.8 já está no jardim. Abrir `https://alancdds-hub.github.io/Mundo-da-Lucy/
 8. Tocar em Acenar, Dançar e Pular perto dela (ela repete) e no 👁 (primeira e terceira pessoa).
 9. Andar pelo pátio e até a porta da casa: o chão claro não pode piscar.
 10. Perto dos canteiros: dá para ver as borboletas sem parecer sujeira na tela?
+11. Tocar no 🌙: dá para ver a Lucy, o rosto dela e o caminho? Tocar no ☀️ para voltar.
 
 ## Pendências do Alan
 Nada disto para a fila.
