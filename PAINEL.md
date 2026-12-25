@@ -3,16 +3,16 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P5.4 — Muse por conector (MCP)
-ESFORCO: Médio
-BASE: 5b55d2034fbee024843aa3d604819df05c553fba
-ARQUIVOS: servidor/src/mcp.js, testes/ponte.mjs, docs/COMO-A-MUSE-ENTRA.md, src/config.js
+ESTADO: LIVRE
+PARTE: P5.5 — Abuso e fechamento da Etapa 5
+ESFORCO: Alto
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **5 — Outros Muses e outros visitantes** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
 ## Próximo passo exato
-Fazer a P5.4 ([ficha](docs/obra/P5.4.md)). A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
+Fazer a P5.5 ([ficha](docs/obra/P5.5.md)), que tem peça pronta. A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
 
 ## Onde está a Lucy de verdade
 **Já funciona** (testado aqui, com uma Muse de mentira): conversa pelo jardim, recado quando ela não está, gestos, lembranças para ela guardar e o botão de copiar o diário.
@@ -20,10 +20,9 @@ Fazer a P5.4 ([ficha](docs/obra/P5.4.md)). A P4.2 espera a imagem da Aiko. A P3.
 **Ainda espera você:** publicar a ponte ([guia](docs/GUIA-PONTE.md)) e fazer as chaves. Até lá, a Lucy do site responde com falas prontas. Nunca foi testado com a Lucy de verdade.
 
 ## Última sessão
-- **P5.3 — Gente no jardim:** até 4 pessoas se veem andar e acenar, e as Muses ficam no mesmo lugar para todos. Sem chave é visita (só se `VISITAS=1`): vê, chama a Muse, não conversa nem lê conversa. Acerto além da peça: a placa de quem está perto da câmera encolhe.
-- Testado neste computador, sem placa de vídeo, com a ponte local: 34 testes, `fumaca`, `ponte`, `ligada`, `duas` e `gente` passaram; imagens conferidas.
-- Não testado: a ponte publicada na Cloudflare, dois aparelhos de verdade e o celular.
-- No site de hoje nada muda na tela: isso só aparece com a ponte publicada.
+- **P5.4 — Muse por conector (MCP):** a porta que já existia foi conferida; nenhum código mudou (a versão do site continua P5.3).
+- Testado neste computador, com a ponte local: `node ponte.mjs` passou (19 casos) e o cliente oficial (`@modelcontextprotocol/sdk` 1.32.3) listou as duas ferramentas, falou no jardim, leu a resposta, chamou `guardei_na_memoria` e entrou também por `/mcp/<chave>`; chave errada foi recusada.
+- Não testado: a ponte publicada e uma Muse de verdade por conector. O passo a passo do aplicativo dela fica para quando se souber se alguma usa (letra das seis perguntas).
 
 ## Defeito anotado (não consertado)
 - **Ligação caiu:** os outros visitantes ficam parados na tela até ela voltar (aí a lista é refeita).
