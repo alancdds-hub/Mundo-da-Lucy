@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P3.5 — Acenar, dançar e pular
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: 69f9adf
+ARQUIVOS: src/personagens/boneco.js, src/personagens/corpo-vrm.js, src/interface/botoes.js, src/main.js, src/mentes/falas.js, muses/lucy/falas.json
 
 Etapa atual: **3A — Conversa com falas fixas** (a Etapa 2 espera o teste no celular) ([fila](FILA.md))
 
