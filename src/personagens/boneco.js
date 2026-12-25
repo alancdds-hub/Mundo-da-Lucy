@@ -1,7 +1,7 @@
 // Corpo feito em código. Segue o contrato "Corpo" (docs/CONTRATOS.md).
 // Serve a qualquer personagem: as cores e a altura vêm de fora.
 import * as THREE from 'three';
-import { material, sombraRedonda } from '../comum/formas.js';
+import { material, sombraRedonda, achatar } from '../comum/formas.js';
 import { limitar, suavizar } from '../comum/numeros.js';
 import { criarGestos } from '../comum/gestos.js';
 
@@ -137,6 +137,11 @@ export function criarBoneco(aparencia = {}) {
   apoioCabeca.scale.setScalar(RAIO_CABECA);
   const apoios = { cabeca: apoioCabeca, cintura: junta(corpo, 0, 0.62, 0) };
 
+  // Cada articulação vira um desenho só. O que se mexe sozinho fica de fora.
+  const juntas = [corpo, tronco, cabeca, ...lados.flatMap(({ perna, braco }) => [perna, braco])];
+  const vivos = new Set([...juntas, ...olhos, ...sobrancelhas, boca, arco, ...Object.values(apoios)]);
+  for (const parte of juntas) achatar(parte, vivos);
+
   let velocidade = 0;
   let fase = 0;
   let balanco = 0;
@@ -225,6 +230,7 @@ export function criarBoneco(aparencia = {}) {
     atualizar,
     descartar() {
       raiz.removeFromParent();
+      raiz.traverse((o) => { if (o.userData.propria) o.geometry.dispose(); });
       for (const m of [...materiais.values(), branco, labio, sombra.material]) m.dispose();
       sombra.geometry.dispose();
     },

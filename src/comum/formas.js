@@ -1,9 +1,50 @@
 // Peças que o cenário e os personagens repetem.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // emissive clareia a frente, que recebe pouco sol.
 export const material = (cor, brilho = 0.18) =>
   new THREE.MeshLambertMaterial({ color: cor, emissive: new THREE.Color(cor).multiplyScalar(brilho) });
+
+// A mesma tinta de material(), com a cor em cada ponto: peças de cores diferentes viram um desenho só.
+let tinta = null;
+function materialPintado() {
+  if (tinta) return tinta;
+  tinta = new THREE.MeshLambertMaterial({ vertexColors: true });
+  tinta.onBeforeCompile = (programa) => {
+    programa.fragmentShader = programa.fragmentShader
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vColor.rgb * 0.18;');
+  };
+  return tinta;
+}
+
+// Junta numa malha só tudo o que está parado dentro de "pai". Não entra em "vivos": articulações e peças que se mexem.
+export function achatar(pai, vivos = new Set()) {
+  const geometrias = [];
+  const usadas = [];
+  (function olhar(grupo, matriz) {
+    for (const f of grupo.children) {
+      if (vivos.has(f)) continue;
+      f.updateMatrix();
+      const m = new THREE.Matrix4().multiplyMatrices(matriz, f.matrix);
+      if (f.isMesh && f.material.isMeshLambertMaterial && !f.material.vertexColors) {
+        const g = f.geometry.clone().applyMatrix4(m);
+        const cores = new Float32Array(g.attributes.position.count * 3);
+        for (let i = 0; i < cores.length; i += 3) f.material.color.toArray(cores, i);
+        geometrias.push(g.setAttribute('color', new THREE.BufferAttribute(cores, 3)));
+        usadas.push(f);
+      }
+      olhar(f, m);
+    }
+  })(pai, new THREE.Matrix4());
+  if (!geometrias.length) return;
+  for (const f of usadas) f.removeFromParent();
+  const malha = new THREE.Mesh(mergeGeometries(geometrias), materialPintado());
+  for (const g of geometrias) g.dispose();
+  malha.receiveShadow = true; // não faz sombra: ela só é desenhada uma vez
+  malha.userData.propria = true; // a geometria é só deste corpo: descartar junto
+  pai.add(malha);
+}
 
 // Malha com sombras, já posicionada dentro de "pai".
 export function malha(pai, geometria, mat, x = 0, y = 0, z = 0) {

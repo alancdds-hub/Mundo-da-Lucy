@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { criarBoneco } from './boneco.js';
 import { criarAcessorio } from './acessorios.js';
+import { achatar } from '../comum/formas.js';
 
 // Cabeça de modelo .vrm comum, para a ficha que não traz "ajusteDoModelo". Em metros.
 const AJUSTE = { raioCabeca: 0.115, centroCabeca: [0, 0.07, 0.01] };
@@ -50,4 +51,5 @@ export function vestir(corpo, ficha, tipoDeCorpo = 'boneco') {
     peca.scale.setScalar(escala);
     onde.add(peca);
   }
+  for (const apoio of Object.values(corpo.apoios)) if (apoio) achatar(apoio);
 }
