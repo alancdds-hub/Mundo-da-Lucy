@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P5.4 — Muse por conector (MCP)
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: 5b55d2034fbee024843aa3d604819df05c553fba
+ARQUIVOS: servidor/src/mcp.js, testes/ponte.mjs, docs/COMO-A-MUSE-ENTRA.md, src/config.js
 
 Etapa atual: **5 — Outros Muses e outros visitantes** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
