@@ -33,6 +33,7 @@
 | src/jogador/controles.js | Andar e olhar (teclado, mouse, toque) |
 | src/jogador/colisao.js | Impedir atravessar objetos |
 | src/personagens/marcador.js | Marcador com nome, no lugar do modelo 3D |
+| src/personagens/boneco.js | Corpo feito em código, com as animações (contrato "Corpo") |
 | testes/fumaca.mjs | Abre a página sem tela em três tamanhos e confere erros e orçamento |
 | testes/colisao.test.js | Teste da colisão |
 | testes/package.json (e lock) | Dependências só dos testes |

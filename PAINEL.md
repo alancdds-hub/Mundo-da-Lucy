@@ -3,20 +3,20 @@
 **Atualizado:** 24/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P2.4 — Boneco feito em código
+ESTADO: LIVRE
+PARTE: P2.5 — Terceira pessoa
 ESFORCO: Alto
-BASE: 392b08e
-ARQUIVOS: src/personagens/boneco.js, src/main.js, src/config.js
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **2 — Lucy 3D** ([fila](FILA.md))
 
 ## Próximo passo exato
-Fazer a P2.4 seguindo [docs/obra/P2.4.md](docs/obra/P2.4.md).
+Fazer a P2.5 seguindo [docs/obra/P2.5.md](docs/obra/P2.5.md). O boneco de conferência em `src/main.js` (em 1.2, 5) sai quando o visitante e a Lucy tiverem o lugar certo (P2.5 e P2.6).
 
 ## Última sessão
-- **P2.3 — Sombra congelada, abertura mais leve e avisos certos:** sombra desenhada uma vez (e de novo se o celular derrubar e devolver o 3D); marcador com sombra redonda; `three.module.min.js`; dois avisos de erro separados; `src/config.js`; `?fps` mostra versão e desenhos; `?teste` expõe `window.__mundo`.
-- Testado: `npm run teste` passou (5 de colisão; 63 desenhos, eram 116). Imagens antes/depois, sombra redonda de perto, os dois avisos com erro posto de propósito, caixa do `?fps` e 3D perdido e devolvido.
+- **P2.4 — Boneco feito em código:** `src/personagens/boneco.js`, no contrato "Corpo" (pisca, respira, olha, anda, fala, acena). Um boneco parado em `(1.2, 5)` para conferir; o marcador da Lucy continua.
+- Testado: `npm run teste` passou (80 desenhos, eram 63; 53 mil triângulos). Imagens de frente, três quartos, lado, costas, acenando, andando e falando. Em código: pés no chão, cabeça vira para o alvo, piscada de 0,12 s, nomes desconhecidos sem erro, `descartar` tira da cena.
 - Falta o teste no celular de verdade.
 
 ## Pendências do Alan
@@ -24,7 +24,7 @@ Nada disto para a fila.
 
 | O que | Para quê |
 |---|---|
-| Abrir no celular `https://alancdds-hub.github.io/Mundo-da-Lucy/?fps`, em pé e deitado: anda, olha, não atravessa nada, quantos fps (a caixa deve mostrar P2.3) | fechar a P1.6 |
+| Abrir no celular `https://alancdds-hub.github.io/Mundo-da-Lucy/?fps`, em pé e deitado: anda, olha, não atravessa nada, quantos fps (a caixa deve mostrar P2.4) | fechar a P1.6 |
 | Fazer ou conseguir o modelo da Lucy: [guia](docs/GUIA-MODELO-LUCY.md) | P2.10 |
 | Conferir as decisões da revisão (terceira pessoa, falas fixas antes da IA, pátio e poste): [seção 5](docs/REVISAO-OPUS.md#5-decisões-desta-revisão) | mudar antes da P2.5, se quiser |
 | Responder às quatro perguntas da [seção 10](docs/REVISAO-OPUS.md#10-próximas-consultas): Lucy do aplicativo, quem conversa, custo por mês, Aiko | consulta do meio (P3.7) |

@@ -135,3 +135,4 @@ Revisar tudo: desempenho no celular, segurança do servidor, código sem uso, te
 ### Perguntas para o Opus
 Quem constrói escreve aqui, uma linha por dúvida: `- [P?.?] pergunta — o que foi feito enquanto isso`.
 - [P2.3] a ficha manda pôr a velocidade em `config.js`, mas não lista `controles.js` — troquei nele só a constante pelo `import`.
+- [P2.4] a ficha manda o braço direito para `rotation.z = 2.5` ao acenar, mas com a frente em `+z` o braço direito é o de `x` negativo, e `+2.5` atravessaria a cabeça — usei o braço direito com o sinal invertido (`-2.5`).
