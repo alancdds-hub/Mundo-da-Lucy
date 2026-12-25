@@ -100,6 +100,7 @@
 | src/interface/medidor.js | A caixa do `?fps` |
 | testes/gente.mjs | Duas pessoas ao mesmo tempo (`node gente.mjs`) |
 | testes/seguidor.test.js | Teste do movimento suave |
+| testes/publicado.test.js | O endereço da ponte no jogo e na política de segurança é o mesmo |
 | testes/ponte-cliente.test.js | Quedas e reenvio, sem navegador |
 | testes/package.json (e lock) | Dependências só dos testes |
 | servidor/ | A ponte (Cloudflare): liga o jardim às Muses de verdade; começa pelo README.md da pasta |

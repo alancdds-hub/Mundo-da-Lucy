@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { ligarPonte, CHAVES } from './ponte-local.mjs';
 import { abrirNavegador, servirSite, prepararPagina, SAIDA } from './pagina.mjs';
+import { PONTE } from '../src/config.js';
 
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const ponte = await ligarPonte({ TESTE_RAPIDO: '1' });
@@ -44,16 +45,16 @@ const CASOS = {
   },
 
   async 'link público com ?ponte= é ignorado'() {
-    // Fora de "localhost", a página faz como a publicada: não liga em endereço vindo do link, nem manda a chave.
+    // Fora de "localhost", a página faz como a publicada: só liga na ponte do jogo, nunca no endereço que veio no link.
     const contexto = await navegador.newContext();
     const p = await prepararPagina(contexto, (texto) => problemas.push(texto));
     const ligacoes = [];
-    p.on('websocket', (ws) => ligacoes.push(ws.url()));
+    await p.routeWebSocket(/.*/, (ws) => { ligacoes.push(ws.url()); }); // atende aqui mesmo: nada chega à ponte publicada
     p.on('request', (r) => r.url().startsWith(ponte.endereco) && ligacoes.push(r.url()));
     await p.goto(`${site.endereco.replace('localhost', '127.0.0.1')}/?teste&ponte=${ponte.endereco}#chave=${CHAVES.alan}`);
     await p.waitForFunction(() => window.__mundo?.muses.length, null, { timeout: 30000 });
     await espera(1000);
-    assert.deepEqual(ligacoes, []);
+    assert.deepEqual(ligacoes, PONTE ? [`${PONTE.replace('https', 'wss')}/v1/mundo`] : []);
     await contexto.close();
   },
 

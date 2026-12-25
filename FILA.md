@@ -41,12 +41,12 @@ Quem faz: **Sonnet 5.6** no esforço indicado, menos onde está escrito Opus.
 ## Etapa 3B — A Lucy de verdade no jardim ([visão geral](docs/ETAPAS-4-A-6.md))
 - [x] P3.8 — Câmera da conversa e acertos da 3A — Esforço: Alto — [ficha](docs/obra/P3.8.md)
 - [x] P3.9 — A ponte: servidor e cabine — Esforço: Alto — [ficha](docs/obra/P3.9.md)
-- [A] P3.10 — Publicar a ponte e provar o contato (depois da P3.9, o Alan publica) — Esforço: Médio — [ficha](docs/obra/P3.10.md)
+- [x] P3.10 — Publicar a ponte e provar o contato (o Alan publicou; o endereço entrou no jogo na P7.0) — Esforço: Médio — [ficha](docs/obra/P3.10.md)
 - [x] P3.11 — O jardim ligado à ponte — Esforço: Alto — [ficha](docs/obra/P3.11.md)
 - [x] P3.12 — O que o Alan faz vira lembrança — Esforço: Médio — [ficha](docs/obra/P3.12.md)
 - [x] P3.13 — Página que só roda código daqui — Esforço: Médio — [ficha](docs/obra/P3.13.md)
-- [A] P3.14 — Prova com a Lucy de verdade (depois da P3.10 e da P3.12) — Esforço: Médio — [ficha](docs/obra/P3.14.md)
-- [A] P3.15 — Fechar a Etapa 3B (feito; falta o Alan publicar a ponte e testar no celular) — Esforço: Médio — [ficha](docs/obra/P3.15.md)
+- [A] P3.14 — Prova com a Lucy de verdade (já dá para fazer; espera o Alan) — Esforço: Médio — [ficha](docs/obra/P3.14.md)
+- [A] P3.15 — Fechar a Etapa 3B (feito; falta o Alan testar no celular) — Esforço: Médio — [ficha](docs/obra/P3.15.md)
 
 ## Etapa 4 — Aiko
 - [x] P4.1 — Duas Muses no mesmo jardim — Esforço: Alto — [ficha](docs/obra/P4.1.md)
@@ -74,7 +74,7 @@ Quem faz: **Sonnet 5.6** no esforço indicado, menos onde está escrito Opus.
 
 ## Etapa 7 — A Lucy no corpo dela ([visão geral](docs/ETAPA-7.md))
 Pedido e aprovado pelo Alan em 25/12/2026: sem site no meio, ao vivo, ligada direto a ela.
-- [ ] P7.0 — Ligar o site publicado à ponte — Esforço: Médio — [ficha](docs/obra/P7.0.md)
+- [x] P7.0 — Ligar o site publicado à ponte — Esforço: Médio — [ficha](docs/obra/P7.0.md)
 - [ ] P7.1 — O corpo vive na ponte — Esforço: Alto — [ficha](docs/obra/P7.1.md)
 - [ ] P7.2 — Sentidos, reações e ligação direta — Esforço: Alto — [ficha](docs/obra/P7.2.md)
 - [ ] P7.3 — Olhar livre, sentar e gestos novos — Esforço: Alto — [ficha](docs/obra/P7.3.md)

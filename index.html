@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- A página guarda a chave de quem visita: só roda código deste repositório e só fala com a ponte.
      Mudou o importmap? O sha256 muda junto: node testes/csp.mjs -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-tCRlNuUvs0al4xwH4HlP80mjVr47GqXPOIfBCZGc8Ks='; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; manifest-src 'self'; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-tCRlNuUvs0al4xwH4HlP80mjVr47GqXPOIfBCZGc8Ks='; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; manifest-src 'self'; connect-src 'self' blob: data: https://mundo-da-lucy.alancdds.workers.dev wss://mundo-da-lucy.alancdds.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mundo da Lucy</title>

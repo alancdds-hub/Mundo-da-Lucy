@@ -1,13 +1,14 @@
 // Números que o Alan pode querer mudar.
 
 // Aparece na caixa do ?fps. Toda parte que muda o jogo atualiza.
-export const VERSAO = 'P6.8';
+export const VERSAO = 'P7.0';
 
 export const VELOCIDADE = 3; // metros por segundo (visitante)
 export const VELOCIDADE_DO_MUSE = 1.6; // passo de passeio
 
 // Endereço da ponte (servidor/), onde as Muses de verdade se ligam. null: falas fixas, como antes.
-export const PONTE = null;
+// Mudou aqui: mudar também o connect-src do index.html (testes/publicado.test.js confere).
+export const PONTE = 'https://mundo-da-lucy.alancdds.workers.dev';
 
 // Aparência de quem visita (corpo feito em código).
 export const VISITANTE = {
