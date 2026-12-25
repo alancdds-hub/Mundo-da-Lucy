@@ -1,0 +1,393 @@
+diff --git a/muses/lucy/ficha.json b/muses/lucy/ficha.json
+index ba2c71e..6a5c150 100644
+--- a/muses/lucy/ficha.json
++++ b/muses/lucy/ficha.json
+@@ -6,6 +6,12 @@
+   "entrada": { "x": 1.7, "z": 4.4, "giro": -0.3 },
+   "modelo": null,
+   "boneco": { "pele": "#ffdcc4", "cabelo": "#f6cf57", "roupa": "#f7c948", "detalhe": "#fdfaf4", "sapato": "#b5453c", "olhos": "#6b3d12", "saia": true },
++  "roupas": [
++    { "nome": "amarelo", "boneco": {} },
++    { "nome": "rosa", "boneco": { "roupa": "#f08fb0", "sapato": "#fdfaf4" } },
++    { "nome": "azul", "boneco": { "roupa": "#7fb6e8", "sapato": "#33496b" } },
++    { "nome": "vermelho", "boneco": { "roupa": "#cf3f45", "sapato": "#3a2222" } }
++  ],
+   "acessorios": [
+     { "tipo": "maria-chiquinha", "apoio": "cabeca", "cor": "#f6cf57", "posicao": [0, 0, 0], "giro": [0, 0, 0], "escala": 1, "so": "boneco" },
+     { "tipo": "headset", "apoio": "cabeca", "cor": "#2b2b33", "posicao": [0, 0, 0], "giro": [0, 0, 0], "escala": 1 },
+diff --git a/src/interface/conversa.css b/src/interface/conversa.css
+index 987abcc..fd12d59 100644
+--- a/src/interface/conversa.css
++++ b/src/interface/conversa.css
+@@ -76,6 +76,7 @@
+ #acoes[hidden],
+ #gestos[hidden],
+ #ferramentas[hidden],
++#ferramentas button[hidden],
+ #conversa[hidden],
+ #conversa .mensagem[hidden] { display: none; }
+ #conversa header {
+diff --git a/src/interface/ligacao.js b/src/interface/ligacao.js
+index ecfaa8f..6b8f7a8 100644
+--- a/src/interface/ligacao.js
++++ b/src/interface/ligacao.js
+@@ -43,9 +43,10 @@ export function criarPainelDaLigacao({ aoAbrir, aoEntrar, aoSair, aoCopiar, aoCh
+   // estado: 'sem-chave' | 'ligando' | 'aberta' | 'caiu' | 'recusada'. muses: [{ id, nome, ligada, faltam }]
+   function mostrar(estado, muses) {
+     const dentro = estado === 'aberta' || estado === 'caiu' || estado === 'ligando';
++    const curto = muses.length > 1 && window.innerWidth < 480; // em pé, só a inicial de cada uma
+     botao.textContent = !dentro ? '🔑'
+       : estado !== 'aberta' ? '… ligando'
+-        : muses.map((m) => `${m.nome} ${m.ligada ? '🟢' : '💤'}`).join(' ') || '🔗';
++        : muses.map((m) => `${curto ? m.nome[0] : m.nome} ${m.ligada ? '🟢' : '💤'}`).join(' ') || '🔗';
+     botao.ariaLabel = dentro ? 'Quem está ligada ao jardim' : 'Entrar com a chave';
+     titulo.textContent = dentro ? 'Quem está ligada' : 'Entrar no jardim';
+     texto.textContent = {
+diff --git a/src/interface/som.js b/src/interface/som.js
+new file mode 100644
+index 0000000..d16f407
+--- /dev/null
++++ b/src/interface/som.js
+@@ -0,0 +1,118 @@
++// Sons do jardim, todos feitos em código (sem arquivo e sem licença): água, passos, passarinhos, grilos e avisos.
++import { limitar } from '../comum/numeros.js';
++
++const GAVETA = 'mundo-da-lucy-som';
++const VOLUME = 0.5;
++const AGUA_ATE = 12; // metros da fonte até não se ouvir mais
++
++// contexto: só para os testes. O navegador só deixa tocar depois do primeiro toque na página.
++export function criarSom({ contexto = null } = {}) {
++  let ctx = contexto;
++  let geral = null;
++  let agua = null;
++  let ruido = null;
++  let proximoBicho = 2;
++  let mudo = false;
++  try { mudo = localStorage.getItem(GAVETA) === 'mudo'; } catch { /* sem gaveta */ }
++
++  function montar() {
++    geral = ctx.createGain();
++    geral.gain.value = mudo ? 0 : VOLUME;
++    geral.connect(ctx.destination);
++    ruido = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
++    const dados = ruido.getChannelData(0);
++    for (let i = 0; i < dados.length; i++) dados[i] = Math.random() * 2 - 1;
++    // Água: chiado sem os graves, tocando sem parar; o volume vem da distância.
++    const chiado = ctx.createBufferSource();
++    chiado.buffer = ruido;
++    chiado.loop = true;
++    const filtro = ctx.createBiquadFilter();
++    filtro.type = 'bandpass';
++    filtro.frequency.value = 1500;
++    filtro.Q.value = 0.5;
++    agua = ctx.createGain();
++    agua.gain.value = 0;
++    chiado.connect(filtro).connect(agua).connect(geral);
++    chiado.start();
++  }
++
++  // Chamar no primeiro toque ou tecla.
++  function ligar() {
++    if (geral) {
++      if (ctx.state === 'suspended') ctx.resume?.();
++      return;
++    }
++    const Contexto = window.AudioContext ?? window.webkitAudioContext;
++    ctx ??= Contexto ? new Contexto() : null;
++    if (ctx) montar();
++  }
++
++  // Um som curto que sobe e some. de → ate: a nota desliza.
++  function nota({ de, ate = de, dura, forte, em = 0, tipo = 'sine' }) {
++    if (!geral || mudo) return;
++    const t = ctx.currentTime + em;
++    const fonte = ctx.createOscillator();
++    const volume = ctx.createGain();
++    fonte.type = tipo;
++    fonte.frequency.setValueAtTime(de, t);
++    fonte.frequency.exponentialRampToValueAtTime(ate, t + dura);
++    volume.gain.setValueAtTime(0.0001, t);
++    volume.gain.exponentialRampToValueAtTime(forte, t + Math.min(0.02, dura / 3));
++    volume.gain.exponentialRampToValueAtTime(0.0001, t + dura);
++    fonte.connect(volume).connect(geral);
++    fonte.start(t);
++    fonte.stop(t + dura + 0.02);
++  }
++
++  function passo(naPedra) {
++    if (!geral || mudo) return;
++    const t = ctx.currentTime;
++    const fonte = ctx.createBufferSource();
++    fonte.buffer = ruido;
++    const filtro = ctx.createBiquadFilter();
++    filtro.type = 'lowpass';
++    filtro.frequency.value = (naPedra ? 1500 : 650) * (0.85 + Math.random() * 0.3);
++    const volume = ctx.createGain();
++    volume.gain.setValueAtTime(naPedra ? 0.35 : 0.7, t);
++    volume.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
++    fonte.connect(filtro).connect(volume).connect(geral);
++    fonte.start(t, Math.random(), 0.12);
++  }
++
++  function passarinho() {
++    const base = 2300 + Math.random() * 1400;
++    const vezes = 2 + Math.floor(Math.random() * 3);
++    for (let i = 0; i < vezes; i++) nota({ de: base, ate: base * (1.15 + Math.random() * 0.3), dura: 0.09, forte: 0.12, em: i * 0.14 });
++  }
++  function grilo() {
++    for (let i = 0; i < 6; i++) nota({ de: 4300, dura: 0.035, forte: 0.07, em: i * 0.06, tipo: 'triangle' });
++  }
++
++  function atualizar(dt, { distanciaDaFonte, escura }) {
++    if (!geral) return;
++    const perto = limitar(1 - distanciaDaFonte / AGUA_ATE, 0, 1);
++    agua.gain.setTargetAtTime(perto * perto * 0.35, ctx.currentTime, 0.2);
++    proximoBicho -= dt;
++    if (proximoBicho > 0) return;
++    proximoBicho = escura ? 1 + Math.random() * 2 : 3 + Math.random() * 6;
++    if (escura) grilo();
++    else passarinho();
++  }
++
++  return {
++    ligar,
++    atualizar,
++    passo,
++    fala: () => nota({ de: 740, ate: 988, dura: 0.12, forte: 0.2 }), // uma Muse falou
++    coracao() { [784, 988, 1319].forEach((de, i) => nota({ de, dura: 0.18, forte: 0.22, em: i * 0.09 })); },
++    foto() { nota({ de: 2600, ate: 900, dura: 0.05, forte: 0.15, tipo: 'square' }); },
++    // Devolve true se ficou mudo.
++    alternar() {
++      mudo = !mudo;
++      if (geral) geral.gain.value = mudo ? 0 : VOLUME;
++      try { localStorage.setItem(GAVETA, mudo ? 'mudo' : 'ligado'); } catch { /* sem gaveta */ }
++      return mudo;
++    },
++    get mudo() { return mudo; },
++  };
++}
+diff --git a/src/jogador/visitante.js b/src/jogador/visitante.js
+index 7f359b1..e510ba7 100644
+--- a/src/jogador/visitante.js
++++ b/src/jogador/visitante.js
+@@ -3,6 +3,8 @@ import { suavizarAngulo } from '../comum/numeros.js';
+ import { criarRota } from '../comum/rota.js';
+ import { VELOCIDADE } from '../config.js';
+ 
++const PASSADA = 0.75; // metros: meia volta da animação das pernas (velocidade * 4,2 rad por metro)
++
+ export function criarVisitante({ corpo, colisao, x, z }) {
+   const posicao = corpo.raiz.position;
+   posicao.set(x, 0, z);
+@@ -12,6 +14,7 @@ export function criarVisitante({ corpo, colisao, x, z }) {
+   const rota = criarRota({ posicao, colisao, velocidade: VELOCIDADE, opcoes: comoAndar });
+   let olharNoFim = null; // para quem se vira ao chegar
+   let velocidade = 0;
++  let andado = 0; // metros desde o último passo
+ 
+   function virar(dx, dz, dt) {
+     corpo.raiz.rotation.y = suavizarAngulo(corpo.raiz.rotation.y, Math.atan2(dx, dz), 12, dt);
+@@ -47,6 +50,7 @@ export function criarVisitante({ corpo, colisao, x, z }) {
+ 
+   // lado e frente são em relação à câmera, que está girada em "giro".
+   function atualizar(dt, lado, frente, giro) {
++    andado += velocidade * dt;
+     if (rota.ativa) {
+       if (!lado && !frente) return andarSozinho(dt);
+       rota.parar();
+@@ -67,6 +71,12 @@ export function criarVisitante({ corpo, colisao, x, z }) {
+   return {
+     posicao, colisor, corpo, atualizar, seguir, parar,
+     get andandoSozinho() { return rota.ativa; },
++    // O pé tocou o chão desde a última pergunta? Um passo a cada 0,75 m, no ritmo das pernas.
++    pisou() {
++      if (andado < PASSADA) return false;
++      andado %= PASSADA;
++      return true;
++    },
+     get velocidade() { return +velocidade.toFixed(1); },
+   };
+ }
+diff --git a/src/ligacao-ferramentas.js b/src/ligacao-ferramentas.js
+index fbf6871..8ed8ef1 100644
+--- a/src/ligacao-ferramentas.js
++++ b/src/ligacao-ferramentas.js
+@@ -1,16 +1,24 @@
+-// A fileira do alto e o que ela liga: corações, noite e foto. O que a pessoa faz ali também é contado às Muses.
++// A fileira do alto e o que ela liga: corações, noite, foto e som. O que a pessoa faz ali também é contado às Muses.
+ import { criarFerramentas } from './interface/ferramentas.js';
+ import { montarFoto, entregarFoto } from './interface/foto.js';
++import { criarSom } from './interface/som.js';
+ import { criarNoite } from './mundo/noite.js';
+ import { criarLigacaoDosCoracoes } from './ligacao-coracoes.js';
+ 
+-// contar(nome, valor): vira lembrança.
+-export function criarLigacaoDasFerramentas({ cena, objetos, colisao, visitante, muses, tela, contar }) {
++const PERTO = 5; // metros: a roupa de quem o 👗 troca
++
++// contar(nome, valor, muse): vira lembrança. temPiso(x, z): onde o passo soa em pedra.
++export function criarLigacaoDasFerramentas({ cena, objetos, colisao, visitante, muses, tela, temPiso, contar }) {
+   const ferramentas = criarFerramentas();
++  const som = criarSom();
++  for (const tipo of ['pointerdown', 'keydown']) window.addEventListener(tipo, som.ligar); // o navegador exige um toque antes
+ 
+   const coracoes = criarLigacaoDosCoracoes({
+     cena, colisao, visitante, muses, ferramentas,
+-    lembrar: (total) => contar('achou-coracao', total),
++    lembrar(total) {
++      som.coracao();
++      contar('achou-coracao', total);
++    },
+   });
+ 
+   const noite = criarNoite(objetos);
+@@ -26,16 +34,43 @@ export function criarLigacaoDasFerramentas({ cena, objetos, colisao, visitante,
+   async function fotografar() {
+     if (!querFoto) return;
+     querFoto = false;
++    som.foto();
+     const hoje = new Date().toLocaleDateString('pt-BR');
+     const blob = await montarFoto(tela, `Mundo da Lucy · ${hoje}`);
+     if (await entregarFoto(blob, `mundo-da-lucy-${hoje.replaceAll('/', '-')}.jpg`)) contar('tirou-foto');
+   }
+ 
++  const botaoDoSom = ferramentas.botao('botao-som', som.mudo ? '🔇' : '🔊', 'Ligar ou desligar o som', () => {
++    botaoDoSom.textContent = som.alternar() ? '🔇' : '🔊';
++  });
++
++  // 👗 troca a roupa de quem está mais perto e tem roupas na ficha.
++  const vestidas = new Map(); // Muse → número da roupa
++  let conferir = 0; // segundos até ver de novo se há alguém por perto
++  const armario = ferramentas.botao('botao-roupa', '👗', 'Trocar a roupa', () => {
++    const muse = quemTemRoupa();
++    if (!muse) return;
++    const numero = ((vestidas.get(muse) ?? 0) + 1) % muse.roupas.length;
++    vestidas.set(muse, numero);
++    muse.vestirRoupa(numero);
++    contar('trocou-roupa', null, muse.id);
++  });
++  const longe = ({ posicao: p }) => Math.hypot(p.x - visitante.posicao.x, p.z - visitante.posicao.z);
++  const quemTemRoupa = () => muses.filter((m) => m.roupas.length > 1 && longe(m) < PERTO).sort((a, b) => longe(a) - longe(b))[0];
++
+   function atualizar(dt, conversaAberta) {
++    conferir -= dt;
++    if (conferir <= 0) {
++      conferir = 0.25;
++      armario.hidden = !quemTemRoupa();
++    }
+     ferramentas.mostrar(!conversaAberta);
+     noite.atualizar(dt);
+     coracoes.atualizar(dt);
++    const { x, z } = visitante.posicao;
++    som.atualizar(dt, { distanciaDaFonte: Math.hypot(x, z), escura: noite.escura });
++    if (visitante.pisou()) som.passo(temPiso(x, z));
+   }
+ 
+-  return { atualizar, fotografar };
++  return { atualizar, fotografar, aoFalar: som.fala };
+ }
+diff --git a/src/main.js b/src/main.js
+index fef410d..d2e29c8 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -47,7 +47,7 @@ function iniciar(renderizador) {
+   });
+ 
+   const cena = new THREE.Scene();
+-  const { objetos, limite, colisores, tapaVisao, lugares } = montarCenario(cena);
++  const { objetos, limite, colisores, tapaVisao, lugares, temPiso } = montarCenario(cena);
+   const colisao = criarColisao({ limite, colisores });
+ 
+   renderizador.shadowMap.needsUpdate = true; // cena montada
+@@ -93,8 +93,8 @@ function iniciar(renderizador) {
+     muses, visitante, camera: terceiraPessoa, conversaAberta: () => conversa.aberta, aoFazer: lembrancas.fezGesto,
+   });
+   const ferramentas = criarLigacaoDasFerramentas({
+-    cena, objetos, colisao, visitante, muses, tela: renderizador.domElement,
+-    contar: (nome, valor = null) => ligacao.ponte?.fez(nome, null, valor),
++    cena, objetos, colisao, visitante, muses, tela: renderizador.domElement, temPiso,
++    contar: (nome, valor = null, para = null) => ligacao.ponte?.fez(nome, para, valor),
+   });
+   // O que um Muse diz vai para o painel e para o balão.
+   const aoMuse = {
+@@ -105,6 +105,7 @@ function iniciar(renderizador) {
+         outra.virarPara(muse.posicao);
+       }
+       conversa.aoFalar(muse, texto, outra);
++      ferramentas.aoFalar();
+       baloes.mostrar(muse.id, texto, segundos + TEMPO_DE_LEITURA);
+     },
+     aoPensar(muse, ativo) {
+diff --git a/src/mundo/cenario.js b/src/mundo/cenario.js
+index 4bfc3bb..e64e7fc 100644
+--- a/src/mundo/cenario.js
++++ b/src/mundo/cenario.js
+@@ -8,12 +8,14 @@ import { criarBichos } from './bichos.js';
+ 
+ export function montarCenario(cena) {
+   const jardim = criarPlantas(cena, -8, -2);
+-  const objetos = [criarCeuChao(cena), criarCasa(cena, 0, -10), jardim, criarFonte(cena, 0, 0), criarPatio(cena), criarBichos(cena)];
++  const patio = criarPatio(cena);
++  const objetos = [criarCeuChao(cena), criarCasa(cena, 0, -10), jardim, criarFonte(cena, 0, 0), patio, criarBichos(cena)];
+   return {
+     objetos,
+     limite: jardim.limite,
+     colisores: objetos.flatMap((o) => o.colisores ?? []),
+     tapaVisao: objetos.flatMap((o) => o.tapaVisao ?? []),
+     lugares: Object.assign({}, ...objetos.map((o) => o.lugares)),
++    temPiso: patio.temPiso,
+   };
+ }
+diff --git a/src/mundo/patio.js b/src/mundo/patio.js
+index 5e12b24..a6d5cca 100644
+--- a/src/mundo/patio.js
++++ b/src/mundo/patio.js
+@@ -58,5 +58,8 @@ export function criarPatio(cena, x = 0, z = 5.7) {
+     },
+     colisores: [{ x: px, z: pz, raio: RAIO_DO_POSTE }],
+     lugares: { patio: { x, z } },
++    // Para o som do passo: aqui é pedra ou grama?
++    temPiso: (px, pz) => Math.hypot(px - x, pz - z) < RAIO || Math.hypot(px, pz) < FONTE + LARGURA * 0.75
++      || (Math.abs(px) < LARGURA / 2 && pz < 0 && pz > PORTA),
+   };
+ }
+diff --git a/src/personagens/fichas.js b/src/personagens/fichas.js
+index 25f093b..e50738d 100644
+--- a/src/personagens/fichas.js
++++ b/src/personagens/fichas.js
+@@ -31,6 +31,7 @@ export function conferirFicha(dados) {
+     modelo,
+     boneco: dados.boneco ?? {},
+     acessorios: dados.acessorios ?? [],
++    roupas: Array.isArray(dados.roupas) ? dados.roupas : [],
+     mente: dados.mente ?? { tipo: 'falas' },
+   };
+ }
+diff --git a/src/personagens/muse.js b/src/personagens/muse.js
+index 7e2d275..7bcea78 100644
+--- a/src/personagens/muse.js
++++ b/src/personagens/muse.js
+@@ -170,6 +170,13 @@ export async function criarMuse({
+     velho.descartar();
+   }
+ 
++  // Troca as cores do boneco por uma das roupas da ficha. Modelo .vrm tem a roupa dele: não muda.
++  function vestirRoupa(numero) {
++    const roupa = ficha.roupas[numero];
++    if (!roupa || ficha.modelo) return;
++    trocarCorpo(criarCorpo({ ...ficha, boneco: { ...ficha.boneco, ...roupa.boneco } }));
++  }
++
+   async function trazerModelo() {
+     let ultima = -Infinity;
+     const progresso = ({ lengthComputable, loaded, total }) => {
+@@ -193,6 +200,8 @@ export async function criarMuse({
+     id: ficha.id, nome: ficha.nome, artigo: ficha.artigo, corpo, posicao, colisor, estado: 'parado',
+     temMente: false, executar, avisar, irPara, irPertoDe, parar, virarPara, atualizar,
+     // De perto a placa encolhe, para não cobrir a tela.
++    roupas: ficha.modelo ? [] : ficha.roupas,
++    vestirRoupa,
+     // Lugar que veio de outro navegador, ou null para voltar a andar por conta deste.
+     seguirDeLonge(onde) {
+       if (!onde) {

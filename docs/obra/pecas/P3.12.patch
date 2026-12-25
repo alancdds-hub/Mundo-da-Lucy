@@ -1,0 +1,231 @@
+diff --git a/src/ligacao-gestos.js b/src/ligacao-gestos.js
+index 0612ee2..0b4736c 100644
+--- a/src/ligacao-gestos.js
++++ b/src/ligacao-gestos.js
+@@ -9,7 +9,8 @@ const TECLAS = {
+   Numpad1: 'acenar', Numpad2: 'dancar', Numpad3: 'pular',
+ };
+ 
+-export function criarLigacaoDosGestos({ muses, visitante, camera, conversaAberta }) {
++// aoFazer(gesto, muse): o visitante fez um gesto; muse é quem está por perto, ou null.
++export function criarLigacaoDosGestos({ muses, visitante, camera, conversaAberta, aoFazer = () => {} }) {
+   let quem = null; // o Muse que vai responder
+   let gesto = null;
+   let falta = 0;
+@@ -23,6 +24,7 @@ export function criarLigacaoDosGestos({ muses, visitante, camera, conversaAberta
+     for (const muse of muses) if (distancia(muse) < (quem ? distancia(quem) : PERTO)) quem = muse;
+     gesto = nome;
+     falta = ESPERA;
++    aoFazer(nome, quem);
+   }
+ 
+   const botoes = criarBotoesDeGesto({
+diff --git a/src/ligacao-lembrancas.js b/src/ligacao-lembrancas.js
+new file mode 100644
+index 0000000..9cf9b21
+--- /dev/null
++++ b/src/ligacao-lembrancas.js
+@@ -0,0 +1,36 @@
++// O que a pessoa faz no jardim vira lembrança das Muses: gestos, chamados e onde ela ficou.
++// Só nomes prontos vão para a ponte; as frases são escritas lá (servidor/src/diario.js).
++const GESTOS = { acenar: 'acenou', dancar: 'dancou', pular: 'pulou' };
++const LUGARES = { fonte: 'ficou-na-fonte', casa: 'ficou-na-casa', arvore: 'ficou-na-arvore', flores: 'ficou-nas-flores' };
++const PERTO = 3; // metros do lugar
++const FICOU = 20; // segundos parado ali para contar
++const DE_NOVO = 600; // segundos até o mesmo lugar contar outra vez
++
++// lugares: { fonte: { x, z }, … }, juntados do cenário. ponte pode ser null (visita sem chave).
++export function criarLembrancas({ ponte, visitante, lugares }) {
++  const contados = new Map(); // lugar → há quantos segundos foi contado
++  let onde = null;
++  let tempo = 0;
++
++  function atualizar(dt) {
++    if (!ponte) return;
++    for (const [lugar, ha] of contados) contados.set(lugar, ha + dt);
++    let achado = null;
++    for (const lugar of Object.keys(LUGARES)) {
++      const p = lugares[lugar];
++      if (p && Math.hypot(p.x - visitante.posicao.x, p.z - visitante.posicao.z) < PERTO) achado = lugar;
++    }
++    tempo = achado === onde ? tempo + dt : 0;
++    onde = achado;
++    if (!onde || tempo < FICOU || (contados.get(onde) ?? Infinity) < DE_NOVO) return;
++    contados.set(onde, 0);
++    ponte.fez(LUGARES[onde]);
++  }
++
++  return {
++    atualizar,
++    fezGesto: (nome, muse) => ponte?.fez(GESTOS[nome], muse?.id),
++    chamou: (muse) => ponte?.fez('chamou', muse.id),
++    foiAte: (muse) => ponte?.fez('foi-ate', muse.id),
++  };
++}
+diff --git a/src/ligacao-passeio.js b/src/ligacao-passeio.js
+index 4586447..7776000 100644
+--- a/src/ligacao-passeio.js
++++ b/src/ligacao-passeio.js
+@@ -6,7 +6,10 @@ import { lugarPerto } from './personagens/caminho.js';
+ const JA_ESTA_PERTO = 1.6; // metros: os botões não serviriam para nada
+ const FORA_DA_TELA = 100; // metros a mais na conta de quem não aparece
+ 
+-export function criarLigacaoDoPasseio({ muses, visitante, colisao, camera, conversaAberta }) {
++// aoChamar(muse) e aoIr(muse): o visitante chamou alguém ou foi até alguém.
++export function criarLigacaoDoPasseio({
++  muses, visitante, colisao, camera, conversaAberta, aoChamar = () => {}, aoIr = () => {},
++}) {
+   const visao = new THREE.Frustum();
+   const matriz = new THREE.Matrix4();
+   const meio = new THREE.Vector3();
+@@ -17,7 +20,9 @@ export function criarLigacaoDoPasseio({ muses, visitante, colisao, camera, conve
+   const botoes = criarBotoes({
+     aoChamar() {
+       visitante.parar(); // senão os dois andam e se desencontram
+-      alvo?.irPertoDe(visitante.posicao);
++      if (!alvo) return;
++      alvo.irPertoDe(visitante.posicao);
++      aoChamar(alvo);
+     },
+     aoIr() {
+       if (!alvo) return;
+@@ -27,6 +32,7 @@ export function criarLigacaoDoPasseio({ muses, visitante, colisao, camera, conve
+       if (!lugar) return;
+       alvo.virarPara(lugar.ponto); // já de frente para quem vem
+       visitante.seguir(lugar.rota, alvo.posicao);
++      aoIr(alvo);
+     },
+   });
+ 
+diff --git a/src/main.js b/src/main.js
+index c59172f..fc4979c 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -14,6 +14,7 @@ import { criarLigacaoDaConversa } from './ligacao-conversa.js';
+ import { criarLigacaoDoPasseio } from './ligacao-passeio.js';
+ import { criarLigacaoDosGestos } from './ligacao-gestos.js';
+ import { criarLigacaoDaPonte } from './ligacao-ponte.js';
++import { criarLembrancas } from './ligacao-lembrancas.js';
+ import { criarBaloes } from './interface/balao.js';
+ import { PONTE, VERSAO, VISITANTE } from './config.js';
+ 
+@@ -107,11 +108,14 @@ function iniciar(renderizador) {
+     muses, visitante, entrada, tela: renderizador.domElement, camera: terceiraPessoa, tapaVisao,
+   });
+   const baloes = criarBaloes();
++  const ligacao = criarLigacaoDaPonte({ endereco: enderecoDaPonte, muses, conversa });
++  const lugares = Object.assign({}, ...objetos.map((o) => o.lugares));
++  const lembrancas = criarLembrancas({ ponte: ligacao.ponte, visitante, lugares });
+   const passeio = criarLigacaoDoPasseio({
+-    muses, visitante, colisao, camera, conversaAberta: () => conversa.aberta,
++    muses, visitante, colisao, camera, conversaAberta: () => conversa.aberta, aoChamar: lembrancas.chamou, aoIr: lembrancas.foiAte,
+   });
+   const gestos = criarLigacaoDosGestos({
+-    muses, visitante, camera: terceiraPessoa, conversaAberta: () => conversa.aberta,
++    muses, visitante, camera: terceiraPessoa, conversaAberta: () => conversa.aberta, aoFazer: lembrancas.fezGesto,
+   });
+   // O que um Muse diz vai para o painel e para o balão.
+   const aoMuse = {
+@@ -124,7 +128,6 @@ function iniciar(renderizador) {
+       baloes.mostrar(muse.id, '…', ativo ? 120 : 0);
+     },
+   };
+-  const ligacao = criarLigacaoDaPonte({ endereco: enderecoDaPonte, muses, conversa });
+   if (parametros.has('teste')) window.__mundo = { renderizador, cena, camera, visitante, muses };
+   const relogio = new THREE.Clock();
+   let seguirRumo = true;
+@@ -144,6 +147,7 @@ function iniciar(renderizador) {
+     for (const muse of muses) muse.atualizar(dt, visitante);
+     conversa.atualizar(dt);
+     gestos.atualizar(dt);
++    lembrancas.atualizar(dt);
+     terceiraPessoa.atualizar(dt, visitante.posicao, tapaVisao);
+     visitante.corpo.raiz.visible = terceiraPessoa.mostraCorpo;
+     renderizador.render(cena, camera);
+@@ -154,7 +158,6 @@ function iniciar(renderizador) {
+   aviso.hidden = true;
+ 
+   // O jardim já está na tela; os Muses entram quando as fichas chegarem.
+-  const lugares = Object.assign({}, ...objetos.map((o) => o.lugares));
+   const comum = { ...aoMuse, colisao, lugares, ponte: ligacao.ponte, falasFixas: !enderecoDaPonte };
+   chamarMuses(cena, muses, comum, ligacao.mostrar);
+ }
+diff --git a/testes/lembrancas.test.js b/testes/lembrancas.test.js
+new file mode 100644
+index 0000000..b3be5a4
+--- /dev/null
++++ b/testes/lembrancas.test.js
+@@ -0,0 +1,48 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { criarLembrancas } from '../src/ligacao-lembrancas.js';
++import { acaoExiste } from '../servidor/src/diario.js';
++
++function montar() {
++  const feitos = [];
++  const visitante = { posicao: { x: 0, z: 9 } };
++  const lembrancas = criarLembrancas({
++    ponte: { fez: (...a) => feitos.push(a) }, visitante, lugares: { fonte: { x: 2, z: 2 }, casa: { x: 0, z: -6 } },
++  });
++  const passar = (segundos) => { for (let i = 0; i < segundos * 10; i++) lembrancas.atualizar(0.1); };
++  return { feitos, visitante, lembrancas, passar };
++}
++
++test('ficar num lugar conta uma vez, e de novo só depois de um tempo', () => {
++  const { feitos, visitante, passar } = montar();
++  passar(60);
++  assert.deepEqual(feitos, [], 'longe de tudo não conta');
++  Object.assign(visitante.posicao, { x: 2, z: 3 });
++  passar(10);
++  assert.deepEqual(feitos, [], 'passar rápido não conta');
++  passar(15);
++  assert.deepEqual(feitos, [['ficou-na-fonte']]);
++  passar(300);
++  assert.equal(feitos.length, 1);
++  passar(600);
++  assert.equal(feitos.length, 2);
++});
++
++test('todo nome que o jardim manda existe no diário da ponte', () => {
++  const { feitos, visitante, lembrancas, passar } = montar();
++  for (const gesto of ['acenar', 'dancar', 'pular']) lembrancas.fezGesto(gesto, { id: 'lucy' });
++  lembrancas.fezGesto('acenar', null);
++  lembrancas.chamou({ id: 'lucy' });
++  lembrancas.foiAte({ id: 'lucy' });
++  Object.assign(visitante.posicao, { x: 0, z: -6 });
++  passar(25);
++  assert.equal(feitos.length, 7);
++  for (const [nome] of feitos) assert.ok(acaoExiste(nome), nome);
++});
++
++test('visita sem chave: nada é mandado e nada quebra', () => {
++  const lembrancas = criarLembrancas({ ponte: null, visitante: { posicao: { x: 0, z: 0 } }, lugares: {} });
++  lembrancas.fezGesto('acenar', null);
++  lembrancas.chamou({ id: 'lucy' });
++  lembrancas.atualizar(1);
++});
+diff --git a/testes/ligada.mjs b/testes/ligada.mjs
+index 91c266c..ce5559c 100644
+--- a/testes/ligada.mjs
++++ b/testes/ligada.mjs
+@@ -83,11 +83,20 @@ const CASOS = {
+     await foto(jardim, 'de-longe');
+     assert.equal(await jardim.evaluate(() => window.__mundo.muses[0].estado), 'andando');
+ 
++    // O que ele faz também vira lembrança.
++    await chegarPerto(jardim);
++    await espera(400);
++    await jardim.locator('#botao-dancar').click();
++    await jardim.evaluate(() => window.__mundo.visitante.posicao.set(-6, 0, 6));
++    await jardim.locator('#botao-chamar').click();
++    await espera(300);
+     await jardim.context().close(); // o Alan saiu
+     await cabine.locator('#guardar').waitFor({ timeout: 9000 });
+     const texto = await cabine.locator('#lembrancas').textContent();
+     assert.match(texto, /Alan disse a você: “Oi Lucy, cheguei!/);
+     assert.match(texto, /Você disse a Alan: “Ei, volta aqui!”/);
++    assert.match(texto, /Alan dançou com você/);
++    assert.match(texto, /Alan chamou você para perto/);
+     await cabine.click('#guardei');
+     await cabine.locator('#guardar').waitFor({ state: 'hidden' });
+     await cabine.context().close();

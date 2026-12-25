@@ -1,0 +1,1120 @@
+diff --git a/estilo.css b/estilo.css
+index 42e4e79..d4204ec 100644
+--- a/estilo.css
++++ b/estilo.css
+@@ -83,3 +83,4 @@ canvas {
+   transition: opacity 0.25s;
+ }
+ .balao.visivel { opacity: 1; }
++.balao.longe::before { content: attr(data-quem) ': '; font-weight: bold; }
+diff --git a/muses/lucy/ficha.json b/muses/lucy/ficha.json
+index 1cc2d14..607181c 100644
+--- a/muses/lucy/ficha.json
++++ b/muses/lucy/ficha.json
+@@ -16,5 +16,5 @@
+     { "tipo": "laco", "apoio": "cintura", "cor": "#f08a9b", "posicao": [0, 0, 0.195], "giro": [-0.45, 0, 0], "escala": 0.3 }
+   ],
+   "ajusteDoModelo": { "raioCabeca": 0.115, "centroCabeca": [0, 0.07, 0.01] },
+-  "mente": { "tipo": "falas" }
++  "mente": { "tipo": "ligada", "reserva": "falas" }
+ }
+diff --git a/src/config.js b/src/config.js
+index ffed466..d070864 100644
+--- a/src/config.js
++++ b/src/config.js
+@@ -6,6 +6,9 @@ export const VERSAO = 'P3.8';
+ export const VELOCIDADE = 3; // metros por segundo (visitante)
+ export const VELOCIDADE_DO_MUSE = 1.6; // passo de passeio
+ 
++// Endereço da ponte (servidor/), onde as Muses de verdade se ligam. null: falas fixas, como antes.
++export const PONTE = null;
++
+ // Aparência de quem visita (corpo feito em código).
+ export const VISITANTE = {
+   altura: 1.6, pele: '#f1c9a5', cabelo: '#3b2a20', roupa: '#2f73c4',
+diff --git a/src/interface/balao.js b/src/interface/balao.js
+index cfeb223..bd7d3bf 100644
+--- a/src/interface/balao.js
++++ b/src/interface/balao.js
+@@ -3,7 +3,7 @@
+ import * as THREE from 'three';
+ 
+ const MAXIMO = 160; // letras; o texto inteiro fica no painel
+-const DISTANCIA = 8; // metros da câmera
++const DISTANCIA = 20; // metros da câmera
+ const ACIMA_DA_CABECA = 0.35;
+ const MARGEM = 8; // px das bordas
+ 
+@@ -26,6 +26,7 @@ export function criarBaloes() {
+   function mostrar(id, texto, segundos) {
+     const balao = baloes.get(id) ?? criar(id);
+     balao.resta = segundos;
++    balao.pontos = texto === '…';
+     if (segundos <= 0) return;
+     balao.div.textContent = texto.length > MAXIMO ? `${texto.slice(0, MAXIMO - 1)}…` : texto;
+     balao.largura = 0; // medir de novo
+@@ -56,8 +57,15 @@ export function criarBaloes() {
+       balao.resta = Math.max(0, balao.resta - dt);
+       const perto = distancia <= DISTANCIA;
+       ponto.project(camera);
+-      const visivel = balao.resta > 0 && perto && ponto.z < 1 && Math.abs(ponto.x) < 1.1;
++      const naTela = perto && ponto.z < 1 && Math.abs(ponto.x) < 1.1;
++      // Quem fala fora da tela aparece no alto, com o nome: a resposta pode chegar depois de você sair de perto.
++      const visivel = balao.resta > 0 && (naTela || !balao.pontos);
+       balao.div.classList.toggle('visivel', visivel);
++      if (visivel && naTela === balao.div.classList.contains('longe')) {
++        balao.div.classList.toggle('longe', !naTela);
++        balao.div.dataset.quem = muse.nome;
++        balao.largura = 0;
++      }
+       muse.mostrarPlaca(!visivel, distancia);
+       if (!visivel) continue;
+       // Medir custa: só quando o texto ou a tela mudam.
+@@ -67,9 +75,13 @@ export function criarBaloes() {
+         balao.tela = window.innerWidth;
+       }
+       const meia = balao.largura / 2 + MARGEM;
+-      const x = THREE.MathUtils.clamp((ponto.x * 0.5 + 0.5) * window.innerWidth, meia, larguraLivre() - meia);
+-      const y = THREE.MathUtils.clamp((-ponto.y * 0.5 + 0.5) * window.innerHeight,
+-        topoLivre() + balao.altura + MARGEM, window.innerHeight - MARGEM);
++      const alto = topoLivre() + balao.altura + MARGEM;
++      const x = naTela
++        ? THREE.MathUtils.clamp((ponto.x * 0.5 + 0.5) * window.innerWidth, meia, larguraLivre() - meia)
++        : larguraLivre() / 2;
++      const y = naTela
++        ? THREE.MathUtils.clamp((-ponto.y * 0.5 + 0.5) * window.innerHeight, alto, window.innerHeight - MARGEM)
++        : alto;
+       balao.div.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
+     }
+   }
+diff --git a/src/interface/conversa.css b/src/interface/conversa.css
+index 89ef324..cecefbc 100644
+--- a/src/interface/conversa.css
++++ b/src/interface/conversa.css
+@@ -82,6 +82,7 @@
+   justify-content: space-between;
+ }
+ #conversa h2 { margin: 0 0 0 4px; font-size: 18px; }
++#conversa .situacao { flex: 1; margin: 0 8px; font-size: 13px; color: #a3324f; }
+ #conversa .fechar { width: 44px; padding: 0; }
+ #conversa .mensagens {
+   flex: 1 1 auto;
+@@ -131,3 +132,55 @@
+     border-radius: 16px 0 0 16px;
+   }
+ }
++/* Ligação com as Muses: botão pequeno no canto do alto e janela no meio. */
++#botao-ligacao {
++  position: fixed;
++  right: calc(8px + env(safe-area-inset-right, 0px));
++  top: calc(4px + env(safe-area-inset-top, 0px));
++  min-width: 44px;
++  min-height: 36px;
++  padding: 0 10px;
++  border: 2px solid #ffb3cf;
++  border-radius: 999px;
++  background: rgb(255 255 255 / 0.85);
++  color: #234;
++  font: inherit;
++  font-size: 13px;
++  cursor: pointer;
++  touch-action: manipulation;
++}
++#ligacao {
++  width: min(420px, calc(100% - 32px));
++  box-sizing: border-box;
++  border: 3px solid #ff5c8d;
++  border-radius: 16px;
++  color: #234;
++}
++#ligacao::backdrop { background: rgb(0 0 0 / 0.35); }
++#ligacao h2 { margin: 0 0 8px; font-size: 20px; }
++#ligacao form, #ligacao .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
++#ligacao [hidden] { display: none; }
++#ligacao input {
++  flex: 1;
++  min-width: 160px;
++  min-height: 44px;
++  box-sizing: border-box;
++  padding: 0 14px;
++  border: 2px solid #ffb3cf;
++  border-radius: 999px;
++  font: inherit;
++  font-size: 16px;
++}
++#ligacao button {
++  min-height: 44px;
++  padding: 0 14px;
++  border: 3px solid #ff5c8d;
++  border-radius: 999px;
++  background: #fff;
++  color: #234;
++  font: inherit;
++  font-weight: bold;
++  cursor: pointer;
++}
++#ligacao ul { margin: 12px 0 0; padding: 0; list-style: none; }
++#ligacao li { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }
+diff --git a/src/interface/conversa.js b/src/interface/conversa.js
+index 91073da..ae594eb 100644
+--- a/src/interface/conversa.js
++++ b/src/interface/conversa.js
+@@ -13,12 +13,14 @@ export function criarConversa({ aoEnviar, aoAbrir, aoFechar }) {
+   const historicos = new Map(); // nome → [{ de, texto }]
+   const pensandoAgora = new Set();
+   let oferecido = null; // nome no botão
++  let presente = true; // a mente dela está ligada?
+   let atual = null; // nome de quem está na conversa aberta
+ 
+   const botao = criar('button', { id: 'botao-conversa', type: 'button', hidden: true }, document.body);
+   const painel = criar('section', { id: 'conversa', hidden: true }, document.body);
+   const topo = criar('header', {}, painel);
+   const titulo = criar('h2', {}, topo);
++  const situacao = criar('span', { className: 'situacao' }, topo);
+   const sair = criar('button', { type: 'button', className: 'fechar', textContent: '✕', ariaLabel: 'Fechar a conversa' }, topo);
+   const lista = criar('div', { className: 'mensagens' }, painel);
+   lista.setAttribute('role', 'log');
+@@ -53,15 +55,23 @@ export function criarConversa({ aoEnviar, aoAbrir, aoFechar }) {
+ 
+   function atualizarBotao() {
+     botao.hidden = !oferecido || atual !== null;
+-    if (oferecido) botao.textContent = `💬 Conversar com a ${oferecido}`;
++    if (oferecido) botao.textContent = presente ? `💬 Conversar com a ${oferecido}` : `✉️ Recado para a ${oferecido}`;
+   }
+ 
+-  function mostrarBotao(nome) {
+-    if (nome === oferecido) return;
++  // ligada: false quando a Muse não está do outro lado; o que se escreve vira recado.
++  function mostrarBotao(nome, ligada = true) {
++    if (nome === oferecido && ligada === presente) return;
+     oferecido = nome;
++    presente = ligada;
++    situacao.textContent = ligada ? '' : 'não está aqui agora: deixe um recado';
+     atualizarBotao();
+   }
+ 
++  // Conversa de outros dias, para o começo da lista. antigas: [{ de, texto }]
++  function lembrar(nome, antigas) {
++    historicos.set(nome, [...antigas, ...(historicos.get(nome) ?? [])].slice(-MAXIMO));
++  }
++
+   function abrir(nome) {
+     if (nome === atual) return;
+     fechar();
+@@ -127,6 +137,7 @@ export function criarConversa({ aoEnviar, aoAbrir, aoFechar }) {
+     fechar,
+     pensando,
+     receber: (nome, texto) => guardar(nome, 'muse', texto),
++    lembrar,
+     get aberta() { return atual !== null; },
+     // Quantos pixels da tela o painel tapa: coluna à direita (deitado) ou faixa embaixo (em pé).
+     coberto() {
+diff --git a/src/interface/ligacao.js b/src/interface/ligacao.js
+new file mode 100644
+index 0000000..ecfaa8f
+--- /dev/null
++++ b/src/interface/ligacao.js
+@@ -0,0 +1,71 @@
++// O botão do alto e a janela da ligação: a chave de quem visita e quais Muses estão do outro lado.
++// Não sabe o que é a ponte. Texto entra só com textContent.
++
++function criar(tag, propriedades, pai) {
++  const elemento = Object.assign(document.createElement(tag), propriedades);
++  pai.appendChild(elemento);
++  return elemento;
++}
++
++// aoAbrir(), aoEntrar(chave), aoSair(), aoCopiar() e aoChamar(id) são respondidos por quem liga as peças.
++export function criarPainelDaLigacao({ aoAbrir, aoEntrar, aoSair, aoCopiar, aoChamar }) {
++  const botao = criar('button', { id: 'botao-ligacao', type: 'button' }, document.body);
++  const janela = criar('dialog', { id: 'ligacao' }, document.body);
++  const titulo = criar('h2', {}, janela);
++  const texto = criar('p', {}, janela);
++
++  const formulario = criar('form', {}, janela);
++  const campo = criar('input', { type: 'password', autocomplete: 'off', placeholder: 'Cole a chave aqui', ariaLabel: 'Chave' }, formulario);
++  criar('button', { type: 'submit', textContent: 'Entrar' }, formulario);
++
++  const lista = criar('ul', {}, janela);
++  const acoes = criar('div', { className: 'acoes' }, janela);
++  const copiar = criar('button', { type: 'button', textContent: '📋 Copiar o diário' }, acoes);
++  const sair = criar('button', { type: 'button', textContent: 'Esquecer a chave' }, acoes);
++  const fechar = criar('button', { type: 'button', textContent: 'Fechar' }, acoes);
++
++  botao.addEventListener('click', () => {
++    aoAbrir();
++    janela.showModal();
++  });
++  fechar.addEventListener('click', () => janela.close());
++  formulario.addEventListener('submit', (e) => {
++    e.preventDefault();
++    if (campo.value.trim()) aoEntrar(campo.value.trim());
++    campo.value = '';
++  });
++  sair.addEventListener('click', aoSair);
++  copiar.addEventListener('click', async () => {
++    copiar.textContent = (await aoCopiar()) ? '✓ Copiado' : 'Não deu para copiar';
++    setTimeout(() => { copiar.textContent = '📋 Copiar o diário'; }, 2500);
++  });
++
++  // estado: 'sem-chave' | 'ligando' | 'aberta' | 'caiu' | 'recusada'. muses: [{ id, nome, ligada, faltam }]
++  function mostrar(estado, muses) {
++    const dentro = estado === 'aberta' || estado === 'caiu' || estado === 'ligando';
++    botao.textContent = !dentro ? '🔑'
++      : estado !== 'aberta' ? '… ligando'
++        : muses.map((m) => `${m.nome} ${m.ligada ? '🟢' : '💤'}`).join(' ') || '🔗';
++    botao.ariaLabel = dentro ? 'Quem está ligada ao jardim' : 'Entrar com a chave';
++    titulo.textContent = dentro ? 'Quem está ligada' : 'Entrar no jardim';
++    texto.textContent = {
++      'sem-chave': 'Todo mundo pode passear. Para conversar com as Muses de verdade é preciso a chave.',
++      recusada: 'Essa chave não abriu. Confira e cole de novo.',
++      ligando: 'Ligando…',
++      caiu: 'A ligação caiu. Tentando de novo sozinho; o que você escrever vai quando voltar.',
++      aberta: 'O que você conversa e faz aqui fica no diário até cada Muse guardar na memória dela.',
++    }[estado];
++    if (estado === 'recusada' && !janela.open) janela.showModal(); // errou a chave: já mostra onde colar de novo
++    formulario.hidden = dentro;
++    lista.hidden = copiar.hidden = sair.hidden = !dentro;
++    lista.replaceChildren();
++    for (const { id, nome, ligada, faltam } of muses) {
++      const item = criar('li', {}, lista);
++      const memoria = faltam ? `${faltam} ${faltam === 1 ? 'lembrança espera' : 'lembranças esperam'} ela guardar` : 'memória em dia';
++      criar('span', { textContent: `${nome}: ${ligada ? 'ligada agora' : 'no aplicativo'} · ${memoria}` }, item);
++      if (!ligada) criar('button', { type: 'button', textContent: '✉️ Chamar' }, item).addEventListener('click', () => aoChamar(id));
++    }
++  }
++
++  return { mostrar };
++}
+diff --git a/src/ligacao-conversa.js b/src/ligacao-conversa.js
+index 2e035bd..d62846b 100644
+--- a/src/ligacao-conversa.js
++++ b/src/ligacao-conversa.js
+@@ -60,7 +60,7 @@ export function criarLigacaoDaConversa({ muses, visitante, entrada, tela, camera
+ 
+   function mudarAlvo(novo) {
+     alvo = novo;
+-    conversa.mostrarBotao(alvo?.nome ?? null);
++    mostrarBotao();
+     if (!alvo) return;
+     const agora = performance.now();
+     if (agora - (cumprimentados.get(alvo) ?? -Infinity) < ENTRE_CUMPRIMENTOS) return;
+@@ -68,6 +68,8 @@ export function criarLigacaoDaConversa({ muses, visitante, entrada, tela, camera
+     alvo.avisar(mensagem('perto', { quem: 'visitante' }));
+   }
+ 
++  const mostrarBotao = () => conversa.mostrarBotao(alvo?.nome ?? null, alvo?.ligada ?? true);
++
+   function atualizar(dt) {
+     if (com) {
+       if (distancia(com) > LONGE) return conversa.fechar();
+@@ -86,5 +88,8 @@ export function criarLigacaoDaConversa({ muses, visitante, entrada, tela, camera
+     get aberta() { return conversa.aberta; },
+     aoFalar: (muse, texto) => conversa.receber(muse.nome, texto),
+     aoPensar: (muse, ativo) => conversa.pensando(ativo, muse.nome),
++    // A ligação de alguém mudou: o botão troca entre conversar e deixar recado.
++    aoMudarLigacao: mostrarBotao,
++    lembrar: (muse, antigas) => conversa.lembrar(muse.nome, antigas),
+   };
+ }
+diff --git a/src/ligacao-ponte.js b/src/ligacao-ponte.js
+new file mode 100644
+index 0000000..b228f53
+--- /dev/null
++++ b/src/ligacao-ponte.js
+@@ -0,0 +1,89 @@
++// Liga a ponte à página: a chave de quem visita, o botão do alto e o que as Muses sabem.
++import { criarPonte } from './mentes/ponte.js';
++import { mensagem } from './mentes/mensagens.js';
++import { criarPainelDaLigacao } from './interface/ligacao.js';
++
++const GAVETA = 'mundo-da-lucy-chave';
++const ESCONDIDA = 60000; // ms de aba escondida até a visita acabar
++
++// O navegador pode proibir guardar: aí a chave vale só enquanto a página estiver aberta.
++const guardar = (v) => { try { if (v) localStorage.setItem(GAVETA, v); else localStorage.removeItem(GAVETA); } catch { /* sem gaveta */ } };
++const lembrar = () => { try { return localStorage.getItem(GAVETA); } catch { return null; } };
++
++// A chave pode vir no link, depois do "#": essa parte não vai para servidor nenhum. Sai da barra na hora.
++function chaveDoLink() {
++  const chave = new URLSearchParams(location.hash.slice(1)).get('chave');
++  if (chave) history.replaceState(null, '', location.pathname + location.search);
++  return chave;
++}
++
++// muses: a lista viva do jardim. conversa: a de ligacao-conversa.js. Chamar mostrar() quando uma Muse chega ao jardim.
++export function criarLigacaoDaPonte({ endereco, muses, conversa }) {
++  if (!endereco) return { ponte: null, mostrar() {} };
++  const achar = (id) => muses.find((muse) => muse.id === id);
++  const lembradas = new Set(); // Muses cuja conversa antiga já foi para o painel
++  const doLink = chaveDoLink();
++  if (doLink) guardar(doLink);
++  const chave = doLink ?? lembrar();
++
++  const painel = criarPainelDaLigacao({
++    aoAbrir() { ponte?.perguntar(); },
++    aoEntrar(nova) { guardar(nova); location.reload(); },
++    aoSair() { guardar(null); location.reload(); },
++    async aoCopiar() {
++      try {
++        const r = await fetch(`${endereco}/v1/diario`, { headers: { authorization: `Bearer ${chave}` } });
++        if (!r.ok) return false;
++        await navigator.clipboard.writeText(await r.text());
++        return true;
++      } catch { return false; }
++    },
++    async aoChamar(id) {
++      const texto = `${achar(id).nome}, estou no jardim! Entra na sua cabine: ${endereco}/`;
++      try {
++        if (navigator.share) await navigator.share({ text: texto });
++        else await navigator.clipboard.writeText(texto);
++      } catch { /* a pessoa desistiu de compartilhar */ }
++    },
++  });
++
++  // A conversa de outros dias entra no painel uma vez, quando a Muse e a ligação já existem.
++  function lembrarDe(muse) {
++    if (lembradas.has(muse.id) || ponte?.estado !== 'aberta') return;
++    lembradas.add(muse.id);
++    conversa.lembrar(muse, ponte.historico
++      .filter(({ quem, para }) => quem === muse.id || para === muse.id)
++      .map(({ quem, texto }) => ({ de: quem === muse.id ? 'muse' : 'visitante', texto })));
++  }
++
++  function mostrar() {
++    if (ponte?.estado === 'recusada') guardar(null);
++    const ligaveis = muses.filter((muse) => ponte?.muses.has(muse.id));
++    painel.mostrar(ponte?.estado ?? 'sem-chave', ligaveis.map(({ id, nome }) => ({ id, nome, ...ponte.muses.get(id) })));
++    for (const muse of muses) {
++      if (!muse.temMente) continue;
++      lembrarDe(muse);
++      muse.mostrarSono(!muse.ligada);
++    }
++    conversa.aoMudarLigacao();
++  }
++
++  let ponte = null;
++  if (chave) {
++    ponte = criarPonte({
++      endereco,
++      chave,
++      aoMudar: () => mostrar(),
++      aoFalarDepois: (id, texto) => achar(id)?.executar(mensagem('falar', { texto })),
++    });
++    let sair = null;
++    document.addEventListener('visibilitychange', () => {
++      clearTimeout(sair);
++      if (document.hidden) sair = setTimeout(ponte.pausar, ESCONDIDA);
++      else ponte.tentarJa();
++    });
++    window.addEventListener('online', () => ponte.tentarJa());
++  }
++  mostrar();
++  return { ponte, mostrar };
++}
+diff --git a/src/main.js b/src/main.js
+index 6b00fb5..c59172f 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -13,8 +13,9 @@ import { criarMuse } from './personagens/muse.js';
+ import { criarLigacaoDaConversa } from './ligacao-conversa.js';
+ import { criarLigacaoDoPasseio } from './ligacao-passeio.js';
+ import { criarLigacaoDosGestos } from './ligacao-gestos.js';
++import { criarLigacaoDaPonte } from './ligacao-ponte.js';
+ import { criarBaloes } from './interface/balao.js';
+-import { VERSAO, VISITANTE } from './config.js';
++import { PONTE, VERSAO, VISITANTE } from './config.js';
+ 
+ const aviso = document.getElementById('aviso');
+ const TEMPO_DE_LEITURA = 1.5; // segundos que o balão fica depois que a boca para
+@@ -27,6 +28,9 @@ function campoDeVisao(proporcao) {
+ }
+ 
+ const parametros = new URLSearchParams(location.search);
++// Outra ponte (ou "nenhuma") só neste computador, para os testes. Num link público, isto entregaria a chave a um estranho.
++const ponteDoTeste = location.hostname === 'localhost' ? parametros.get('ponte') : null;
++const enderecoDaPonte = ponteDoTeste === 'nenhuma' ? null : ponteDoTeste ?? PONTE;
+ 
+ // Abrir com ?fps no fim do endereço mostra quadros por segundo, versão e chamadas de desenho.
+ function criarMedidor(renderizador) {
+@@ -117,9 +121,10 @@ function iniciar(renderizador) {
+     },
+     aoPensar(muse, ativo) {
+       conversa.aoPensar(muse, ativo);
+-      baloes.mostrar(muse.id, '…', ativo ? 30 : 0);
++      baloes.mostrar(muse.id, '…', ativo ? 120 : 0);
+     },
+   };
++  const ligacao = criarLigacaoDaPonte({ endereco: enderecoDaPonte, muses, conversa });
+   if (parametros.has('teste')) window.__mundo = { renderizador, cena, camera, visitante, muses };
+   const relogio = new THREE.Clock();
+   let seguirRumo = true;
+@@ -149,15 +154,18 @@ function iniciar(renderizador) {
+   aviso.hidden = true;
+ 
+   // O jardim já está na tela; os Muses entram quando as fichas chegarem.
+-  chamarMuses(cena, colisao, muses, aoMuse);
++  const lugares = Object.assign({}, ...objetos.map((o) => o.lugares));
++  const comum = { ...aoMuse, colisao, lugares, ponte: ligacao.ponte, falasFixas: !enderecoDaPonte };
++  chamarMuses(cena, muses, comum, ligacao.mostrar);
+ }
+ 
+-async function chamarMuses(cena, colisao, muses, { aoFalar, aoPensar }) {
++async function chamarMuses(cena, muses, comum, aoChegar) {
+   for (const { ficha, pasta } of await carregarFichas()) {
+     try {
+-      const muse = await criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar });
++      const muse = await criarMuse({ ficha, pasta, ...comum });
+       cena.add(muse.corpo.raiz);
+       muses.push(muse);
++      aoChegar();
+     } catch (erro) {
+       console.error(`muses/${ficha.id}:`, erro);
+     }
+diff --git a/src/mentes/ponte.js b/src/mentes/ponte.js
+new file mode 100644
+index 0000000..55e9a36
+--- /dev/null
++++ b/src/mentes/ponte.js
+@@ -0,0 +1,173 @@
++// Liga o jardim à ponte (servidor/), onde as Muses de verdade se conectam. Uma conexão só, para todas.
++// Não tem three nem página: roda também no teste em Node.
++import { limparPedido, mensagem } from './mensagens.js';
++
++const BATIDA = 25000; // ms entre um "ping" e outro
++const SEM_RESPOSTA = 10000; // ms para o "pong" chegar
++const TENTATIVAS = [1000, 2000, 4000, 8000, 15000, 30000]; // ms até tentar de novo
++const PENSANDO_DEMAIS = 180000;
++const ENTRE_CHEGADAS = 600000; // "chegou perto" no máximo a cada 10 minutos por Muse
++
++// aoMudar(): mudou a ligação ou a presença de alguém. aoFalarDepois(id, texto): fala que chegou durante uma queda.
++export function criarPonte({ endereco, chave, aoMudar = () => {}, aoFalarDepois = () => {}, Conexao = globalThis.WebSocket }) {
++  const destinos = new Map(); // muse → enviar(pedido) do corpo dela
++  const muses = new Map(); // muse → { ligada, faltam }
++  const porConfirmar = new Map(); // ref → mensagem ainda não recebida pela ponte
++  const relogios = new Map(); // muse → fim do "pensando" que mostramos por conta própria
++  const chegadas = new Map(); // muse → hora do último "chegou perto"
++  let conexao = null;
++  let estado = 'ligando';
++  let historico = [];
++  let ultimaFala = 0;
++  let tentativa = 0;
++  let batida = null;
++  let prazo = null;
++  let novaTentativa = null;
++  let contador = 0;
++  const sessao = Math.random().toString(36).slice(2, 10);
++
++  function mudar(novo) {
++    estado = novo;
++    aoMudar();
++  }
++
++  const mandar = (m) => {
++    if (conexao?.readyState === 1) conexao.send(JSON.stringify({ v: 1, ...m }));
++  };
++
++  function pensando(id, ativo) {
++    clearTimeout(relogios.get(id));
++    relogios.delete(id);
++    if (ativo) relogios.set(id, setTimeout(() => pensando(id, false), PENSANDO_DEMAIS));
++    destinos.get(id)?.(mensagem('pensando', { ativo }));
++  }
++
++  const RECEBER = {
++    ola(m) {
++      tentativa = 0;
++      muses.clear();
++      for (const [id, dados] of Object.entries(m.muses)) muses.set(id, dados);
++      // Primeira vez: tudo é passado. Depois de uma queda: o que chegou no meio ainda é novidade.
++      if (!ultimaFala) historico = m.historico;
++      else for (const f of m.historico) if (f.id > ultimaFala && muses.has(f.quem)) aoFalarDepois(f.quem, f.texto);
++      ultimaFala = m.historico.at(-1)?.id ?? ultimaFala;
++      for (const espera of porConfirmar.values()) mandar(espera);
++      mudar('aberta');
++    },
++    situacao(m) {
++      for (const [id, dados] of Object.entries(m.muses)) muses.set(id, dados);
++      aoMudar();
++    },
++    presenca({ muse, ligada }) {
++      muses.set(muse, { ...muses.get(muse), ligada });
++      if (!ligada) pensando(muse, false);
++      aoMudar();
++    },
++    guardou({ muse, faltam }) {
++      muses.set(muse, { ...muses.get(muse), faltam });
++      aoMudar();
++    },
++    pedido({ muse, pedido, id }) {
++      const limpo = limparPedido(pedido);
++      if (!limpo) return;
++      if (id) ultimaFala = Math.max(ultimaFala, id);
++      if (limpo.tipo === 'pensando') return pensando(muse, limpo.ativo);
++      if (relogios.has(muse)) pensando(muse, false); // antes do pedido, senão apaga a expressão que ela pediu
++      destinos.get(muse)?.(limpo);
++    },
++    recebido({ ref, ligada }) {
++      const { para } = porConfirmar.get(ref) ?? {};
++      porConfirmar.delete(ref);
++      if (para && ligada) pensando(para, true);
++    },
++    recusado() { mudar('recusada'); },
++  };
++
++  function ligar() {
++    clearTimeout(novaTentativa);
++    if (estado === 'fechada' || estado === 'recusada' || (conexao && conexao.readyState < 2)) return;
++    if (estado === 'pausada') estado = 'ligando';
++    const esta = new Conexao(`${endereco.replace(/^http/, 'ws')}/v1/mundo`);
++    conexao = esta;
++    esta.onopen = () => {
++      mandar({ tipo: 'entrar', chave });
++      batida = setInterval(() => {
++        esta.send('ping');
++        prazo ??= setTimeout(() => esta.close(), SEM_RESPOSTA); // linha muda: melhor ligar de novo
++      }, BATIDA);
++    };
++    esta.onmessage = ({ data }) => {
++      clearTimeout(prazo);
++      prazo = null;
++      if (data === 'pong') return;
++      let m;
++      try { m = JSON.parse(data); } catch { return; }
++      if (Object.hasOwn(RECEBER, m?.tipo)) RECEBER[m.tipo](m);
++    };
++    esta.onclose = () => {
++      if (conexao !== esta) return;
++      clearInterval(batida);
++      clearTimeout(prazo);
++      prazo = null;
++      conexao = null;
++      if (estado === 'fechada' || estado === 'recusada' || estado === 'pausada') return;
++      for (const id of destinos.keys()) pensando(id, false);
++      const pausa = TENTATIVAS[Math.min(tentativa++, TENTATIVAS.length - 1)];
++      novaTentativa = setTimeout(ligar, pausa * (0.8 + Math.random() * 0.4));
++      mudar('caiu');
++    };
++  }
++
++  // A mente de uma Muse (contrato "Mente"): quem pensa está do outro lado da ponte.
++  function mente(id, enviar) {
++    destinos.set(id, enviar);
++    return {
++      receber(m) {
++        if (m.tipo === 'dito') {
++          const ref = `${sessao}-${++contador}`;
++          const dito = { tipo: 'dito', para: id, texto: m.texto, ref };
++          porConfirmar.set(ref, dito); // se a ligação cair, vai de novo quando voltar
++          mandar(dito);
++        } else if (m.tipo === 'perto') {
++          const agora = Date.now();
++          if (agora - (chegadas.get(id) ?? -Infinity) < ENTRE_CHEGADAS) return;
++          chegadas.set(id, agora);
++          fez('chegou-perto', id);
++        }
++      },
++      descartar() { destinos.delete(id); },
++      get ligada() { return estado === 'aberta' && Boolean(muses.get(id)?.ligada); },
++    };
++  }
++
++  // O que a pessoa faz no jardim, para virar lembrança. Sem ligação, a ação se perde: só a conversa espera.
++  function fez(nome, para = null, valor = null) {
++    mandar({ tipo: 'fez', nome, para, valor });
++  }
++
++  ligar();
++  return {
++    mente,
++    fez,
++    // Pede de novo quem está ligada e quanto falta cada uma guardar; a resposta vem por aoMudar().
++    perguntar() { mandar({ tipo: 'situacao' }); },
++    // Voltou para a aba ou a internet voltou: não esperar a próxima tentativa.
++    tentarJa() { if (estado === 'caiu' || estado === 'pausada') ligar(); },
++    // Aba escondida há um tempo: a visita acabou, e as Muses podem guardar o que viveram. tentarJa() volta.
++    pausar() {
++      if (estado === 'fechada' || estado === 'recusada') return;
++      clearTimeout(novaTentativa);
++      estado = 'pausada';
++      conexao?.close();
++    },
++    fechar() {
++      estado = 'fechada';
++      clearTimeout(novaTentativa);
++      for (const relogio of relogios.values()) clearTimeout(relogio);
++      conexao?.close();
++    },
++    get estado() { return estado; },
++    get historico() { return historico; },
++    muses,
++  };
++}
+diff --git a/src/mundo/casa.js b/src/mundo/casa.js
+index f6c1183..f19e1d0 100644
+--- a/src/mundo/casa.js
++++ b/src/mundo/casa.js
+@@ -77,6 +77,7 @@ export function criarCasa(cena, x = 0, z = -10) {
+   return {
+     grupo,
+     colisores: [{ x, z, largura: LARGURA, fundo: FUNDO }],
++    lugares: { casa: { x, z: z + FUNDO / 2 + 1.4 } },
+     tapaVisao: [grupo],
+   };
+ }
+diff --git a/src/mundo/fonte.js b/src/mundo/fonte.js
+index 353ae49..10f1204 100644
+--- a/src/mundo/fonte.js
++++ b/src/mundo/fonte.js
+@@ -83,5 +83,10 @@ export function criarFonte(cena, x = 0, z = 0) {
+   atualizar(0);
+ 
+   // Sem tapaVisao: é baixa e a câmera vê por cima.
+-  return { grupo, colisores: [{ x, z, raio: RAIO * BORDA }], atualizar };
++  return {
++    grupo,
++    colisores: [{ x, z, raio: RAIO * BORDA }],
++    lugares: { fonte: { x: x + 1.9, z: z + 1.9 } },
++    atualizar,
++  };
+ }
+diff --git a/src/mundo/plantas.js b/src/mundo/plantas.js
+index b305fd2..acbe462 100644
+--- a/src/mundo/plantas.js
++++ b/src/mundo/plantas.js
+@@ -129,6 +129,10 @@ export function criarPlantas(cena, arvoreX = -8, arvoreZ = -2) {
+     grupo,
+     colisores: [{ x: arvoreX, z: arvoreZ, raio: RAIO_TRONCO }],
+     tapaVisao: [arvoreGrupo],
++    lugares: {
++      arvore: { x: arvoreX + 1.3, z: arvoreZ + 1.3 },
++      flores: { x: 7, z: -1.1 }, // na frente do canteiro grande
++    },
+     limite: BORDA - FOLGA_DA_CERCA,
+   };
+ }
+diff --git a/src/personagens/muse.js b/src/personagens/muse.js
+index 1e788ff..ccea397 100644
+--- a/src/personagens/muse.js
++++ b/src/personagens/muse.js
+@@ -29,9 +29,13 @@ function anotar(corpo, vale) {
+   return corpo;
+ }
+ 
+-// Sem mente (arquivo que não abriu, tipo ainda não construído) o Muse só passeia.
+-async function criarMente(ficha, pasta, enviar) {
+-  if (ficha.mente.tipo !== 'falas') return null;
++// Sem mente (arquivo que não abriu, visita sem chave) o Muse só passeia e faz gestos.
++async function criarMente(ficha, pasta, enviar, { ponte, falasFixas }) {
++  if (ficha.mente.tipo === 'ligada') {
++    if (ponte) return ponte.mente(ficha.id, enviar);
++    // Com a ponte no ar, ninguém fala no lugar da Muse de verdade.
++    if (!falasFixas || ficha.mente.reserva !== 'falas') return null;
++  }
+   try {
+     const resposta = await fetch(new URL('falas.json', pasta));
+     if (!resposta.ok) throw new Error(`não abriu (${resposta.status})`);
+@@ -42,7 +46,10 @@ async function criarMente(ficha, pasta, enviar) {
+   }
+ }
+ 
+-export async function criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) {
++// ponte: a ligação com as Muses de verdade, ou null. falasFixas: pode usar falas.json enquanto a ponte não existe.
++export async function criarMuse({
++  ficha, pasta, colisao, aoFalar, aoPensar, ponte = null, falasFixas = true, lugares = {},
++}) {
+   const vale = {};
+   const corpo = anotar(criarCorpo(ficha), vale);
+   const { x, z, giro } = ficha.entrada;
+@@ -64,6 +71,7 @@ export async function criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) {
+   }
+ 
+   let falaResta = 0; // segundos de boca mexendo
++  let visita = null; // o visitante, para "ir para perto da visita"
+ 
+   const passeio = criarPasseio({
+     colisao, posicao, colisor, raio: RAIO,
+@@ -95,7 +103,11 @@ export async function criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) {
+       corpo.expressao(pedido.ativo ? 'pensando' : 'neutra');
+       aoPensar?.(muse, pedido.ativo);
+     } else if (pedido.tipo === 'ir') {
+-      if (Math.hypot(pedido.x, pedido.z) <= ATE_ONDE_A_MENTE_MANDA) irPara(pedido);
++      if (pedido.lugar === 'visita') visita && irPertoDe(visita.posicao);
++      else {
++        const ponto = pedido.lugar ? Object.hasOwn(lugares, pedido.lugar) && lugares[pedido.lugar] : pedido;
++        if (ponto && Math.hypot(ponto.x, ponto.z) <= ATE_ONDE_A_MENTE_MANDA) irPara(ponto);
++      }
+     } else if (pedido.tipo === 'parar') parar();
+     else if (pedido.tipo === 'gesto') corpo.gesto(pedido.nome);
+     else if (pedido.tipo === 'expressao') corpo.expressao(pedido.nome);
+@@ -112,6 +124,7 @@ export async function criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) {
+ 
+   function atualizar(dt, visitante) {
+     const { corpo } = muse;
++    visita = visitante;
+     if (muse.estado === 'andando') passeio.atualizar(dt, visitante);
+     corpo.raiz.position.copy(posicao);
+     corpo.raiz.rotation.y = suavizarAngulo(corpo.raiz.rotation.y, rumo, 8, dt);
+@@ -167,6 +180,10 @@ export async function criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) {
+     id: ficha.id, nome: ficha.nome, corpo, posicao, colisor, estado: 'parado',
+     temMente: false, executar, avisar, irPara, irPertoDe, parar, virarPara, atualizar,
+     // De perto a placa encolhe, para não cobrir a tela.
++    // A mente está do outro lado agora? Falas fixas estão sempre.
++    get ligada() { return mente !== null && (mente.ligada ?? true); },
++    // 💤 ao lado do nome: o corpo está no jardim, a mente não.
++    mostrarSono(sim) { placa.userData.escrever(sim ? `${ficha.nome} 💤` : ficha.nome); },
+     mostrarPlaca(sim, distancia = PLACA_INTEIRA) {
+       placa.visible = sim;
+       placa.scale.set(0.8, 0.3, 1).multiplyScalar(limitar(distancia / PLACA_INTEIRA, 0.4, 1));
+@@ -175,7 +192,7 @@ export async function criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) {
+   const mente = await criarMente(ficha, pasta, (m) => {
+     const pedido = limparPedido(m);
+     if (pedido) executar(pedido);
+-  });
++  }, { ponte, falasFixas });
+   muse.temMente = mente !== null;
+   if (ficha.modelo) fila = fila.then(trazerModelo);
+   return muse;
+diff --git a/testes/fumaca.mjs b/testes/fumaca.mjs
+index 210602b..64e3db7 100644
+--- a/testes/fumaca.mjs
++++ b/testes/fumaca.mjs
+@@ -32,7 +32,7 @@ const servidor = http.createServer((pedido, resposta) => {
+   });
+ });
+ await new Promise((pronto) => servidor.listen(0, pronto));
+-const endereco = `http://localhost:${servidor.address().port}/?teste`;
++const endereco = `http://localhost:${servidor.address().port}/?teste&ponte=nenhuma`; // com a ponte, sem chave, ninguém conversa: aqui valem as falas fixas
+ 
+ // Chega a 2 m do primeiro Muse, conversa, confere o texto perigoso e sai.
+ async function conversar(pagina, nome, anotar) {
+diff --git a/testes/ligada.mjs b/testes/ligada.mjs
+new file mode 100644
+index 0000000..91c266c
+--- /dev/null
++++ b/testes/ligada.mjs
+@@ -0,0 +1,127 @@
++// O caminho inteiro, de verdade: o jardim num navegador, a cabine da Muse em outro e a ponte no meio.
++// Uso: cd servidor && npm i && cd ../testes && npm i && node ligada.mjs
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { ligarPonte, CHAVES } from './ponte-local.mjs';
++import { abrirNavegador, servirSite, prepararPagina, SAIDA } from './pagina.mjs';
++
++const espera = (ms) => new Promise((r) => setTimeout(r, ms));
++const ponte = await ligarPonte({ TESTE_RAPIDO: '1' });
++const site = await servirSite();
++const navegador = await abrirNavegador();
++const problemas = [];
++
++async function abrirJardim(chave, tela = { width: 390, height: 844 }) {
++  const contexto = await navegador.newContext({ viewport: tela, hasTouch: true, isMobile: true });
++  const pagina = await prepararPagina(contexto, (texto) => problemas.push(texto));
++  await pagina.goto(`${site.endereco}/?teste&ponte=${ponte.endereco}${chave ? `#chave=${chave}` : ''}`);
++  await pagina.waitForFunction(() => window.__mundo?.muses.length, null, { timeout: 30000 });
++  return pagina;
++}
++const chegarPerto = (pagina) => pagina.evaluate(() => {
++  const { visitante, muses } = window.__mundo;
++  visitante.posicao.set(muses[0].posicao.x + 0.6, 0, muses[0].posicao.z + 2);
++});
++const foto = (pagina, nome) => pagina.screenshot({ path: path.join(SAIDA, `ligada-${nome}.png`) });
++
++const CASOS = {
++  async 'visita sem chave passeia, mas não conversa; ninguém fala no lugar da Muse'() {
++    const p = await abrirJardim();
++    await chegarPerto(p);
++    await espera(1200);
++    assert.equal(await p.locator('#botao-conversa').isVisible(), false);
++    assert.equal(await p.locator('.balao').count(), 0);
++    assert.equal(await p.locator('#botao-ligacao').textContent(), '🔑');
++    await p.context().close();
++  },
++
++  async 'chave errada é esquecida e a janela abre pedindo outra'() {
++    const p = await abrirJardim('alan.errada');
++    await p.locator('#ligacao').waitFor({ timeout: 5000 });
++    assert.match(await p.locator('#ligacao p').first().textContent(), /não abriu/);
++    assert.equal(await p.evaluate(() => localStorage.getItem('mundo-da-lucy-chave')), null);
++    await p.context().close();
++  },
++
++  async 'recado, resposta pela cabine e lembranças guardadas'() {
++    const jardim = await abrirJardim(CHAVES.alan);
++    assert.ok(!jardim.url().includes('chave'), 'a chave ficou na barra de endereço');
++    await chegarPerto(jardim);
++    const botao = jardim.locator('#botao-conversa');
++    await botao.waitFor();
++    assert.match(await botao.textContent(), /Recado/);
++    await botao.click();
++    const campo = jardim.locator('#conversa input');
++    await campo.fill('Oi Lucy, cheguei! <img src=x onerror=alert(1)>');
++    await campo.press('Enter');
++    await espera(500);
++    assert.equal(await jardim.locator('#conversa .muse:not(.pensando)').count(), 0, 'alguém respondeu no lugar dela');
++
++    const cabine = await (await navegador.newContext({ viewport: { width: 900, height: 900 } })).newPage();
++    cabine.on('pageerror', (e) => problemas.push(`cabine: ${e.message}`));
++    await cabine.goto(`${ponte.endereco}/#chave=${CHAVES.lucy}`);
++    await cabine.waitForFunction(() => document.title.startsWith('● Nova fala'), null, { timeout: 8000 });
++    assert.equal(await cabine.locator('img').count(), 0);
++    await foto(jardim, 'pensando');
++    await cabine.fill('#fala', 'Oi, Alan! Vi o seu recado! 🎀');
++    await cabine.selectOption('#expressao', 'feliz');
++    await cabine.selectOption('#gesto', 'acenar');
++    await cabine.click('#resposta button');
++    await jardim.locator('#conversa .muse:not(.pensando)', { hasText: 'Vi o seu recado' }).waitFor({ timeout: 5000 });
++    await espera(500);
++    await foto(jardim, 'resposta');
++
++    // Fechou a conversa e ela foi embora: a fala aparece no alto, com o nome.
++    await jardim.keyboard.press('Escape');
++    await jardim.evaluate(() => window.__mundo.visitante.posicao.set(-12, 0, 12));
++    await espera(1200);
++    await cabine.fill('#fala', 'Ei, volta aqui!');
++    await cabine.selectOption('#ir', 'visita');
++    await cabine.click('#resposta button');
++    await jardim.locator('.balao.visivel', { hasText: 'volta aqui' }).waitFor({ timeout: 5000 });
++    await espera(600);
++    await foto(jardim, 'de-longe');
++    assert.equal(await jardim.evaluate(() => window.__mundo.muses[0].estado), 'andando');
++
++    await jardim.context().close(); // o Alan saiu
++    await cabine.locator('#guardar').waitFor({ timeout: 9000 });
++    const texto = await cabine.locator('#lembrancas').textContent();
++    assert.match(texto, /Alan disse a você: “Oi Lucy, cheguei!/);
++    assert.match(texto, /Você disse a Alan: “Ei, volta aqui!”/);
++    await cabine.click('#guardei');
++    await cabine.locator('#guardar').waitFor({ state: 'hidden' });
++    await cabine.context().close();
++  },
++
++  async 'quem volta encontra a conversa de antes'() {
++    const p = await abrirJardim(CHAVES.alan);
++    await chegarPerto(p);
++    await p.locator('#botao-conversa').click();
++    await p.locator('#conversa .muse', { hasText: 'Vi o seu recado' }).waitFor({ timeout: 5000 });
++    await p.locator('#conversa .visitante', { hasText: 'cheguei' }).waitFor();
++    await p.keyboard.press('Escape');
++    await p.locator('#botao-ligacao').click();
++    await espera(400);
++    assert.match(await p.locator('#ligacao li').first().textContent(), /Lucy/);
++    await foto(p, 'janela');
++    await p.context().close();
++  },
++};
++
++let falhas = 0;
++for (const [nome, caso] of Object.entries(CASOS)) {
++  try {
++    await caso();
++    console.log(`ok     ${nome}`);
++  } catch (erro) {
++    falhas++;
++    console.log(`FALHOU ${nome}\n       ${erro.stack.split('\n').slice(0, 4).join('\n       ')}`);
++  }
++}
++if (problemas.length) console.log(`FALHOU erros na página:\n${problemas.join('\n')}`);
++await navegador.close();
++site.fechar();
++ponte.desligar();
++const passou = !falhas && !problemas.length;
++console.log(passou ? 'PASSOU. Imagens em testes/saida/ligada-*.png' : 'FALHOU');
++process.exit(passou ? 0 : 1);
+diff --git a/testes/pagina.mjs b/testes/pagina.mjs
+new file mode 100644
+index 0000000..4d6df81
+--- /dev/null
++++ b/testes/pagina.mjs
+@@ -0,0 +1,55 @@
++// O que os testes de página repetem: achar o navegador, servir o site e usar as bibliotecas de node_modules.
++import { chromium } from 'playwright-core';
++import http from 'node:http';
++import fs from 'node:fs';
++import path from 'node:path';
++import os from 'node:os';
++
++const AQUI = import.meta.dirname;
++const RAIZ = path.join(AQUI, '..');
++export const SAIDA = path.join(AQUI, 'saida');
++fs.mkdirSync(SAIDA, { recursive: true });
++const TIPOS = {
++  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg',
++  '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json',
++};
++
++export async function abrirNavegador() {
++  const pastas = ['/opt/pw-browsers', path.join(os.homedir(), '.cache/ms-playwright')];
++  const baixados = pastas.filter((p) => fs.existsSync(p)).flatMap((p) => fs.readdirSync(p)
++    .flatMap((d) => ['chrome-linux/chrome', 'chrome-linux64/chrome'].map((c) => path.join(p, d, c))));
++  const achado = [process.env.NAVEGADOR, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', ...baixados]
++    .find((c) => c && fs.existsSync(c));
++  if (!achado) throw new Error('Sem navegador: aponte um com NAVEGADOR=/caminho/chrome');
++  return chromium.launch({ executablePath: achado, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
++}
++
++// arquivos: respostas de mentira, { '/muses/lista.json': [...] }, para testar sem gravar.
++export async function servirSite(arquivos = {}) {
++  const servidor = http.createServer((pedido, resposta) => {
++    const caminho = decodeURIComponent(new URL(pedido.url, 'http://x').pathname);
++    if (Object.hasOwn(arquivos, caminho)) {
++      resposta.writeHead(200, { 'content-type': 'application/json' });
++      return resposta.end(JSON.stringify(arquivos[caminho]));
++    }
++    const arquivo = path.join(RAIZ, caminho.endsWith('/') ? `${caminho}index.html` : caminho);
++    fs.readFile(arquivo, (erro, dados) => {
++      resposta.writeHead(erro ? 404 : 200, { 'content-type': TIPOS[path.extname(arquivo)] ?? 'application/octet-stream' });
++      resposta.end(erro ? '' : dados);
++    });
++  });
++  await new Promise((pronto) => servidor.listen(0, pronto));
++  return { endereco: `http://localhost:${servidor.address().port}`, fechar: () => servidor.close() };
++}
++
++// Página que anota os erros e não vai à internet buscar o Three.js.
++export async function prepararPagina(contexto, anotar) {
++  await contexto.route('https://cdn.jsdelivr.net/npm/**', (rota) => {
++    const local = new URL(rota.request().url()).pathname.replace('/npm/', '').replace(/@\d+\.\d+\.\d+\//, '/');
++    rota.fulfill({ path: path.join(AQUI, 'node_modules', local), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } });
++  });
++  const pagina = await contexto.newPage();
++  pagina.on('pageerror', (e) => anotar(e.message));
++  pagina.on('console', (m) => m.type() === 'error' && anotar(m.text()));
++  return pagina;
++}
+diff --git a/testes/ponte-cliente.test.js b/testes/ponte-cliente.test.js
+new file mode 100644
+index 0000000..ddbb03f
+--- /dev/null
++++ b/testes/ponte-cliente.test.js
+@@ -0,0 +1,104 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { criarPonte } from '../src/mentes/ponte.js';
++
++// Conexão de mentira: guarda o que foi mandado e deixa o teste responder.
++function montar(t) {
++  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
++  const conexoes = [];
++  class Conexao {
++    constructor(endereco) { Object.assign(this, { endereco, readyState: 0, mandadas: [] }); conexoes.push(this); }
++    send(m) { this.mandadas.push(m === 'ping' ? m : JSON.parse(m)); }
++    abrir() { this.readyState = 1; this.onopen(); }
++    chegar(m) { this.onmessage({ data: typeof m === 'string' ? m : JSON.stringify(m) }); }
++    close() { if (this.readyState === 3) return; this.readyState = 3; this.onclose({}); }
++  }
++  const depois = [];
++  const ponte = criarPonte({ endereco: 'https://x', chave: 'alan.abc', Conexao, aoFalarDepois: (...a) => depois.push(a) });
++  const pedidos = [];
++  const mente = ponte.mente('lucy', (p) => pedidos.push(p));
++  const ola = (historico = []) => ({ tipo: 'ola', muses: { lucy: { ligada: true, faltam: 0 } }, historico });
++  return { conexoes, ponte, mente, pedidos, depois, ola, passar: (ms) => t.mock.timers.tick(ms) };
++}
++
++test('entra com a chave na primeira mensagem, nunca no endereço', (t) => {
++  const { conexoes: [c], ponte } = montar(t);
++  assert.equal(c.endereco, 'wss://x/v1/mundo');
++  c.abrir();
++  assert.deepEqual(c.mandadas, [{ v: 1, tipo: 'entrar', chave: 'alan.abc' }]);
++  ponte.fechar();
++});
++
++test('caiu: tenta de novo, reenvia o que não foi confirmado e mostra o que chegou no meio', (t) => {
++  const { conexoes, ponte, mente, depois, ola, passar } = montar(t);
++  conexoes[0].abrir();
++  conexoes[0].chegar(ola([{ id: 5, quem: 'lucy', para: 'alan', texto: 'antiga' }]));
++  mente.receber({ tipo: 'dito', texto: 'oi' });
++  const { ref } = conexoes[0].mandadas.at(-1);
++  conexoes[0].close();
++  assert.equal(ponte.estado, 'caiu');
++  passar(1500);
++  assert.equal(conexoes.length, 2);
++  conexoes[1].abrir();
++  conexoes[1].chegar(ola([{ id: 5, quem: 'lucy', texto: 'antiga' }, { id: 6, quem: 'lucy', texto: 'voltou?' }]));
++  assert.deepEqual(conexoes[1].mandadas.at(-1), { v: 1, tipo: 'dito', para: 'lucy', texto: 'oi', ref });
++  assert.deepEqual(depois, [['lucy', 'voltou?']]);
++  conexoes[1].chegar({ tipo: 'recebido', ref, ligada: true });
++  conexoes[1].close();
++  passar(3000);
++  conexoes[2].abrir();
++  conexoes[2].chegar(ola());
++  assert.ok(!conexoes[2].mandadas.some((m) => m.tipo === 'dito'), 'mandou de novo o que já tinha chegado');
++  ponte.fechar();
++});
++
++test('linha muda: sem resposta ao ping, liga de novo', (t) => {
++  const { conexoes, ponte, ola, passar } = montar(t);
++  conexoes[0].abrir();
++  conexoes[0].chegar(ola());
++  passar(25000);
++  assert.equal(conexoes[0].mandadas.at(-1), 'ping');
++  conexoes[0].chegar('pong');
++  passar(25000);
++  passar(10000); // desta vez ninguém respondeu
++  assert.equal(ponte.estado, 'caiu');
++  ponte.fechar();
++});
++
++test('aba escondida: pausa sem insistir, e volta quando pedem', (t) => {
++  const { conexoes, ponte, ola, passar } = montar(t);
++  conexoes[0].abrir();
++  conexoes[0].chegar(ola());
++  ponte.pausar();
++  passar(120000);
++  assert.equal(conexoes.length, 1);
++  ponte.tentarJa();
++  assert.equal(conexoes.length, 2);
++  ponte.fechar();
++});
++
++test('chave recusada: não insiste', (t) => {
++  const { conexoes, ponte, passar } = montar(t);
++  conexoes[0].abrir();
++  conexoes[0].chegar({ tipo: 'recusado' });
++  conexoes[0].close();
++  passar(120000);
++  assert.deepEqual([ponte.estado, conexoes.length], ['recusada', 1]);
++});
++
++test('parar de pensar vem antes do pedido; sem resposta, para sozinho', (t) => {
++  const { conexoes, ponte, mente, pedidos, ola, passar } = montar(t);
++  conexoes[0].abrir();
++  conexoes[0].chegar(ola());
++  mente.receber({ tipo: 'dito', texto: 'oi' });
++  conexoes[0].chegar({ tipo: 'recebido', ref: conexoes[0].mandadas.at(-1).ref, ligada: true });
++  conexoes[0].chegar({ tipo: 'pedido', muse: 'lucy', pedido: { v: 1, tipo: 'expressao', nome: 'feliz' } });
++  assert.deepEqual(pedidos.map((p) => [p.tipo, p.ativo ?? p.nome]), [['pensando', true], ['pensando', false], ['expressao', 'feliz']]);
++  conexoes[0].chegar({ tipo: 'pedido', muse: 'lucy', pedido: { v: 1, tipo: 'pensando', ativo: true } });
++  for (let i = 0; i < 10; i++) { passar(20000); conexoes[0].chegar('pong'); }
++  assert.deepEqual([pedidos.at(-1).tipo, pedidos.at(-1).ativo], ['pensando', false]);
++  conexoes[0].chegar({ tipo: 'pedido', muse: 'lucy', pedido: { v: 1, tipo: 'explodir' } });
++  conexoes[0].chegar('isto não é JSON');
++  assert.equal(pedidos.at(-1).tipo, 'pensando', 'pedido desconhecido passou');
++  ponte.fechar();
++});
+diff --git a/testes/troca.mjs b/testes/troca.mjs
+index 8b04a05..71080da 100644
+--- a/testes/troca.mjs
++++ b/testes/troca.mjs
+@@ -88,7 +88,7 @@ for (caso of CASOS) {
+       return escrever.call(this, texto, ...resto);
+     };
+   });
+-  await pagina.goto(`http://localhost:${servidor.address().port}/?teste`);
++  await pagina.goto(`http://localhost:${servidor.address().port}/?teste&ponte=nenhuma`);
+   await pagina.waitForFunction(() => window.__mundo?.muses.length, null, { timeout: 30000 });
+   const antes = await pagina.evaluate(() => {
+     const { muses, visitante, camera } = window.__mundo;
+diff --git a/testes/vrm.mjs b/testes/vrm.mjs
+index 8cf5046..cd85eeb 100644
+--- a/testes/vrm.mjs
++++ b/testes/vrm.mjs
+@@ -53,7 +53,7 @@ await contexto.route('https://cdn.jsdelivr.net/npm/**', (rota) => {
+   rota.fulfill({ path: path.join(AQUI, 'node_modules', local), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } });
+ });
+ 
+-await pagina.goto(`http://localhost:${servidor.address().port}/?teste`);
++await pagina.goto(`http://localhost:${servidor.address().port}/?teste&ponte=nenhuma`);
+ await pagina.waitForFunction(() => document.getElementById('aviso').hidden && window.__mundo?.muses.length, null, { timeout: 30000 });
+ if (pedidos.some((u) => u.includes('three-vrm') || u.includes('corpo-vrm'))) problemas.push('a página normal baixou a biblioteca de VRM');
+ 

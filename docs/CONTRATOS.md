@@ -146,7 +146,7 @@ Quem usa o corpo não sabe qual dos dois é.
 - `mente.tipo`: `"falas"` usa `falas.json`; `"ligada"` (P3.11) espera a Muse de verdade pela ponte. `"reserva": "falas"` só vale enquanto `PONTE` em `config.js` for `null`: com a ponte no ar, **ninguém fala no lugar dela**.
 - `roupas` (P6.6): cores do boneco que mudam em cada roupa. Só no boneco; o modelo `.vrm` tem a roupa dele.
 - Acessório da cabeça: medidas para uma cabeça de **raio 1**; `corpo.js` multiplica pelo raio real. Os da cintura são em metros.
-- `entrada`: a pelo menos 1,2 m das outras Muses (há teste). Nome não se repete.
+- `entrada`: a pelo menos 1,2 m das outras Muses. Nome não se repete. (Há teste para os dois desde a P4.1.)
 
 ### Muse
 ```js
@@ -296,7 +296,7 @@ WebSocket em `/v1/mundo`. A primeira mensagem é `entrar {chave}`; sem ela em 10
 | Navegador → ponte | `entrar {chave}` ou `{visita: true}` · `dito {para, texto, ref}` · `fez {nome, para, valor}` · `situacao` · `onde {x, z, giro, v, muse?}` (P5.3) · `chamar {muse}` (P5.3) · `ping` |
 | Ponte → navegador | `ola {voce, papel, muses, historico, gente}` · `recusado` · `recebido {ref, ligada}` · `eco` · `pedido {muse, pedido, para, id}` · `presenca {muse, ligada}` · `guardou {muse, faltam}` · `situacao` · `devagar` · `chegou`, `foi`, `onde`, `fez`, `murmurio`, `anfitriao {voce}`, `chamar`, `cheio` (P5.3) · `pong` |
 
-- `ref` identifica a fala: se a ligação cair, o navegador manda de novo e a ponte não repete.
+- `dito`: até 300 letras. `ref` identifica a fala: se a ligação cair, o navegador manda de novo e a ponte não repete.
 - `fez` só aceita nomes da lista `ACOES` de `servidor/src/diario.js`. Ação nova: acrescentar lá.
 - **Anfitrião** (P5.3): um navegador só faz as Muses andarem (o do dono; sem ele, o de quem chegou primeiro); os outros copiam.
 

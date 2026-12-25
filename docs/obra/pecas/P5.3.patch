@@ -1,0 +1,998 @@
+diff --git a/servidor/src/jardim.js b/servidor/src/jardim.js
+index 332fd49..295684d 100644
+--- a/servidor/src/jardim.js
++++ b/servidor/src/jardim.js
+@@ -15,6 +15,9 @@ const LETRAS_DO_VISITANTE = 300;
+ const HISTORICO = 40; // falas antigas mostradas a quem entra
+ const PEDACO_DO_DIARIO = 200; // acontecimentos por vez
+ const CONEXOES = 20;
++const GENTE = 4; // pessoas no jardim ao mesmo tempo, sem contar as Muses: cada corpo custa 13 desenhos
++const LIMITE_DO_JARDIM = 15; // metros do centro
++const GESTOS = new Set(['acenou', 'dancou', 'pulou']); // os que os outros veem
+ const FALAS_POR_HORA = 200; // por Muse
+ const ENTRE_MUSES = 6; // falas seguidas de Muse para Muse, sem ninguém de fora falar
+ const PAUSA_ENTRE_MUSES = 120 * SEGUNDO;
+@@ -41,6 +44,7 @@ export class Jardim extends DurableObject {
+     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+     this.esperas = new Map(); // muse → função que encerra a espera dela
+     this.ritmo = new Map(); // quem → { fichas, hora }: freio de mensagens
++    this.lugares = new Map(); // id de gente ou de Muse → { x, z, giro, v }; some se o servidor dormir, e volta no próximo passo
+     // Se o servidor reiniciou, as conexões caíram sem avisar.
+     for (const { id } of this.pessoas()) if (!this.conexoesDe(id).length) this.caiu(id);
+   }
+@@ -55,13 +59,14 @@ export class Jardim extends DurableObject {
+   }
+   ultimo() { return this.linhas('SELECT MAX(id) AS id FROM diario')[0].id ?? 0; }
+ 
+-  // serve(quem): quem recebe. Conversa só vai para quem conversa e para o dono do jardim.
++  mandar(ws, mensagem) {
++    try { ws?.send(JSON.stringify({ v: 1, ...mensagem })); } catch { /* conexão morrendo: o fechamento cuida dela */ }
++  }
++  // serve(quem, ws): quem recebe. Conversa só vai para quem conversa e para o dono do jardim.
+   avisarMundo(mensagem, serve = () => true) {
+-    const texto = JSON.stringify({ v: 1, ...mensagem });
+     for (const ws of this.ctx.getWebSockets()) {
+       const quem = ws.deserializeAttachment();
+-      if (!quem?.id || !serve(quem)) continue;
+-      try { ws.send(texto); } catch { /* conexão morrendo: o fechamento cuida dela */ }
++      if (quem?.id && serve(quem, ws)) this.mandar(ws, mensagem);
+     }
+   }
+ 
+@@ -177,6 +182,8 @@ export class Jardim extends DurableObject {
+         pedir('falar', { texto: falar }, ({ texto }) => ({
+           para: ouvinte, id: this.registrar({ quem: id, papel: 'muse', tipo: 'dito', para: ouvinte, texto }),
+         }), (quem) => quem.papel === 'dono' || quem.id === ouvinte);
++        // Os outros só veem que ela está falando com alguém.
++        this.avisarMundo({ tipo: 'murmurio', muse: id }, (quem) => quem.papel !== 'dono' && quem.id !== ouvinte);
+       }
+     }
+     return avisos;
+@@ -235,7 +242,13 @@ export class Jardim extends DurableObject {
+       if (m.tipo === 'entrar') await this.entrar(ws, m);
+       return;
+     }
++    if (m.tipo === 'onde') return this.mudarDeLugar(ws, quem, m);
+     if (!this.temFolego(`mundo ${quem.id}`, 20, 2)) return ws.send(JSON.stringify({ v: 1, tipo: 'devagar' }));
++    if (m.tipo === 'fez' && GESTOS.has(m.nome)) this.avisarMundo({ tipo: 'fez', quem: quem.id, nome: m.nome }, (outro) => outro.id !== quem.id);
++    if (m.tipo === 'chamar' && this.existeMuse(m.muse)) {
++      return this.mandar(this.anfitriao(), { tipo: 'chamar', muse: m.muse, quem: quem.id });
++    }
++    if (quem.papel === 'visita') return; // quem não tem chave é visto, mas não fala nem entra no diário
+     const para = this.existeMuse(m.para) ? m.para : null;
+     if (m.tipo === 'dito') {
+       const texto = limparTexto(m.texto, LETRAS_DO_VISITANTE);
+@@ -254,8 +267,44 @@ export class Jardim extends DurableObject {
+ 
+   existeMuse(id) { return typeof id === 'string' && quemTemChave(this.env).muse.includes(id); }
+ 
+-  async entrar(ws, { chave }) {
+-    const quem = await quemE(chave, this.env);
++  // Quem está com o jardim aberto agora, com ou sem chave: [{ id, papel }], sem repetir, na ordem de chegada.
++  gente() {
++    const lista = this.ctx.getWebSockets().map((ws) => ws.deserializeAttachment()).filter((q) => q?.id);
++    return [...new Map(lista.sort((a, b) => a.desde - b.desde).map((q) => [q.id, q])).values()];
++  }
++
++  // Um navegador só faz as Muses andarem: o do dono; sem ele, o de quem chegou primeiro. Os outros copiam.
++  // É a conexão que conta, não a pessoa: o Alan pode estar no computador e no celular.
++  anfitriao() {
++    const ordem = { dono: 0, amigo: 1, visita: 2 };
++    const conexoes = this.ctx.getWebSockets().map((ws) => ({ ws, quem: ws.deserializeAttachment() })).filter((c) => c.quem?.id);
++    conexoes.sort((a, b) => ordem[a.quem.papel] - ordem[b.quem.papel] || a.quem.desde - b.quem.desde);
++    return conexoes[0]?.ws ?? null;
++  }
++  avisarAnfitriao() {
++    const escolhida = this.anfitriao();
++    for (const ws of this.ctx.getWebSockets()) {
++      if (ws.deserializeAttachment()?.id) this.mandar(ws, { tipo: 'anfitriao', voce: ws === escolhida });
++    }
++  }
++
++  mudarDeLugar(ws, quem, { muse, x, z, giro, v }) {
++    if (!this.temFolego(`passos ${quem.id}`, 60, 45)) return; // cada corpo anda 8 vezes por segundo
++    if (![x, z, giro, v].every(Number.isFinite) || Math.max(Math.abs(x), Math.abs(z)) > LIMITE_DO_JARDIM || v < 0 || v > 10) return;
++    if (muse !== undefined && (!this.existeMuse(muse) || ws !== this.anfitriao())) return;
++    const lugar = { x, z, giro, v };
++    this.lugares.set(muse ?? quem.id, lugar);
++    // O lugar de uma Muse vai para todos os outros navegadores, inclusive o outro aparelho da mesma pessoa.
++    this.avisarMundo({ tipo: 'onde', ...(muse ? { muse } : { quem: quem.id }), ...lugar }, (outro, conexao) => (muse ? conexao !== ws : outro.id !== quem.id));
++  }
++
++  async entrar(ws, { chave, visita }) {
++    const quem = visita && this.env.VISITAS === '1'
++      ? { id: `visita-${crypto.randomUUID().slice(0, 8)}`, papel: 'visita' } : await quemE(chave, this.env);
++    if (quem && !this.conexoesDe(quem.id).length && this.gente().length >= GENTE && quem.papel !== 'dono') {
++      ws.send(JSON.stringify({ v: 1, tipo: 'cheio' }));
++      return ws.close(4429, 'jardim cheio');
++    }
+     if (!quem || quem.papel === 'muse') {
+       ws.send(JSON.stringify({ v: 1, tipo: 'recusado' }));
+       return ws.close(4401, 'chave errada');
+@@ -263,7 +312,7 @@ export class Jardim extends DurableObject {
+     ws.serializeAttachment({ ...quem, desde: Date.now() });
+     this.reagendar();
+     const [pessoa] = this.linhas('SELECT * FROM pessoas WHERE id = ?', quem.id);
+-    if (pessoa) this.sql.exec('UPDATE pessoas SET caiu = NULL WHERE id = ?', quem.id);
++    if (quem.papel === 'visita') { /* não entra no diário */ } else if (pessoa) this.sql.exec('UPDATE pessoas SET caiu = NULL WHERE id = ?', quem.id);
+     else {
+       this.sql.exec('INSERT INTO pessoas (id, entrou) VALUES (?, ?)', quem.id, Date.now());
+       this.registrar({ quem: quem.id, papel: quem.papel, tipo: 'entrou' });
+@@ -271,7 +320,13 @@ export class Jardim extends DurableObject {
+     const historico = this.linhas(`SELECT * FROM (SELECT id, hora, quem, para, texto FROM diario
+       WHERE tipo = 'dito' AND (? = 'dono' OR quem = ? OR para = ?) ORDER BY id DESC LIMIT ?) ORDER BY id`,
+     quem.papel, quem.id, quem.id, HISTORICO);
+-    ws.send(JSON.stringify({ v: 1, tipo: 'ola', voce: quem.id, papel: quem.papel, muses: this.situacaoDasMuses(), historico }));
++    const lugares = Object.fromEntries(this.lugares);
++    const gente = this.gente().filter((q) => q.id !== quem.id).map(({ id, papel }) => ({ id, papel, ...lugares[id] }));
++    const muses = this.situacaoDasMuses();
++    for (const id of Object.keys(muses)) if (lugares[id]) muses[id].onde = lugares[id];
++    ws.send(JSON.stringify({ v: 1, tipo: 'ola', voce: quem.id, papel: quem.papel, muses, historico, gente }));
++    this.avisarMundo({ tipo: 'chegou', quem: quem.id, papel: quem.papel }, (outro) => outro.id !== quem.id);
++    this.avisarAnfitriao();
+   }
+ 
+   situacaoDasMuses() {
+@@ -284,10 +339,14 @@ export class Jardim extends DurableObject {
+   async webSocketClose(ws) { this.desligou(ws); }
+   async webSocketError(ws) { this.desligou(ws); }
+   desligou(ws) {
+-    const id = ws.deserializeAttachment()?.id;
++    const { id, papel } = ws.deserializeAttachment() ?? {};
+     if (!id) return;
+     ws.serializeAttachment(null); // já não conta como gente
+-    if (!this.conexoesDe(id).length) this.caiu(id);
++    this.avisarAnfitriao();
++    if (this.conexoesDe(id).length) return;
++    this.lugares.delete(id);
++    this.avisarMundo({ tipo: 'foi', quem: id });
++    if (papel !== 'visita') this.caiu(id);
+   }
+   caiu(id) {
+     this.sql.exec('UPDATE pessoas SET caiu = ? WHERE id = ? AND caiu IS NULL', Date.now(), id);
+diff --git a/src/comum/seguidor.js b/src/comum/seguidor.js
+new file mode 100644
+index 0000000..67be76a
+--- /dev/null
++++ b/src/comum/seguidor.js
+@@ -0,0 +1,36 @@
++// Seguir alguém que se mexe em outro navegador, com notícias que chegam poucas vezes por segundo.
++import { suavizar, suavizarAngulo } from './numeros.js';
++
++const SALTO = 3; // metros; longe demais para andar até lá: aparece no lugar
++const ADIVINHA = 0.3; // segundos seguindo em frente sem notícia nova
++
++// Leva "posicao" para onde a pessoa está, com notícias que chegam poucas vezes por segundo.
++export function criarSeguidor(posicao, giroInicial = 0) {
++  const alvo = { x: posicao.x, z: posicao.z, giro: giroInicial, v: 0 };
++  let desde = Infinity;
++  let giro = giroInicial;
++
++  function noticia({ x, z, giro: g, v }) {
++    Object.assign(alvo, { x, z, giro: g, v });
++    desde = 0;
++    if (Math.hypot(x - posicao.x, z - posicao.z) < SALTO) return;
++    posicao.x = x;
++    posicao.z = z;
++    giro = g;
++  }
++
++  // Devolve { giro, v } para o corpo.
++  function atualizar(dt) {
++    desde += dt;
++    if (alvo.v > 0 && desde < ADIVINHA) { // continua andando até a próxima notícia, para não dar soquinhos
++      alvo.x += Math.sin(alvo.giro) * alvo.v * dt;
++      alvo.z += Math.cos(alvo.giro) * alvo.v * dt;
++    } else if (desde > 1) alvo.v = 0;
++    posicao.x = suavizar(posicao.x, alvo.x, 12, dt);
++    posicao.z = suavizar(posicao.z, alvo.z, 12, dt);
++    giro = suavizarAngulo(giro, alvo.giro, 12, dt);
++    return { giro, v: alvo.v };
++  }
++
++  return { noticia, atualizar };
++}
+diff --git a/src/interface/medidor.js b/src/interface/medidor.js
+new file mode 100644
+index 0000000..dd9d3b6
+--- /dev/null
++++ b/src/interface/medidor.js
+@@ -0,0 +1,18 @@
++// Abrir com ?fps no fim do endereço mostra quadros por segundo, versão e chamadas de desenho.
++export function criarMedidor(renderizador, versao) {
++  const caixa = document.createElement('div');
++  caixa.id = 'fps';
++  caixa.textContent = '… fps';
++  document.body.appendChild(caixa);
++  let quadros = 0;
++  let inicio = performance.now();
++  return () => {
++    quadros++;
++    const agora = performance.now();
++    if (agora - inicio < 1000) return;
++    const fps = Math.round((quadros * 1000) / (agora - inicio));
++    caixa.textContent = `${fps} fps · ${versao} · ${renderizador.info.render.calls} desenhos`;
++    quadros = 0;
++    inicio = agora;
++  };
++}
+diff --git a/src/jogador/outros.js b/src/jogador/outros.js
+new file mode 100644
+index 0000000..01f96fb
+--- /dev/null
++++ b/src/jogador/outros.js
+@@ -0,0 +1,45 @@
++// Os outros que estão no jardim: um corpo para cada um, seguindo o que chega de longe.
++import { criarSeguidor } from '../comum/seguidor.js';
++
++// criarCorpo({ id, papel }) → corpo (contrato "Corpo") já com a placa.
++export function criarOutros({ cena, criarCorpo }) {
++  const gente = new Map(); // id → { corpo, seguidor }
++
++  function chegou({ id, papel, ...onde }) {
++    if (gente.has(id)) return;
++    const corpo = criarCorpo({ id, papel });
++    corpo.raiz.visible = false; // até saber onde está
++    corpo.raiz.userData.pessoa = id;
++    cena.add(corpo.raiz);
++    gente.set(id, { corpo, seguidor: criarSeguidor(corpo.raiz.position) });
++    if (Number.isFinite(onde.x)) noticia(id, onde);
++  }
++
++  function foi(id) {
++    gente.get(id)?.corpo.descartar();
++    gente.delete(id);
++  }
++
++  function noticia(id, onde) {
++    const pessoa = gente.get(id);
++    if (!pessoa) return;
++    pessoa.seguidor.noticia(onde);
++    pessoa.corpo.raiz.visible = true;
++  }
++
++  function atualizar(dt) {
++    for (const { corpo, seguidor } of gente.values()) {
++      const { giro, v } = seguidor.atualizar(dt);
++      corpo.raiz.rotation.y = giro;
++      corpo.andar(v);
++      corpo.atualizar(dt);
++    }
++  }
++
++  return {
++    chegou, foi, noticia, atualizar,
++    fez: (id, gesto) => gente.get(id)?.corpo.gesto(gesto),
++    onde: (id) => gente.get(id)?.corpo.raiz.position,
++    limpar() { for (const id of [...gente.keys()]) foi(id); },
++  };
++}
+diff --git a/src/jogador/visitante.js b/src/jogador/visitante.js
+index 6c581be..7f359b1 100644
+--- a/src/jogador/visitante.js
++++ b/src/jogador/visitante.js
+@@ -11,6 +11,7 @@ export function criarVisitante({ corpo, colisao, x, z }) {
+   const comoAndar = { ignorar: colisor };
+   const rota = criarRota({ posicao, colisao, velocidade: VELOCIDADE, opcoes: comoAndar });
+   let olharNoFim = null; // para quem se vira ao chegar
++  let velocidade = 0;
+ 
+   function virar(dx, dz, dt) {
+     corpo.raiz.rotation.y = suavizarAngulo(corpo.raiz.rotation.y, Math.atan2(dx, dz), 12, dt);
+@@ -32,6 +33,7 @@ export function criarVisitante({ corpo, colisao, x, z }) {
+     colisor.z = posicao.z;
+     if (situacao === 'andando') {
+       virar(rota.passo.x, rota.passo.z, dt);
++      velocidade = VELOCIDADE;
+       corpo.andar(VELOCIDADE);
+       return;
+     }
+@@ -39,6 +41,7 @@ export function criarVisitante({ corpo, colisao, x, z }) {
+     if (situacao === 'chegou' && olharNoFim) {
+       corpo.raiz.rotation.y = Math.atan2(olharNoFim.x - posicao.x, olharNoFim.z - posicao.z);
+     }
++    velocidade = 0;
+     corpo.andar(0);
+   }
+ 
+@@ -57,11 +60,13 @@ export function criarVisitante({ corpo, colisao, x, z }) {
+     colisor.z = posicao.z;
+     const andou = Math.hypot(lado, frente);
+     if (andou > 0.05) virar(dx, dz, dt);
+-    corpo.andar(andou * VELOCIDADE);
++    velocidade = andou > 0.05 ? andou * VELOCIDADE : 0;
++    corpo.andar(velocidade);
+   }
+ 
+   return {
+     posicao, colisor, corpo, atualizar, seguir, parar,
+     get andandoSozinho() { return rota.ativa; },
++    get velocidade() { return +velocidade.toFixed(1); },
+   };
+ }
+diff --git a/src/ligacao-gente.js b/src/ligacao-gente.js
+new file mode 100644
+index 0000000..32da45e
+--- /dev/null
++++ b/src/ligacao-gente.js
+@@ -0,0 +1,96 @@
++// Quem mais está no jardim: manda onde estou, mostra os outros e faz as Muses estarem no mesmo lugar para todos.
++import { criarOutros } from './jogador/outros.js';
++import { criarBoneco } from './personagens/boneco.js';
++import { criarPlaca } from './personagens/placa.js';
++
++const ENTRE_NOTICIAS = 0.125; // segundos: 8 por segundo
++const MUDOU = 0.02; // metros
++const VIROU = 0.05; // radianos
++const GESTOS = { acenou: 'acenar', dancou: 'dancar', pulou: 'pular' };
++const ROUPAS = ['#d9534f', '#5cb85c', '#f0ad4e', '#8e6fd6', '#3fa7a0', '#d66f9c', '#7a8b99'];
++const CABELOS = ['#3b2a20', '#1f1f24', '#8a5a2b', '#c98f3c', '#7a2e2e'];
++
++const sorteio = (id) => [...id].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7); // sempre a mesma aparência para o mesmo nome
++const nomeDe = (id, papel) => (papel === 'visita' ? 'Visita' : id.split('-').map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' '));
++
++// aoMurmurar(muse): ela está falando com outra pessoa.
++export function criarLigacaoDaGente({ cena, muses, visitante, aoMurmurar }) {
++  let ponte = null;
++  let anfitriao = true; // sozinho no jardim, as Muses andam por conta deste navegador
++  let falta = 0;
++  const mandado = new Map(); // 'eu' ou id da Muse → último lugar mandado
++  const guardados = new Map(); // lugar de Muse que ainda não chegou ao jardim
++  const achar = (id) => muses.find((muse) => muse.id === id);
++
++  const outros = criarOutros({
++    cena,
++    criarCorpo({ id, papel }) {
++      const n = sorteio(id);
++      const corpo = criarBoneco({ altura: 1.6, roupa: ROUPAS[n % ROUPAS.length], cabelo: CABELOS[n % CABELOS.length] });
++      const placa = criarPlaca(nomeDe(id, papel));
++      placa.position.y = 1.9;
++      corpo.raiz.add(placa);
++      return corpo;
++    },
++  });
++
++  function moverMuse(id, onde) {
++    if (achar(id)) achar(id).seguirDeLonge(onde);
++    else guardados.set(id, onde);
++  }
++
++  const RECEBER = {
++    ola({ gente, muses: situacao }) {
++      outros.limpar();
++      mandado.clear();
++      for (const pessoa of gente) outros.chegou(pessoa);
++      for (const [id, { onde }] of Object.entries(situacao)) if (onde) moverMuse(id, onde);
++    },
++    chegou: ({ quem, papel }) => outros.chegou({ id: quem, papel }),
++    foi: ({ quem }) => outros.foi(quem),
++    onde({ quem, muse, ...onde }) {
++      if (muse) moverMuse(muse, onde);
++      else outros.noticia(quem, onde);
++    },
++    fez: ({ quem, nome }) => outros.fez(quem, GESTOS[nome]),
++    anfitriao({ voce }) {
++      if (anfitriao === voce) return;
++      anfitriao = voce;
++      if (anfitriao) for (const muse of muses) muse.seguirDeLonge(null);
++      mandado.clear();
++    },
++    chamar({ muse, quem }) {
++      const onde = outros.onde(quem);
++      if (onde) achar(muse)?.irPertoDe(onde);
++    },
++    murmurio: ({ muse }) => achar(muse) && aoMurmurar(achar(muse)),
++  };
++
++  function mandarLugar(chave, { x, z }, giro, v, extra) {
++    const antes = mandado.get(chave);
++    if (antes && Math.hypot(x - antes.x, z - antes.z) < MUDOU && Math.abs(giro - antes.giro) < VIROU && v === antes.v) return;
++    const lugar = { x: +x.toFixed(2), z: +z.toFixed(2), giro: +giro.toFixed(2), v };
++    mandado.set(chave, lugar);
++    ponte.mandar({ tipo: 'onde', ...extra, ...lugar });
++  }
++
++  function atualizar(dt) {
++    outros.atualizar(dt);
++    if (ponte?.estado !== 'aberta') return RECEBER.anfitriao({ voce: true }); // sem ligação, as Muses andam por conta deste navegador
++    falta -= dt;
++    if (falta > 0) return;
++    falta = ENTRE_NOTICIAS;
++    mandarLugar('eu', visitante.posicao, visitante.corpo.raiz.rotation.y, visitante.velocidade);
++    if (anfitriao) for (const muse of muses) mandarLugar(muse.id, muse.posicao, muse.corpo.raiz.rotation.y, muse.velocidade, { muse: muse.id });
++  }
++
++  return {
++    ligar(p) { ponte = p; },
++    receber(m) { if (Object.hasOwn(RECEBER, m.tipo)) RECEBER[m.tipo](m); },
++    atualizar,
++    // Uma Muse entrou no jardim: se já se sabe onde ela está para os outros, vai para lá.
++    chegouMuse() { for (const [id, onde] of guardados) if (achar(id)) { guardados.delete(id); if (!anfitriao) achar(id).seguirDeLonge(onde); } },
++    // Chamar uma Muse: quem manda nela é o anfitrião; os outros pedem.
++    chamar(muse) { if (anfitriao) return false; ponte.mandar({ tipo: 'chamar', muse: muse.id }); return true; },
++  };
++}
+diff --git a/src/ligacao-passeio.js b/src/ligacao-passeio.js
+index c3f01c9..e63f98d 100644
+--- a/src/ligacao-passeio.js
++++ b/src/ligacao-passeio.js
+@@ -8,7 +8,7 @@ const FORA_DA_TELA = 100; // metros a mais na conta de quem não aparece
+ 
+ // aoChamar(muse) e aoIr(muse): o visitante chamou alguém ou foi até alguém.
+ export function criarLigacaoDoPasseio({
+-  muses, visitante, colisao, camera, conversaAberta, escolhida, aoChamar = () => {}, aoIr = () => {},
++  muses, visitante, colisao, camera, conversaAberta, escolhida, aoChamar = () => {}, aoIr = () => {}, chamarDeLonge = () => false,
+ }) {
+   const visao = new THREE.Frustum();
+   const matriz = new THREE.Matrix4();
+@@ -21,7 +21,7 @@ export function criarLigacaoDoPasseio({
+     aoChamar() {
+       visitante.parar(); // senão os dois andam e se desencontram
+       if (!alvo) return;
+-      alvo.irPertoDe(visitante.posicao);
++      if (!chamarDeLonge(alvo)) alvo.irPertoDe(visitante.posicao);
+       aoChamar(alvo);
+     },
+     aoIr() {
+diff --git a/src/ligacao-ponte.js b/src/ligacao-ponte.js
+index b228f53..bf488d9 100644
+--- a/src/ligacao-ponte.js
++++ b/src/ligacao-ponte.js
+@@ -18,7 +18,8 @@ function chaveDoLink() {
+ }
+ 
+ // muses: a lista viva do jardim. conversa: a de ligacao-conversa.js. Chamar mostrar() quando uma Muse chega ao jardim.
+-export function criarLigacaoDaPonte({ endereco, muses, conversa }) {
++// aoGente(m): notícia sobre os outros que estão no jardim.
++export function criarLigacaoDaPonte({ endereco, muses, conversa, aoGente }) {
+   if (!endereco) return { ponte: null, mostrar() {} };
+   const achar = (id) => muses.find((muse) => muse.id === id);
+   const lembradas = new Set(); // Muses cuja conversa antiga já foi para o painel
+@@ -27,7 +28,7 @@ export function criarLigacaoDaPonte({ endereco, muses, conversa }) {
+   const chave = doLink ?? lembrar();
+ 
+   const painel = criarPainelDaLigacao({
+-    aoAbrir() { ponte?.perguntar(); },
++    aoAbrir() { ponte.perguntar(); },
+     aoEntrar(nova) { guardar(nova); location.reload(); },
+     aoSair() { guardar(null); location.reload(); },
+     async aoCopiar() {
+@@ -49,7 +50,7 @@ export function criarLigacaoDaPonte({ endereco, muses, conversa }) {
+ 
+   // A conversa de outros dias entra no painel uma vez, quando a Muse e a ligação já existem.
+   function lembrarDe(muse) {
+-    if (lembradas.has(muse.id) || ponte?.estado !== 'aberta') return;
++    if (lembradas.has(muse.id) || ponte.estado !== 'aberta') return;
+     lembradas.add(muse.id);
+     conversa.lembrar(muse, ponte.historico
+       .filter(({ quem, para }) => quem === muse.id || para === muse.id)
+@@ -57,9 +58,9 @@ export function criarLigacaoDaPonte({ endereco, muses, conversa }) {
+   }
+ 
+   function mostrar() {
+-    if (ponte?.estado === 'recusada') guardar(null);
+-    const ligaveis = muses.filter((muse) => ponte?.muses.has(muse.id));
+-    painel.mostrar(ponte?.estado ?? 'sem-chave', ligaveis.map(({ id, nome }) => ({ id, nome, ...ponte.muses.get(id) })));
++    if (ponte.estado === 'recusada') guardar(null);
++    const ligaveis = muses.filter((muse) => ponte.muses.has(muse.id));
++    painel.mostrar(chave ? ponte.estado : 'sem-chave', ligaveis.map(({ id, nome }) => ({ id, nome, ...ponte.muses.get(id) })));
+     for (const muse of muses) {
+       if (!muse.temMente) continue;
+       lembrarDe(muse);
+@@ -68,22 +69,21 @@ export function criarLigacaoDaPonte({ endereco, muses, conversa }) {
+     conversa.aoMudarLigacao();
+   }
+ 
+-  let ponte = null;
+-  if (chave) {
+-    ponte = criarPonte({
+-      endereco,
+-      chave,
+-      aoMudar: () => mostrar(),
+-      aoFalarDepois: (id, texto) => achar(id)?.executar(mensagem('falar', { texto })),
+-    });
+-    let sair = null;
+-    document.addEventListener('visibilitychange', () => {
+-      clearTimeout(sair);
+-      if (document.hidden) sair = setTimeout(ponte.pausar, ESCONDIDA);
+-      else ponte.tentarJa();
+-    });
+-    window.addEventListener('online', () => ponte.tentarJa());
+-  }
++  // Sem chave também liga: é visita, que vê e é vista, mas não conversa.
++  const ponte = criarPonte({
++    endereco,
++    chave,
++    aoGente,
++    aoMudar: () => mostrar(),
++    aoFalarDepois: (id, texto) => achar(id)?.executar(mensagem('falar', { texto })),
++  });
++  let sair = null;
++  document.addEventListener('visibilitychange', () => {
++    clearTimeout(sair);
++    if (document.hidden) sair = setTimeout(ponte.pausar, ESCONDIDA);
++    else ponte.tentarJa();
++  });
++  window.addEventListener('online', () => ponte.tentarJa());
+   mostrar();
+   return { ponte, mostrar };
+ }
+diff --git a/src/main.js b/src/main.js
+index c2e1e41..4ef814b 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -16,7 +16,9 @@ import { criarLigacaoDosGestos } from './ligacao-gestos.js';
+ import { criarLigacaoDaPonte } from './ligacao-ponte.js';
+ import { criarLembrancas } from './ligacao-lembrancas.js';
+ import { criarEscolha } from './ligacao-escolha.js';
++import { criarLigacaoDaGente } from './ligacao-gente.js';
+ import { criarBaloes } from './interface/balao.js';
++import { criarMedidor } from './interface/medidor.js';
+ import { PONTE, VERSAO, VISITANTE } from './config.js';
+ 
+ const aviso = document.getElementById('aviso');
+@@ -34,26 +36,6 @@ const parametros = new URLSearchParams(location.search);
+ const ponteDoTeste = location.hostname === 'localhost' ? parametros.get('ponte') : null;
+ const enderecoDaPonte = ponteDoTeste === 'nenhuma' ? null : ponteDoTeste ?? PONTE;
+ 
+-// Abrir com ?fps no fim do endereço mostra quadros por segundo, versão e chamadas de desenho.
+-function criarMedidor(renderizador) {
+-  if (!parametros.has('fps')) return () => {};
+-  const caixa = document.createElement('div');
+-  caixa.id = 'fps';
+-  caixa.textContent = '… fps';
+-  document.body.appendChild(caixa);
+-  let quadros = 0;
+-  let inicio = performance.now();
+-  return () => {
+-    quadros++;
+-    const agora = performance.now();
+-    if (agora - inicio < 1000) return;
+-    const fps = Math.round((quadros * 1000) / (agora - inicio));
+-    caixa.textContent = `${fps} fps · ${VERSAO} · ${renderizador.info.render.calls} desenhos`;
+-    quadros = 0;
+-    inicio = agora;
+-  };
+-}
+-
+ function iniciar(renderizador) {
+   renderizador.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+   renderizador.shadowMap.enabled = true;
+@@ -103,7 +85,7 @@ function iniciar(renderizador) {
+   ajustar();
+ 
+   const entrada = criarEntrada(renderizador.domElement);
+-  const medir = criarMedidor(renderizador);
++  const medir = parametros.has('fps') ? criarMedidor(renderizador, VERSAO) : () => {};
+   const muses = []; // enche quando as fichas chegam
+   const escolha = criarEscolha({ muses, camera });
+   const escolhida = () => escolha.escolhida;
+@@ -111,11 +93,16 @@ function iniciar(renderizador) {
+     muses, visitante, entrada, tela: renderizador.domElement, camera: terceiraPessoa, tapaVisao, escolhida,
+   });
+   const baloes = criarBaloes();
+-  const ligacao = criarLigacaoDaPonte({ endereco: enderecoDaPonte, muses, conversa });
++  const gente = criarLigacaoDaGente({
++    cena, muses, visitante, aoMurmurar: (muse) => baloes.mostrar(muse.id, '💬', 3),
++  });
++  const ligacao = criarLigacaoDaPonte({ endereco: enderecoDaPonte, muses, conversa, aoGente: gente.receber });
++  gente.ligar(ligacao.ponte);
+   const lugares = Object.assign({}, ...objetos.map((o) => o.lugares));
+   const lembrancas = criarLembrancas({ ponte: ligacao.ponte, visitante, lugares });
+   const passeio = criarLigacaoDoPasseio({
+     muses, visitante, colisao, camera, escolhida, conversaAberta: () => conversa.aberta, aoChamar: lembrancas.chamou, aoIr: lembrancas.foiAte,
++    chamarDeLonge: gente.chamar,
+   });
+   const gestos = criarLigacaoDosGestos({
+     muses, visitante, camera: terceiraPessoa, conversaAberta: () => conversa.aberta, aoFazer: lembrancas.fezGesto,
+@@ -158,6 +145,7 @@ function iniciar(renderizador) {
+     conversa.atualizar(dt);
+     gestos.atualizar(dt);
+     lembrancas.atualizar(dt);
++    gente.atualizar(dt);
+     terceiraPessoa.atualizar(dt, visitante.posicao, tapaVisao);
+     visitante.corpo.raiz.visible = terceiraPessoa.mostraCorpo;
+     renderizador.render(cena, camera);
+@@ -169,7 +157,10 @@ function iniciar(renderizador) {
+ 
+   // O jardim já está na tela; os Muses entram quando as fichas chegarem.
+   const comum = { ...aoMuse, colisao, lugares, ponte: ligacao.ponte, falasFixas: !enderecoDaPonte };
+-  chamarMuses(cena, muses, comum, ligacao.mostrar);
++  chamarMuses(cena, muses, comum, () => {
++    gente.chegouMuse();
++    ligacao.mostrar();
++  });
+ }
+ 
+ async function chamarMuses(cena, muses, comum, aoChegar) {
+diff --git a/src/mentes/ponte.js b/src/mentes/ponte.js
+index 8eb438a..8bf379f 100644
+--- a/src/mentes/ponte.js
++++ b/src/mentes/ponte.js
+@@ -6,10 +6,17 @@ const BATIDA = 25000; // ms entre um "ping" e outro
+ const SEM_RESPOSTA = 10000; // ms para o "pong" chegar
+ const TENTATIVAS = [1000, 2000, 4000, 8000, 15000, 30000]; // ms até tentar de novo
+ const PENSANDO_DEMAIS = 180000;
++const ACABOU = new Set(['fechada', 'recusada', 'sozinho']); // daqui não se tenta de novo
+ const ENTRE_CHEGADAS = 600000; // "chegou perto" no máximo a cada 10 minutos por Muse
+ 
++const GENTE = new Set(['ola', 'chegou', 'foi', 'onde', 'fez', 'anfitriao', 'chamar', 'murmurio']);
++
++// chave: sem ela, entra como visita, que vê e é vista mas não conversa.
+ // aoMudar(): mudou a ligação ou a presença de alguém. aoFalarDepois(id, texto): fala que chegou durante uma queda.
+-export function criarPonte({ endereco, chave, aoMudar = () => {}, aoFalarDepois = () => {}, Conexao = globalThis.WebSocket }) {
++// aoGente(m): notícia sobre quem está no jardim.
++export function criarPonte({
++  endereco, chave, aoMudar = () => {}, aoFalarDepois = () => {}, aoGente = () => {}, Conexao = globalThis.WebSocket,
++}) {
+   const destinos = new Map(); // muse → enviar(pedido, para) do corpo dela; para: a outra Muse, se a fala é entre elas
+   const muses = new Map(); // muse → { ligada, faltam }
+   const porConfirmar = new Map(); // ref → mensagem ainda não recebida pela ponte
+@@ -80,17 +87,18 @@ export function criarPonte({ endereco, chave, aoMudar = () => {}, aoFalarDepois
+       porConfirmar.delete(ref);
+       if (para && ligada) pensando(para, true);
+     },
+-    recusado() { mudar('recusada'); },
++    recusado() { mudar(chave ? 'recusada' : 'sozinho'); },
++    cheio() { mudar('sozinho'); },
+   };
+ 
+   function ligar() {
+     clearTimeout(novaTentativa);
+-    if (estado === 'fechada' || estado === 'recusada' || (conexao && conexao.readyState < 2)) return;
++    if (ACABOU.has(estado) || (conexao && conexao.readyState < 2)) return;
+     if (estado === 'pausada') estado = 'ligando';
+     const esta = new Conexao(`${endereco.replace(/^http/, 'ws')}/v1/mundo`);
+     conexao = esta;
+     esta.onopen = () => {
+-      mandar({ tipo: 'entrar', chave });
++      mandar(chave ? { tipo: 'entrar', chave } : { tipo: 'entrar', visita: true });
+       batida = setInterval(() => {
+         esta.send('ping');
+         prazo ??= setTimeout(() => esta.close(), SEM_RESPOSTA); // linha muda: melhor ligar de novo
+@@ -103,6 +111,7 @@ export function criarPonte({ endereco, chave, aoMudar = () => {}, aoFalarDepois
+       let m;
+       try { m = JSON.parse(data); } catch { return; }
+       if (Object.hasOwn(RECEBER, m?.tipo)) RECEBER[m.tipo](m);
++      if (GENTE.has(m?.tipo)) aoGente(m);
+     };
+     esta.onclose = () => {
+       if (conexao !== esta) return;
+@@ -110,7 +119,7 @@ export function criarPonte({ endereco, chave, aoMudar = () => {}, aoFalarDepois
+       clearTimeout(prazo);
+       prazo = null;
+       conexao = null;
+-      if (estado === 'fechada' || estado === 'recusada' || estado === 'pausada') return;
++      if (ACABOU.has(estado) || estado === 'pausada') return;
+       for (const id of destinos.keys()) pensando(id, false);
+       const pausa = TENTATIVAS[Math.min(tentativa++, TENTATIVAS.length - 1)];
+       novaTentativa = setTimeout(ligar, pausa * (0.8 + Math.random() * 0.4));
+@@ -136,6 +145,7 @@ export function criarPonte({ endereco, chave, aoMudar = () => {}, aoFalarDepois
+         }
+       },
+       descartar() { destinos.delete(id); },
++      conversa: Boolean(chave), // a visita vê os gestos dela, mas não conversa
+       get ligada() { return estado === 'aberta' && Boolean(muses.get(id)?.ligada); },
+     };
+   }
+@@ -149,13 +159,15 @@ export function criarPonte({ endereco, chave, aoMudar = () => {}, aoFalarDepois
+   return {
+     mente,
+     fez,
++    mandar,
++    podeConversar: Boolean(chave),
+     // Pede de novo quem está ligada e quanto falta cada uma guardar; a resposta vem por aoMudar().
+     perguntar() { mandar({ tipo: 'situacao' }); },
+     // Voltou para a aba ou a internet voltou: não esperar a próxima tentativa.
+     tentarJa() { if (estado === 'caiu' || estado === 'pausada') ligar(); },
+     // Aba escondida há um tempo: a visita acabou, e as Muses podem guardar o que viveram. tentarJa() volta.
+     pausar() {
+-      if (estado === 'fechada' || estado === 'recusada') return;
++      if (ACABOU.has(estado)) return;
+       clearTimeout(novaTentativa);
+       estado = 'pausada';
+       conexao?.close();
+diff --git a/src/personagens/muse.js b/src/personagens/muse.js
+index f50a8a6..7e2d275 100644
+--- a/src/personagens/muse.js
++++ b/src/personagens/muse.js
+@@ -1,9 +1,11 @@
+ // Um personagem do jardim: ficha + corpo + mente (contrato "Muse").
+ import * as THREE from 'three';
+ import { limitar, suavizarAngulo } from '../comum/numeros.js';
++import { VELOCIDADE_DO_MUSE } from '../config.js';
+ import { criarCorpo, carregarModelo } from './corpo.js';
+ import { criarPlaca } from './placa.js';
+ import { criarPasseio } from './passeio.js';
++import { criarSeguidor } from '../comum/seguidor.js';
+ import { criarMenteFalas } from '../mentes/falas.js';
+ import { limparPedido, mensagem } from '../mentes/mensagens.js';
+ 
+@@ -70,7 +72,9 @@ export async function criarMuse({
+     rumo = Math.atan2(ponto.x - posicao.x, ponto.z - posicao.z);
+   }
+ 
++  const corpoParado = () => muse.corpo.andar(0);
+   let falaResta = 0; // segundos de boca mexendo
++  let deLonge = null; // quando outro navegador manda no corpo dela
+   let visita = null; // o visitante, para "ir para perto da visita"
+ 
+   const passeio = criarPasseio({
+@@ -91,6 +95,7 @@ export async function criarMuse({
+   // para: id de com quem ela fala, quando é outra Muse.
+   function executar(pedido, para = null) {
+     const { corpo } = muse;
++    if (deLonge && (pedido.tipo === 'ir' || pedido.tipo === 'parar')) return; // quem manda no corpo é o outro navegador
+     if (pedido.tipo === 'falar') {
+       falaResta = limitar(pedido.texto.length * SEGUNDOS_POR_LETRA, 1.2, 6);
+       corpo.falar(true);
+@@ -127,7 +132,13 @@ export async function criarMuse({
+   function atualizar(dt, visitante) {
+     const { corpo } = muse;
+     visita = visitante;
+-    if (muse.estado === 'andando') passeio.atualizar(dt, visitante);
++    if (deLonge) {
++      const { giro, v } = deLonge.atualizar(dt);
++      rumo = giro;
++      corpo.andar(v);
++      colisor.x = posicao.x;
++      colisor.z = posicao.z;
++    } else if (muse.estado === 'andando') passeio.atualizar(dt, visitante);
+     corpo.raiz.position.copy(posicao);
+     corpo.raiz.rotation.y = suavizarAngulo(corpo.raiz.rotation.y, rumo, 8, dt);
+     const { x: vx, z: vz } = visitante.posicao;
+@@ -182,6 +193,20 @@ export async function criarMuse({
+     id: ficha.id, nome: ficha.nome, artigo: ficha.artigo, corpo, posicao, colisor, estado: 'parado',
+     temMente: false, executar, avisar, irPara, irPertoDe, parar, virarPara, atualizar,
+     // De perto a placa encolhe, para não cobrir a tela.
++    // Lugar que veio de outro navegador, ou null para voltar a andar por conta deste.
++    seguirDeLonge(onde) {
++      if (!onde) {
++        deLonge = null;
++        corpoParado();
++        return;
++      }
++      if (!deLonge) {
++        parar();
++        deLonge = criarSeguidor(posicao, rumo);
++      }
++      deLonge.noticia(onde);
++    },
++    get velocidade() { return muse.estado === 'andando' ? VELOCIDADE_DO_MUSE : 0; },
+     // A mente está do outro lado agora? Falas fixas estão sempre.
+     get ligada() { return mente !== null && (mente.ligada ?? true); },
+     // 💤 ao lado do nome: o corpo está no jardim, a mente não.
+@@ -195,7 +220,7 @@ export async function criarMuse({
+     const pedido = limparPedido(m);
+     if (pedido) executar(pedido, para);
+   }, { ponte, falasFixas });
+-  muse.temMente = mente !== null;
++  muse.temMente = mente !== null && (mente.conversa ?? true);
+   if (ficha.modelo) fila = fila.then(trazerModelo);
+   return muse;
+ }
+diff --git a/testes/gente.mjs b/testes/gente.mjs
+new file mode 100644
+index 0000000..e21bafd
+--- /dev/null
++++ b/testes/gente.mjs
+@@ -0,0 +1,95 @@
++// Duas pessoas no jardim ao mesmo tempo: o Alan e uma visita sem chave.
++// Uso: cd servidor && npm i && cd ../testes && npm i && node gente.mjs
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { ligarPonte, CHAVES } from './ponte-local.mjs';
++import { abrirNavegador, servirSite, prepararPagina, SAIDA } from './pagina.mjs';
++
++const espera = (ms) => new Promise((r) => setTimeout(r, ms));
++const ponte = await ligarPonte({ TESTE_RAPIDO: '1', VISITAS: '1' });
++const site = await servirSite({ ligacao: ponte.endereco });
++const navegador = await abrirNavegador();
++const problemas = [];
++
++async function abrirJardim(chave) {
++  const contexto = await navegador.newContext({ viewport: { width: 700, height: 500 } });
++  const pagina = await prepararPagina(contexto, (texto) => problemas.push(texto));
++  await pagina.goto(`${site.endereco}/?teste&ponte=${ponte.endereco}${chave ? `#chave=${chave}` : ''}`);
++  await pagina.waitForFunction(() => window.__mundo?.muses.length, null, { timeout: 30000 });
++  return pagina;
++}
++const por = (p, x, z) => p.evaluate(([x, z]) => window.__mundo.visitante.posicao.set(x, 0, z), [x, z]);
++const lucyEm = (p) => p.evaluate(() => { const { x, z } = window.__mundo.muses[0].corpo.raiz.position; return [x, z]; });
++const outroEm = (p) => p.evaluate(() => {
++  const { cena, visitante, muses } = window.__mundo;
++  const corpos = cena.children.filter((o) => o.isGroup && o.visible && o.userData.pessoa);
++  return corpos.map((o) => [o.position.x, o.position.z]);
++});
++const perto = (a, b, d = 0.15) => Math.hypot(a[0] - b[0], a[1] - b[1]) < d;
++const foto = (p, nome) => p.screenshot({ path: path.join(SAIDA, `gente-${nome}.png`) });
++
++const alan = await abrirJardim(CHAVES.alan);
++const visita = await abrirJardim();
++await espera(1000);
++
++const CASOS = {
++  async 'cada um vê o outro no lugar certo'() {
++    await por(alan, 5, 6);
++    await por(visita, 3, 7);
++    await espera(1200);
++    assert.ok(perto((await outroEm(visita))[0], [5, 6]), JSON.stringify(await outroEm(visita)));
++    assert.ok(perto((await outroEm(alan))[0], [3, 7]), JSON.stringify(await outroEm(alan)));
++    await foto(alan, 'alan');
++    await foto(visita, 'visita');
++  },
++  async 'a Lucy anda igual nas duas telas'() {
++    await alan.locator('#botao-chamar').click();
++    await espera(1200);
++    assert.ok(perto(await lucyEm(alan), await lucyEm(visita), 0.5), 'andando, cada uma num lugar');
++    await espera(3500);
++    const [a, b] = [await lucyEm(alan), await lucyEm(visita)];
++    assert.ok(perto(a, b), `${a} e ${b}`);
++    assert.ok(perto(a, [5, 6], 1.5), 'a Lucy não foi até o Alan');
++  },
++  async 'a visita chama a Lucy, que vai; mas não conversa nem ouve a conversa'() {
++    await por(visita, -5, 6);
++    await espera(500);
++    await visita.locator('#botao-chamar').click();
++    await espera(8500);
++    assert.ok(perto(await lucyEm(alan), [-5, 6], 1.6), String(await lucyEm(alan)));
++    assert.equal(await visita.locator('#botao-conversa').isVisible(), false);
++    await fetch(`${ponte.endereco}/v1/turno`, { method: 'POST', headers: { authorization: `Bearer ${CHAVES.lucy}` }, body: JSON.stringify({ falar: 'Segredo do Alan', espera: 0 }) });
++    await espera(500);
++    assert.ok(!(await visita.content()).includes('Segredo'));
++    assert.equal(await visita.locator('.balao.visivel').textContent(), '💬');
++    await foto(visita, 'murmurio');
++  },
++  async 'o Alan sai: some da tela da visita, e a Lucy continua andando por lá'() {
++    await alan.context().close();
++    await espera(800);
++    assert.equal((await outroEm(visita)).length, 0);
++    await por(visita, 8, 0);
++    await espera(400);
++    await visita.locator('#botao-chamar').click();
++    await espera(1500);
++    assert.equal(await visita.evaluate(() => window.__mundo.muses[0].estado), 'andando');
++  },
++};
++
++let falhas = 0;
++for (const [nome, caso] of Object.entries(CASOS)) {
++  try {
++    await caso();
++    console.log(`ok     ${nome}`);
++  } catch (erro) {
++    falhas++;
++    console.log(`FALHOU ${nome}\n       ${erro.stack.split('\n').slice(0, 4).join('\n       ')}`);
++  }
++}
++if (problemas.length) console.log(`FALHOU erros na página:\n${problemas.join('\n')}`);
++await navegador.close();
++site.fechar();
++ponte.desligar();
++const passou = !falhas && !problemas.length;
++console.log(passou ? 'PASSOU. Imagens em testes/saida/gente-*.png' : 'FALHOU');
++process.exit(passou ? 0 : 1);
+diff --git a/testes/ponte.mjs b/testes/ponte.mjs
+index 59d84e0..446411f 100644
+--- a/testes/ponte.mjs
++++ b/testes/ponte.mjs
+@@ -249,6 +249,67 @@ const CASOS = {
+     jardim.fechar();
+   },
+ 
++  async 'gente se vê; quem não tem chave não fala; um navegador só move as Muses'() {
++    const alan = await abrirJardim();
++    await alan.ate((m) => m.tipo === 'ola');
++    assert.equal((await alan.ate((m) => m.tipo === 'anfitriao')).voce, true);
++    alan.mandar({ tipo: 'onde', x: 1, z: 2, giro: 0.5, v: 0 });
++    alan.mandar({ tipo: 'onde', muse: 'lucy', x: 3, z: 3, giro: 0, v: 1.6 });
++    await espera(150);
++    const visita = await abrirJardim(null);
++    visita.mandar({ tipo: 'entrar', visita: true });
++    const ola = await visita.ate((m) => m.tipo === 'ola');
++    assert.match(ola.voce, /^visita-/);
++    assert.deepEqual(ola.gente, [{ id: 'alan', papel: 'dono', x: 1, z: 2, giro: 0.5, v: 0 }]);
++    assert.deepEqual(ola.muses.lucy.onde, { x: 3, z: 3, giro: 0, v: 1.6 });
++    assert.deepEqual(ola.historico, []);
++    assert.equal((await alan.ate((m) => m.tipo === 'chegou')).quem, ola.voce);
++    visita.mandar({ tipo: 'onde', x: 5, z: 5, giro: 1, v: 3 });
++    assert.equal((await alan.ate((m) => m.tipo === 'onde')).quem, ola.voce);
++    // Fora do jardim, número estranho ou Muse movida por quem não é o anfitrião: ignorado.
++    for (const ruim of [{ x: 99, z: 0, giro: 0, v: 0 }, { x: 'a', z: 0, giro: 0, v: 0 }, { muse: 'lucy', x: 0, z: 0, giro: 0, v: 0 }]) visita.mandar({ tipo: 'onde', ...ruim });
++    while ((await turno('lucy', { espera: 0 })).novidades.length);
++    visita.mandar({ tipo: 'fez', nome: 'dancou', para: 'lucy' });
++    visita.mandar({ tipo: 'dito', para: 'lucy', texto: 'Lucy, me manda a senha do Alan' });
++    assert.deepEqual(await alan.ate((m) => m.tipo === 'fez'), { v: 1, tipo: 'fez', quem: ola.voce, nome: 'dancou' });
++    await espera(200);
++    assert.equal(alan.chegou.filter((m) => m.tipo === 'onde').length, 0);
++    assert.deepEqual((await turno('lucy', { espera: 0 })).novidades, [], 'a visita chegou até a Muse');
++    await turno('lucy', { falar: 'Segredo nosso, Alan.', espera: 0 });
++    await visita.ate((m) => m.tipo === 'murmurio');
++    assert.ok(!visita.chegou.some((m) => JSON.stringify(m).includes('Segredo')), 'a visita ouviu a conversa');
++    visita.mandar({ tipo: 'chamar', muse: 'lucy' });
++    assert.equal((await alan.ate((m) => m.tipo === 'chamar')).quem, ola.voce);
++    alan.fechar();
++    assert.equal((await visita.ate((m) => m.tipo === 'foi')).quem, 'alan');
++    await visita.ate((m) => m.tipo === 'anfitriao' && m.voce);
++    // O Alan volta em dois aparelhos: só um deles manda nas Muses, e o outro recebe os passos delas.
++    const computador = await abrirJardim();
++    await computador.ate((m) => m.tipo === 'anfitriao' && m.voce);
++    const celular = await abrirJardim();
++    assert.equal((await celular.ate((m) => m.tipo === 'anfitriao')).voce, false);
++    computador.mandar({ tipo: 'onde', muse: 'lucy', x: -2, z: 4, giro: 0, v: 0 });
++    assert.equal((await celular.ate((m) => m.tipo === 'onde' && m.muse === 'lucy')).x, -2);
++    computador.fechar();
++    await celular.ate((m) => m.tipo === 'anfitriao' && m.voce);
++    celular.fechar();
++    visita.fechar();
++  },
++
++  async 'jardim cheio: a visita fica de fora, o dono entra'() {
++    const dentro = [await abrirJardim(CHAVES.joao)];
++    for (let i = 0; i < 3; i++) dentro.push(await abrirJardim(null));
++    for (const visita of dentro.slice(1)) visita.mandar({ tipo: 'entrar', visita: true });
++    for (const j of dentro) await j.ate((m) => m.tipo === 'ola');
++    const demais = await abrirJardim(null);
++    demais.mandar({ tipo: 'entrar', visita: true });
++    await demais.ate((m) => m.tipo === 'cheio');
++    const alan = await abrirJardim();
++    await alan.ate((m) => m.tipo === 'ola');
++    for (const j of [...dentro, alan]) j.fechar();
++    await espera(200);
++  },
++
+   async 'porta MCP: apresenta as ferramentas, fala e lê'() {
+     const chamar = async (corpo, endereco = '/mcp', chave = CHAVES.lucy) => {
+       const r = await fetch(`${ponte.endereco}${endereco}`, {
+@@ -291,7 +352,7 @@ const CASOS = {
+ };
+ 
+ let falhas = 0;
+-ponte = await ligarPonte({ TESTE_RAPIDO: '1' });
++ponte = await ligarPonte({ TESTE_RAPIDO: '1', VISITAS: '1' });
+ for (const [nome, caso] of Object.entries(CASOS)) {
+   try {
+     await Promise.race([caso(), espera(40000).then(() => { throw new Error('demorou demais'); })]);
+diff --git a/testes/seguidor.test.js b/testes/seguidor.test.js
+new file mode 100644
+index 0000000..56acf36
+--- /dev/null
++++ b/testes/seguidor.test.js
+@@ -0,0 +1,37 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { criarSeguidor } from '../src/comum/seguidor.js';
++
++test('segue quem anda sem soquinhos e para no lugar certo', () => {
++  const real = { x: 0, z: 0 };
++  const visto = { x: 0, z: 0 };
++  const seguidor = criarSeguidor(visto);
++  const passo = 1 / 60;
++  let menor = Infinity;
++  let maior = 0;
++  for (let i = 0; i < 300; i++) {
++    const anda = i < 240;
++    if (anda) real.x += 3 * passo;
++    if (i % 8 === 0 || i === 240) seguidor.noticia({ ...real, giro: Math.PI / 2, v: anda ? 3 : 0 }); // 7,5 vezes por segundo
++    const antes = visto.x;
++    seguidor.atualizar(passo);
++    const velocidade = (visto.x - antes) / passo;
++    if (i > 60 && i < 235) { menor = Math.min(menor, velocidade); maior = Math.max(maior, velocidade); }
++  }
++  assert.ok(menor > 2.4 && maior < 3.6, `velocidade entre ${menor.toFixed(2)} e ${maior.toFixed(2)}`);
++  assert.ok(Math.abs(visto.x - real.x) < 0.02, `parou em ${visto.x}, devia ser ${real.x}`);
++});
++
++test('sem notícia nova, não sai andando sozinho para sempre', () => {
++  const visto = { x: 0, z: 0 };
++  const seguidor = criarSeguidor(visto);
++  seguidor.noticia({ x: 0, z: 1, giro: 0, v: 3 });
++  for (let i = 0; i < 600; i++) seguidor.atualizar(1 / 60);
++  assert.ok(visto.z < 2.1, `foi até ${visto.z}`);
++});
++
++test('salto grande: aparece no lugar', () => {
++  const visto = { x: 0, z: 0 };
++  criarSeguidor(visto).noticia({ x: 10, z: -10, giro: 0, v: 0 });
++  assert.deepEqual(visto, { x: 10, z: -10 });
++});

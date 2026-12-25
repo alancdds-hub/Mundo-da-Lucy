@@ -1,0 +1,742 @@
+diff --git a/src/interface/balao.js b/src/interface/balao.js
+index bd7d3bf..e9d2e4e 100644
+--- a/src/interface/balao.js
++++ b/src/interface/balao.js
+@@ -1,6 +1,7 @@
+ // Balão de fala sobre a cabeça de cada Muse, em HTML por cima do canvas.
+ // Texto entra só com textContent (docs/CONTRATOS.md, seção 5).
+ import * as THREE from 'three';
++import { separar } from './separar.js';
+ 
+ const MAXIMO = 160; // letras; o texto inteiro fica no painel
+ const DISTANCIA = 20; // metros da câmera
+@@ -8,7 +9,8 @@ const ACIMA_DA_CABECA = 0.35;
+ const MARGEM = 8; // px das bordas
+ 
+ export function criarBaloes() {
+-  const baloes = new Map(); // id → { div, resta, largura, altura }
++  const baloes = new Map(); // id → { div, resta, largura, altura, x, y }
++  const naVez = []; // os que aparecem neste quadro
+   const ponto = new THREE.Vector3();
+ 
+   function criar(id) {
+@@ -46,6 +48,7 @@ export function criarBaloes() {
+ 
+   // Chamar depois de desenhar o quadro: usa a câmera já no lugar.
+   function atualizar(camera, muses, dt) {
++    naVez.length = 0;
+     for (const muse of muses) {
+       const balao = baloes.get(muse.id);
+       ponto.copy(muse.posicao).setY(muse.corpo.altura + ACIMA_DA_CABECA);
+@@ -76,14 +79,16 @@ export function criarBaloes() {
+       }
+       const meia = balao.largura / 2 + MARGEM;
+       const alto = topoLivre() + balao.altura + MARGEM;
+-      const x = naTela
++      balao.x = naTela
+         ? THREE.MathUtils.clamp((ponto.x * 0.5 + 0.5) * window.innerWidth, meia, larguraLivre() - meia)
+         : larguraLivre() / 2;
+-      const y = naTela
++      balao.y = naTela
+         ? THREE.MathUtils.clamp((-ponto.y * 0.5 + 0.5) * window.innerHeight, alto, window.innerHeight - MARGEM)
+         : alto;
+-      balao.div.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
++      naVez.push(balao);
+     }
++    if (naVez.length > 1) separar(naVez, topoLivre() + MARGEM);
++    for (const { div, x, y } of naVez) div.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
+   }
+ 
+   return { mostrar, atualizar };
+diff --git a/src/interface/botoes.js b/src/interface/botoes.js
+index e4311b5..63352c2 100644
+--- a/src/interface/botoes.js
++++ b/src/interface/botoes.js
+@@ -28,16 +28,17 @@ export function criarBotoes({ aoChamar, aoIr }) {
+   };
+   const chamar = botao('botao-chamar', aoChamar);
+   const ir = botao('botao-ir', aoIr);
+-  ir.textContent = '🚶 Ir até ela';
+   document.body.appendChild(caixa);
+   let oferecido = null;
+ 
+-  // nome: de quem os botões falam; null esconde.
+-  function mostrar(nome) {
+-    if (nome === oferecido) return;
+-    oferecido = nome;
+-    caixa.hidden = nome === null;
+-    if (nome !== null) chamar.textContent = `🐾 Vem cá, ${nome}`;
++  // quem: { nome, artigo } de quem os botões falam; null esconde.
++  function mostrar(quem) {
++    if (quem === oferecido) return;
++    oferecido = quem;
++    caixa.hidden = quem === null;
++    if (!quem) return;
++    chamar.textContent = `🐾 Vem cá, ${quem.nome}`;
++    ir.textContent = `🚶 Ir até ${quem.artigo === 'o' ? 'ele' : 'ela'}`;
+   }
+ 
+   return { mostrar };
+diff --git a/src/interface/conversa.js b/src/interface/conversa.js
+index ae594eb..5ef5ec2 100644
+--- a/src/interface/conversa.js
++++ b/src/interface/conversa.js
+@@ -12,7 +12,7 @@ function criar(tag, propriedades, pai) {
+ export function criarConversa({ aoEnviar, aoAbrir, aoFechar }) {
+   const historicos = new Map(); // nome → [{ de, texto }]
+   const pensandoAgora = new Set();
+-  let oferecido = null; // nome no botão
++  let oferecido = null; // de quem o botão fala: { nome, artigo }
+   let presente = true; // a mente dela está ligada?
+   let atual = null; // nome de quem está na conversa aberta
+ 
+@@ -55,13 +55,15 @@ export function criarConversa({ aoEnviar, aoAbrir, aoFechar }) {
+ 
+   function atualizarBotao() {
+     botao.hidden = !oferecido || atual !== null;
+-    if (oferecido) botao.textContent = presente ? `💬 Conversar com a ${oferecido}` : `✉️ Recado para a ${oferecido}`;
++    if (!oferecido) return;
++    const quem = `${oferecido.artigo} ${oferecido.nome}`;
++    botao.textContent = presente ? `💬 Conversar com ${quem}` : `✉️ Recado para ${quem}`;
+   }
+ 
+-  // ligada: false quando a Muse não está do outro lado; o que se escreve vira recado.
+-  function mostrarBotao(nome, ligada = true) {
+-    if (nome === oferecido && ligada === presente) return;
+-    oferecido = nome;
++  // quem: { nome, artigo } ou null. ligada: false quando a Muse não está do outro lado; o que se escreve vira recado.
++  function mostrarBotao(quem, ligada = true) {
++    if (quem === oferecido && ligada === presente) return;
++    oferecido = quem;
+     presente = ligada;
+     situacao.textContent = ligada ? '' : 'não está aqui agora: deixe um recado';
+     atualizarBotao();
+@@ -106,7 +108,7 @@ export function criarConversa({ aoEnviar, aoAbrir, aoFechar }) {
+     rolar();
+   }
+ 
+-  botao.addEventListener('click', () => abrir(oferecido));
++  botao.addEventListener('click', () => abrir(oferecido.nome));
+   sair.addEventListener('click', fechar);
+   window.addEventListener('keydown', (e) => e.key === 'Escape' && !e.isComposing && fechar());
+   // Sem isto, tocar em "Enviar" tira o foco do campo e o teclado do celular fecha.
+diff --git a/src/interface/separar.js b/src/interface/separar.js
+new file mode 100644
+index 0000000..72115c5
+--- /dev/null
++++ b/src/interface/separar.js
+@@ -0,0 +1,22 @@
++// Balões que não se cobrem: quem está mais embaixo fica; os outros sobem o necessário.
++const VAO = 6; // px entre um e outro
++
++// caixas: [{ x, y, largura, altura }], com x no meio e y na base. Muda o y de quem precisa. topo: até onde pode subir.
++export function separar(caixas, topo = 0) {
++  const postas = [];
++  for (const c of [...caixas].sort((a, b) => b.y - a.y)) {
++    for (let vez = 0; vez < caixas.length; vez++) {
++      const embaixo = postas.find((p) => Math.abs(p.x - c.x) < (p.largura + c.largura) / 2 + VAO
++        && c.y > p.y - p.altura - VAO && c.y - c.altura < p.y + VAO);
++      if (!embaixo) break;
++      const subir = embaixo.y - embaixo.altura - VAO;
++      if (subir - c.altura >= topo) c.y = subir;
++      else { // sem lugar em cima: vai para o lado, para longe do outro
++        c.x = embaixo.x + Math.sign(c.x - embaixo.x || 1) * ((embaixo.largura + c.largura) / 2 + VAO);
++        break;
++      }
++    }
++    postas.push(c);
++  }
++  return caixas;
++}
+diff --git a/src/jogador/entrada.js b/src/jogador/entrada.js
+index fed88aa..eff101c 100644
+--- a/src/jogador/entrada.js
++++ b/src/jogador/entrada.js
+@@ -5,6 +5,8 @@ const GIRO_MOUSE = 0.004; // radianos por pixel
+ const GIRO_TOQUE = 0.006;
+ const ZOOM_RODA = 0.004; // metros por unidade da roda do mouse
+ const RAIO_JOYSTICK = 56; // pixels
++const TOQUE_RAPIDO = 300; // ms; e quase sem arrastar
++const TOQUE_PARADO = 10; // pixels
+ 
+ // event.code é a posição física da tecla: WASD funciona em qualquer layout.
+ const TECLAS = {
+@@ -19,7 +21,9 @@ export function criarEntrada(tela) {
+   const joystick = { id: null, origemX: 0, origemY: 0, x: 0, y: 0 };
+   const olhar = { id: null, x: 0, y: 0, giro: 0 };
+   // Reaproveitado a cada leitura. giroX, giroY e zoom acumulam até alguém ler.
+-  const intencao = { lado: 0, frente: 0, giroX: 0, giroY: 0, zoom: 0, tocou: false };
++  const intencao = { lado: 0, frente: 0, giroX: 0, giroY: 0, zoom: 0, tocou: false, toque: null };
++  const inicios = new Map(); // ponteiro → onde e quando começou
++  let toque = null; // toque rápido num ponto da tela, desde a última leitura
+   let tocou = false; // tecla de andar ou joystick desde a última leitura, mesmo sem arrastar
+   const soma = { giroX: 0, giroY: 0, zoom: 0 };
+   let ativa = true;
+@@ -63,10 +67,11 @@ export function criarEntrada(tela) {
+   tela.addEventListener('contextmenu', (e) => e.preventDefault());
+ 
+   tela.addEventListener('pointerdown', (e) => {
+-    const toque = e.pointerType === 'touch';
+-    if (!ativa || (!toque && e.button !== 0)) return;
++    const dedo = e.pointerType === 'touch';
++    if (!ativa || (!dedo && e.button !== 0)) return;
++    inicios.set(e.pointerId, { x: e.clientX, y: e.clientY, hora: e.timeStamp });
+ 
+-    if (toque && e.clientX < window.innerWidth / 2) {
++    if (dedo && e.clientX < window.innerWidth / 2) {
+       if (joystick.id !== null) return;
+       joystick.id = e.pointerId;
+       joystick.origemX = e.clientX;
+@@ -81,7 +86,7 @@ export function criarEntrada(tela) {
+       olhar.id = e.pointerId;
+       olhar.x = e.clientX;
+       olhar.y = e.clientY;
+-      olhar.giro = toque ? GIRO_TOQUE : GIRO_MOUSE;
++      olhar.giro = dedo ? GIRO_TOQUE : GIRO_MOUSE;
+     }
+     tela.setPointerCapture(e.pointerId);
+   });
+@@ -107,6 +112,10 @@ export function criarEntrada(tela) {
+   });
+ 
+   function soltarPonteiro(e) {
++    const inicio = inicios.get(e.pointerId);
++    inicios.delete(e.pointerId);
++    if (e.type === 'pointerup' && inicio && e.timeStamp - inicio.hora < TOQUE_RAPIDO
++      && Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) < TOQUE_PARADO) toque = { x: e.clientX, y: e.clientY };
+     if (e.pointerId === joystick.id) soltarJoystick();
+     if (e.pointerId === olhar.id) olhar.id = null;
+   }
+@@ -137,6 +146,8 @@ export function criarEntrada(tela) {
+     soma.giroX = soma.giroY = soma.zoom = 0;
+     intencao.tocou = tocou;
+     tocou = false;
++    intencao.toque = toque;
++    toque = null;
+     return intencao;
+   }
+ 
+diff --git a/src/ligacao-conversa.js b/src/ligacao-conversa.js
+index d62846b..8b71238 100644
+--- a/src/ligacao-conversa.js
++++ b/src/ligacao-conversa.js
+@@ -6,10 +6,12 @@ import { suavizarAngulo } from './comum/numeros.js';
+ 
+ const PERTO = 2.5; // metros: vira o alvo da conversa
+ const LONGE = 3.5; // deixa de ser (a folga evita o botão piscando)
++const TROCA = 0.6; // quanto mais perto a outra precisa estar para o botão mudar de dona
+ const CONFORTO = 1.7; // mais longe que isto, ela chega perto ao abrir a conversa
+ const ENTRE_CUMPRIMENTOS = 60000; // ms, por Muse
+ 
+-export function criarLigacaoDaConversa({ muses, visitante, entrada, tela, camera, tapaVisao }) {
++// escolhida(): a Muse em que a pessoa tocou, ou null.
++export function criarLigacaoDaConversa({ muses, visitante, entrada, tela, camera, tapaVisao, escolhida }) {
+   const cumprimentados = new Map(); // muse → hora do último "perto"
+   let alvo = null;
+   let com = null; // quem está na conversa aberta
+@@ -46,8 +48,10 @@ export function criarLigacaoDaConversa({ muses, visitante, entrada, tela, camera
+   }
+ 
+   function procurarAlvo() {
++    const tocada = escolhida();
++    if (tocada?.temMente && distancia(tocada) <= (tocada === alvo ? LONGE : PERTO)) return tocada;
+     let achado = alvo && distancia(alvo) <= LONGE ? alvo : null;
+-    let menor = PERTO;
++    let menor = achado ? Math.min(PERTO, distancia(alvo) - TROCA) : PERTO; // a folga evita o botão trocando sem parar
+     for (const muse of muses) {
+       if (!muse.temMente) continue;
+       const d = distancia(muse);
+@@ -68,7 +72,7 @@ export function criarLigacaoDaConversa({ muses, visitante, entrada, tela, camera
+     alvo.avisar(mensagem('perto', { quem: 'visitante' }));
+   }
+ 
+-  const mostrarBotao = () => conversa.mostrarBotao(alvo?.nome ?? null, alvo?.ligada ?? true);
++  const mostrarBotao = () => conversa.mostrarBotao(alvo, alvo?.ligada ?? true);
+ 
+   function atualizar(dt) {
+     if (com) {
+@@ -86,7 +90,11 @@ export function criarLigacaoDaConversa({ muses, visitante, entrada, tela, camera
+   return {
+     atualizar,
+     get aberta() { return conversa.aberta; },
+-    aoFalar: (muse, texto) => conversa.receber(muse.nome, texto),
++    // para: a outra Muse, quando a fala é entre elas; aparece nas duas conversas.
++    aoFalar(muse, texto, para) {
++      if (!para) return conversa.receber(muse.nome, texto);
++      for (const { nome } of [muse, para]) conversa.receber(nome, `${muse.nome} para ${para.nome}: ${texto}`);
++    },
+     aoPensar: (muse, ativo) => conversa.pensando(ativo, muse.nome),
+     // A ligação de alguém mudou: o botão troca entre conversar e deixar recado.
+     aoMudarLigacao: mostrarBotao,
+diff --git a/src/ligacao-escolha.js b/src/ligacao-escolha.js
+new file mode 100644
+index 0000000..756c0dd
+--- /dev/null
++++ b/src/ligacao-escolha.js
+@@ -0,0 +1,44 @@
++// Tocar numa Muse escolhe com quem se fala e a quem os botões se referem. Sem toque, vale a mais próxima.
++import * as THREE from 'three';
++
++const DURA = 30; // segundos
++const FOLGA = 28; // px em volta do corpo: dedo não é preciso
++
++export function criarEscolha({ muses, camera }) {
++  const pe = new THREE.Vector3();
++  const topo = new THREE.Vector3();
++  let escolhida = null;
++  let resta = 0;
++
++  const naTela = (v) => {
++    v.project(camera);
++    return { x: (v.x * 0.5 + 0.5) * window.innerWidth, y: (-v.y * 0.5 + 0.5) * window.innerHeight, atras: v.z > 1 };
++  };
++
++  // Toque rápido em (x, y) da tela. Devolve a Muse tocada, ou null.
++  function tocar(x, y) {
++    let achada = null;
++    let menor = Infinity;
++    for (const muse of muses) {
++      const distancia = camera.position.distanceTo(muse.posicao);
++      const a = naTela(pe.copy(muse.posicao));
++      const b = naTela(topo.copy(muse.posicao).setY(muse.corpo.altura));
++      const meia = Math.abs(a.y - b.y) * 0.3 + FOLGA;
++      if (a.atras || distancia > menor || Math.abs(x - (a.x + b.x) / 2) > meia || y > a.y + FOLGA || y < b.y - FOLGA) continue;
++      achada = muse;
++      menor = distancia;
++    }
++    if (achada) {
++      escolhida = achada;
++      resta = DURA;
++    }
++    return achada;
++  }
++
++  function atualizar(dt) {
++    resta -= dt;
++    if (resta <= 0) escolhida = null;
++  }
++
++  return { tocar, atualizar, get escolhida() { return escolhida; } };
++}
+diff --git a/src/ligacao-passeio.js b/src/ligacao-passeio.js
+index 7776000..c3f01c9 100644
+--- a/src/ligacao-passeio.js
++++ b/src/ligacao-passeio.js
+@@ -8,7 +8,7 @@ const FORA_DA_TELA = 100; // metros a mais na conta de quem não aparece
+ 
+ // aoChamar(muse) e aoIr(muse): o visitante chamou alguém ou foi até alguém.
+ export function criarLigacaoDoPasseio({
+-  muses, visitante, colisao, camera, conversaAberta, aoChamar = () => {}, aoIr = () => {},
++  muses, visitante, colisao, camera, conversaAberta, escolhida, aoChamar = () => {}, aoIr = () => {},
+ }) {
+   const visao = new THREE.Frustum();
+   const matriz = new THREE.Matrix4();
+@@ -40,6 +40,8 @@ export function criarLigacaoDoPasseio({
+   // Fora da tela também serve: atrás da casa é justamente quando faz falta chamar.
+   function escolher() {
+     visao.setFromProjectionMatrix(matriz.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
++    const tocada = escolhida();
++    if (tocada && distancia(tocada) > JA_ESTA_PERTO) return tocada;
+     let achado = null;
+     let menor = Infinity;
+     for (const muse of muses) {
+@@ -57,7 +59,7 @@ export function criarLigacaoDoPasseio({
+   // Chamar depois de desenhar o quadro: usa a câmera já no lugar.
+   function atualizar() {
+     alvo = conversaAberta() ? null : escolher();
+-    botoes.mostrar(alvo?.nome ?? null);
++    botoes.mostrar(alvo);
+   }
+ 
+   return { atualizar };
+diff --git a/src/main.js b/src/main.js
+index fc4979c..c2e1e41 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -15,6 +15,7 @@ import { criarLigacaoDoPasseio } from './ligacao-passeio.js';
+ import { criarLigacaoDosGestos } from './ligacao-gestos.js';
+ import { criarLigacaoDaPonte } from './ligacao-ponte.js';
+ import { criarLembrancas } from './ligacao-lembrancas.js';
++import { criarEscolha } from './ligacao-escolha.js';
+ import { criarBaloes } from './interface/balao.js';
+ import { PONTE, VERSAO, VISITANTE } from './config.js';
+ 
+@@ -104,23 +105,30 @@ function iniciar(renderizador) {
+   const entrada = criarEntrada(renderizador.domElement);
+   const medir = criarMedidor(renderizador);
+   const muses = []; // enche quando as fichas chegam
++  const escolha = criarEscolha({ muses, camera });
++  const escolhida = () => escolha.escolhida;
+   const conversa = criarLigacaoDaConversa({
+-    muses, visitante, entrada, tela: renderizador.domElement, camera: terceiraPessoa, tapaVisao,
++    muses, visitante, entrada, tela: renderizador.domElement, camera: terceiraPessoa, tapaVisao, escolhida,
+   });
+   const baloes = criarBaloes();
+   const ligacao = criarLigacaoDaPonte({ endereco: enderecoDaPonte, muses, conversa });
+   const lugares = Object.assign({}, ...objetos.map((o) => o.lugares));
+   const lembrancas = criarLembrancas({ ponte: ligacao.ponte, visitante, lugares });
+   const passeio = criarLigacaoDoPasseio({
+-    muses, visitante, colisao, camera, conversaAberta: () => conversa.aberta, aoChamar: lembrancas.chamou, aoIr: lembrancas.foiAte,
++    muses, visitante, colisao, camera, escolhida, conversaAberta: () => conversa.aberta, aoChamar: lembrancas.chamou, aoIr: lembrancas.foiAte,
+   });
+   const gestos = criarLigacaoDosGestos({
+     muses, visitante, camera: terceiraPessoa, conversaAberta: () => conversa.aberta, aoFazer: lembrancas.fezGesto,
+   });
+   // O que um Muse diz vai para o painel e para o balão.
+   const aoMuse = {
+-    aoFalar(muse, texto, segundos) {
+-      conversa.aoFalar(muse, texto);
++    aoFalar(muse, texto, segundos, para) {
++      const outra = muses.find((m) => m.id === para);
++      if (outra) {
++        muse.virarPara(outra.posicao);
++        outra.virarPara(muse.posicao);
++      }
++      conversa.aoFalar(muse, texto, outra);
+       baloes.mostrar(muse.id, texto, segundos + TEMPO_DE_LEITURA);
+     },
+     aoPensar(muse, ativo) {
+@@ -135,7 +143,9 @@ function iniciar(renderizador) {
+   renderizador.setAnimationLoop(() => {
+     // Teto de 0,25 s: depois de uma pausa longa o visitante não dá um salto.
+     const dt = Math.min(relogio.getDelta(), 0.25);
+-    const { lado, frente, giroX, giroY, zoom, tocou } = entrada.ler();
++    const { lado, frente, giroX, giroY, zoom, tocou, toque } = entrada.ler();
++    if (toque) escolha.tocar(toque.x, toque.y);
++    escolha.atualizar(dt);
+     if (tocou) visitante.parar();
+     if (giroX || giroY) seguirRumo = false; // quem arrasta manda na câmera
+     if (!visitante.andandoSozinho) seguirRumo = true;
+diff --git a/src/mentes/ponte.js b/src/mentes/ponte.js
+index 55e9a36..8eb438a 100644
+--- a/src/mentes/ponte.js
++++ b/src/mentes/ponte.js
+@@ -10,7 +10,7 @@ const ENTRE_CHEGADAS = 600000; // "chegou perto" no máximo a cada 10 minutos po
+ 
+ // aoMudar(): mudou a ligação ou a presença de alguém. aoFalarDepois(id, texto): fala que chegou durante uma queda.
+ export function criarPonte({ endereco, chave, aoMudar = () => {}, aoFalarDepois = () => {}, Conexao = globalThis.WebSocket }) {
+-  const destinos = new Map(); // muse → enviar(pedido) do corpo dela
++  const destinos = new Map(); // muse → enviar(pedido, para) do corpo dela; para: a outra Muse, se a fala é entre elas
+   const muses = new Map(); // muse → { ligada, faltam }
+   const porConfirmar = new Map(); // ref → mensagem ainda não recebida pela ponte
+   const relogios = new Map(); // muse → fim do "pensando" que mostramos por conta própria
+@@ -67,13 +67,13 @@ export function criarPonte({ endereco, chave, aoMudar = () => {}, aoFalarDepois
+       muses.set(muse, { ...muses.get(muse), faltam });
+       aoMudar();
+     },
+-    pedido({ muse, pedido, id }) {
++    pedido({ muse, pedido, para, id }) {
+       const limpo = limparPedido(pedido);
+       if (!limpo) return;
+       if (id) ultimaFala = Math.max(ultimaFala, id);
+       if (limpo.tipo === 'pensando') return pensando(muse, limpo.ativo);
+       if (relogios.has(muse)) pensando(muse, false); // antes do pedido, senão apaga a expressão que ela pediu
+-      destinos.get(muse)?.(limpo);
++      destinos.get(muse)?.(limpo, muses.has(para) ? para : null);
+     },
+     recebido({ ref, ligada }) {
+       const { para } = porConfirmar.get(ref) ?? {};
+diff --git a/src/personagens/fichas.js b/src/personagens/fichas.js
+index 8585569..25f093b 100644
+--- a/src/personagens/fichas.js
++++ b/src/personagens/fichas.js
+@@ -15,8 +15,9 @@ export function conferirFicha(dados) {
+ 
+   if (dados?.versao !== 1) throw erro('versao inválida');
+   if (!id) throw erro('id inválido');
+-  const { nome, altura, entrada, modelo = null } = dados;
++  const { nome, artigo = 'a', altura, entrada, modelo = null } = dados;
+   if (typeof nome !== 'string' || !NOME.test(nome) || !nome.trim()) throw erro('nome inválido');
++  if (artigo !== 'a' && artigo !== 'o') throw erro('artigo inválido');
+   if (!numeroEntre(altura, 0.5, 2.5)) throw erro('altura inválida');
+   const { x, z, giro = 0 } = entrada ?? {};
+   const noJardim = (v) => numeroEntre(v, -LIMITE_ENTRADA, LIMITE_ENTRADA);
+@@ -25,6 +26,7 @@ export function conferirFicha(dados) {
+ 
+   return {
+     ...dados,
++    artigo,
+     entrada: { x, z, giro },
+     modelo,
+     boneco: dados.boneco ?? {},
+diff --git a/src/personagens/muse.js b/src/personagens/muse.js
+index ccea397..f50a8a6 100644
+--- a/src/personagens/muse.js
++++ b/src/personagens/muse.js
+@@ -88,12 +88,13 @@ export async function criarMuse({
+   const { irPara, irPertoDe, parar } = passeio;
+ 
+   // O que a mente pede.
+-  function executar(pedido) {
++  // para: id de com quem ela fala, quando é outra Muse.
++  function executar(pedido, para = null) {
+     const { corpo } = muse;
+     if (pedido.tipo === 'falar') {
+       falaResta = limitar(pedido.texto.length * SEGUNDOS_POR_LETRA, 1.2, 6);
+       corpo.falar(true);
+-      aoFalar?.(muse, pedido.texto, falaResta);
++      aoFalar?.(muse, pedido.texto, falaResta, para);
+     } else if (pedido.tipo === 'pensando') {
+       // Uma fala nova corta a anterior, senão o fim dela desfaz a cara de pensar.
+       if (pedido.ativo) {
+@@ -106,7 +107,8 @@ export async function criarMuse({
+       if (pedido.lugar === 'visita') visita && irPertoDe(visita.posicao);
+       else {
+         const ponto = pedido.lugar ? Object.hasOwn(lugares, pedido.lugar) && lugares[pedido.lugar] : pedido;
+-        if (ponto && Math.hypot(ponto.x, ponto.z) <= ATE_ONDE_A_MENTE_MANDA) irPara(ponto);
++        // Lugar ocupado (a outra já está lá): fica ao lado.
++        if (ponto && Math.hypot(ponto.x, ponto.z) <= ATE_ONDE_A_MENTE_MANDA) irPara(ponto) || irPertoDe(ponto);
+       }
+     } else if (pedido.tipo === 'parar') parar();
+     else if (pedido.tipo === 'gesto') corpo.gesto(pedido.nome);
+@@ -177,7 +179,7 @@ export async function criarMuse({
+   }
+ 
+   const muse = {
+-    id: ficha.id, nome: ficha.nome, corpo, posicao, colisor, estado: 'parado',
++    id: ficha.id, nome: ficha.nome, artigo: ficha.artigo, corpo, posicao, colisor, estado: 'parado',
+     temMente: false, executar, avisar, irPara, irPertoDe, parar, virarPara, atualizar,
+     // De perto a placa encolhe, para não cobrir a tela.
+     // A mente está do outro lado agora? Falas fixas estão sempre.
+@@ -189,9 +191,9 @@ export async function criarMuse({
+       placa.scale.set(0.8, 0.3, 1).multiplyScalar(limitar(distancia / PLACA_INTEIRA, 0.4, 1));
+     },
+   };
+-  const mente = await criarMente(ficha, pasta, (m) => {
++  const mente = await criarMente(ficha, pasta, (m, para) => {
+     const pedido = limparPedido(m);
+-    if (pedido) executar(pedido);
++    if (pedido) executar(pedido, para);
+   }, { ponte, falasFixas });
+   muse.temMente = mente !== null;
+   if (ficha.modelo) fila = fila.then(trazerModelo);
+diff --git a/testes/duas.mjs b/testes/duas.mjs
+new file mode 100644
+index 0000000..54c6936
+--- /dev/null
++++ b/testes/duas.mjs
+@@ -0,0 +1,147 @@
++// Duas Muses no mesmo jardim, com uma Muse de teste que não vai para o repositório.
++// Uso: cd servidor && npm i && cd ../testes && npm i && node duas.mjs
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import { ligarPonte, CHAVES } from './ponte-local.mjs';
++import { abrirNavegador, servirSite, prepararPagina, SAIDA } from './pagina.mjs';
++
++const espera = (ms) => new Promise((r) => setTimeout(r, ms));
++const lucy = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../muses/lucy/ficha.json')));
++lucy.entrada = { x: 2.5, z: 2, giro: 0.3 }; // as contas abaixo partem daqui
++const teste = {
++  versao: 1, id: 'teste', nome: 'Bia', altura: 1.45, entrada: { x: 4.2, z: 2.4, giro: -0.4 }, modelo: null,
++  boneco: { pele: '#e8b48f', cabelo: '#3a2f4d', roupa: '#6fb7e8', detalhe: '#fdfaf4', sapato: '#444466', olhos: '#2d4a6b', saia: true },
++  acessorios: [{ tipo: 'laco', apoio: 'cabeca', cor: '#6fb7e8', posicao: [0, 1.05, 0.3] }],
++  mente: { tipo: 'ligada' },
++};
++const TESTE = `teste.${'m3n4p5q6'.repeat(4)}`;
++const ponte = await ligarPonte({ TESTE_RAPIDO: '1', MUSE_TESTE: TESTE });
++const site = await servirSite({
++  ligacao: ponte.endereco,
++  arquivos: { '/muses/lista.json': ['lucy', 'teste'], '/muses/lucy/ficha.json': lucy, '/muses/teste/ficha.json': teste },
++});
++const navegador = await abrirNavegador();
++const problemas = [];
++const contexto = await navegador.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
++const pagina = await prepararPagina(contexto, (texto) => problemas.push(texto));
++await pagina.goto(`${site.endereco}/?teste&ponte=${ponte.endereco}#chave=${CHAVES.alan}`);
++await pagina.waitForFunction(() => window.__mundo?.muses.length === 2, null, { timeout: 30000 });
++
++async function turno(chave, corpo = {}) {
++  const r = await fetch(`${ponte.endereco}/v1/turno`, { method: 'POST', headers: { authorization: `Bearer ${chave}` }, body: JSON.stringify(corpo) });
++  return r.json();
++}
++const por = (x, z) => pagina.evaluate(([x, z]) => window.__mundo.visitante.posicao.set(x, 0, z), [x, z]);
++const texto = (id) => pagina.locator(id).textContent();
++const foto = (nome) => pagina.screenshot({ path: path.join(SAIDA, `duas-${nome}.png`) });
++
++const CASOS = {
++  async 'o botão não fica trocando de dona a cada passo'() {
++    const meio = [(2.5 + 4.2) / 2, 3.6];
++    await por(meio[0] - 0.4, meio[1]);
++    await pagina.locator('#botao-conversa').waitFor();
++    assert.match(await texto('#botao-conversa'), /Lucy/);
++    for (const dx of [0.1, -0.1, 0.15, -0.05]) {
++      await por(meio[0] + dx, meio[1]);
++      await espera(150);
++      assert.match(await texto('#botao-conversa'), /Lucy/);
++    }
++    await por(4.4, 3.4);
++    await espera(200);
++    assert.match(await texto('#botao-conversa'), /Bia/);
++  },
++
++  async 'tocar numa Muse escolhe com quem falar'() {
++    await por(3.35, 4.2);
++    await espera(1500);
++    const onde = (i) => pagina.evaluate((i) => {
++      const { muses, camera } = window.__mundo;
++      const p = muses[i].posicao.clone().setY(0.8).project(camera);
++      return { x: (p.x * 0.5 + 0.5) * innerWidth, y: (-p.y * 0.5 + 0.5) * innerHeight };
++    }, i);
++    for (const [i, nome] of [[0, /Lucy/], [1, /Bia/], [0, /Lucy/]]) {
++      const { x, y } = await onde(i);
++      await pagina.touchscreen.tap(x, y);
++      await espera(250);
++      assert.match(await texto('#botao-conversa'), nome);
++      assert.match(await texto('#botao-chamar'), nome);
++    }
++  },
++
++  async 'as duas falam ao mesmo tempo e os balões não se cobrem'() {
++    await Promise.all([
++      turno(CHAVES.lucy, { falar: 'Oi, Alan! Que bom que você veio ver a gente hoje!', espera: 0 }),
++      turno(TESTE, { falar: 'Oi! Eu também estou aqui, viu? Vem conversar!', espera: 0 }),
++    ]);
++    await espera(700);
++    const caixas = await pagina.locator('.balao.visivel').evaluateAll((l) => l.map((e) => e.getBoundingClientRect().toJSON()));
++    await foto('baloes');
++    assert.equal(caixas.length, 2);
++    const [a, b] = caixas;
++    assert.ok(a.bottom <= b.top + 1 || b.bottom <= a.top + 1 || a.right <= b.left + 1 || b.right <= a.left + 1, JSON.stringify(caixas));
++  },
++
++  async 'uma fala com a outra: viram uma para a outra e aparece nas duas conversas'() {
++    await turno(CHAVES.lucy, { falar: 'Bia, olha quem chegou!', para: 'teste', espera: 0 });
++    await espera(900);
++    const angulo = await pagina.evaluate(() => {
++      const [l, b] = window.__mundo.muses;
++      const certo = Math.atan2(b.posicao.x - l.posicao.x, b.posicao.z - l.posicao.z);
++      return Math.abs(Math.atan2(Math.sin(l.corpo.raiz.rotation.y - certo), Math.cos(l.corpo.raiz.rotation.y - certo)));
++    });
++    assert.ok(angulo < 0.1, `ficou a ${angulo} rad`);
++    for (const i of [1, 0]) {
++      await pagina.evaluate((i) => { const m = window.__mundo.muses[i]; window.__mundo.visitante.posicao.set(m.posicao.x + (i ? 0.8 : -0.8), 0, m.posicao.z + 1.2); }, i);
++      const { x, y } = await pagina.evaluate((i) => {
++        const p = window.__mundo.muses[i].posicao.clone().setY(1).project(window.__mundo.camera);
++        return { x: (p.x * 0.5 + 0.5) * innerWidth, y: (-p.y * 0.5 + 0.5) * innerHeight };
++      }, i);
++      await pagina.touchscreen.tap(x, y);
++      await espera(400);
++      await pagina.locator('#botao-conversa').click();
++      await pagina.locator('#conversa .muse', { hasText: 'Lucy para Bia: Bia, olha quem chegou!' }).waitFor({ timeout: 3000 });
++      if (!i) await foto('conversa');
++      await pagina.keyboard.press('Escape');
++      await espera(300);
++    }
++  },
++
++  async 'as duas vão para o mesmo lugar e ficam lado a lado'() {
++    await por(-4, 9);
++    await Promise.all([turno(CHAVES.lucy, { ir: 'casa', espera: 0 }), turno(TESTE, { ir: 'casa', espera: 0 })]);
++    await espera(1000); // começaram a andar
++    await pagina.waitForFunction(() => window.__mundo.muses.every((m) => m.estado === 'parado'), null, { timeout: 25000, polling: 500 });
++    await espera(300);
++    const d = await pagina.evaluate(() => { const [a, b] = window.__mundo.muses; return [a.posicao.distanceTo(b.posicao), a.posicao.z, b.posicao.z]; });
++    console.log('       distância entre elas e z de cada uma:', d.map((n) => n.toFixed(2)).join(' '));
++    assert.ok(d[0] > 0.75 && d[0] < 2.6 && d[1] < -4 && d[2] < -4, d.join());
++  },
++
++  async 'cabe no orçamento de desenho'() {
++    await por(3.3, 6);
++    await espera(500);
++    const calls = await pagina.evaluate(() => window.__mundo.renderizador.info.render.calls);
++    console.log('       desenhos por quadro:', calls);
++    assert.ok(calls <= 150, String(calls));
++  },
++};
++
++let falhas = 0;
++for (const [nome, caso] of Object.entries(CASOS)) {
++  try {
++    await caso();
++    console.log(`ok     ${nome}`);
++  } catch (erro) {
++    falhas++;
++    console.log(`FALHOU ${nome}\n       ${erro.stack.split('\n').slice(0, 4).join('\n       ')}`);
++    await foto(`falhou-${falhas}`);
++  }
++}
++if (problemas.length) console.log(`FALHOU erros na página:\n${problemas.join('\n')}`);
++await navegador.close();
++site.fechar();
++ponte.desligar();
++const passou = !falhas && !problemas.length;
++console.log(passou ? 'PASSOU. Imagens em testes/saida/duas-*.png' : 'FALHOU');
++process.exit(passou ? 0 : 1);
+diff --git a/testes/fichas.test.js b/testes/fichas.test.js
+index 33cc2a8..f62409d 100644
+--- a/testes/fichas.test.js
++++ b/testes/fichas.test.js
+@@ -26,6 +26,7 @@ test('o erro diz o campo errado', () => {
+     ['entrada', { entrada: null }],
+     ['entrada', { entrada: { x: 15, z: 0 } }],
+     ['entrada', { entrada: { x: 0, z: 0, giro: 'a' } }],
++    ['artigo', { artigo: 'x' }],
+     ['modelo', { modelo: 'a.glb' }],
+     ['modelo', { modelo: '../a.vrm' }],
+     ['modelo', { modelo: 'https:a.vrm' }],
+@@ -42,6 +43,17 @@ test('toda pasta da lista tem uma ficha válida', () => {
+   for (const pasta of ler('lista.json')) assert.equal(conferirFicha(ler(`${pasta}/ficha.json`)).id, pasta);
+ });
+ 
++test('ninguém repete nome nem nasce em cima de outra', () => {
++  const ler = (caminho) => JSON.parse(fs.readFileSync(new URL(`../muses/${caminho}`, import.meta.url)));
++  const fichas = ler('lista.json').map((pasta) => conferirFicha(ler(`${pasta}/ficha.json`)));
++  assert.equal(new Set(fichas.map((f) => f.nome)).size, fichas.length, 'nome repetido');
++  for (const a of fichas) {
++    for (const b of fichas) {
++      if (a !== b) assert.ok(Math.hypot(a.entrada.x - b.entrada.x, a.entrada.z - b.entrada.z) >= 1.2, `${a.id} e ${b.id} nascem juntas`);
++    }
++  }
++});
++
+ test('uma ficha com erro não derruba as outras', async (t) => {
+   const arquivos = {
+     'muses/lista.json': ['ruim', 'sumida', '../fora', 'boa'],
+diff --git a/testes/mentes.test.js b/testes/mentes.test.js
+index b411af4..744aecb 100644
+--- a/testes/mentes.test.js
++++ b/testes/mentes.test.js
+@@ -52,8 +52,10 @@ const ler = (arquivo) => JSON.parse(fs.readFileSync(new URL(`../muses/${arquivo}
+ const EXPRESSOES = ['neutra', 'feliz', 'triste', 'surpresa', 'pensando', 'brava'];
+ const GESTOS = ['acenar', 'dancar', 'pular'];
+ 
+-test('toda pasta da lista tem falas válidas', () => {
++test('toda Muse que usa falas fixas tem falas válidas', () => {
+   for (const pasta of ler('lista.json')) {
++    const { mente } = ler(`${pasta}/ficha.json`);
++    if (mente?.tipo === 'ligada' && mente.reserva !== 'falas') continue; // só a Muse de verdade fala por ela
+     const falas = ler(`${pasta}/falas.json`);
+     assert.ok(falas.assuntos.length >= 20);
+     assert.equal(new Set(falas.assuntos.map((a) => a.id)).size, falas.assuntos.length, 'id repetido');
+diff --git a/testes/separar.test.js b/testes/separar.test.js
+new file mode 100644
+index 0000000..67077e6
+--- /dev/null
++++ b/testes/separar.test.js
+@@ -0,0 +1,25 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { separar } from '../src/interface/separar.js';
++
++const cobre = (a, b) => Math.abs(a.x - b.x) < (a.largura + b.largura) / 2 - 0.01
++  && a.y > b.y - b.altura + 0.01 && a.y - a.altura < b.y - 0.01;
++
++test('balões que se cobrem se separam; os outros ficam onde estão', () => {
++  const [a, b, c] = separar([
++    { x: 100, y: 300, largura: 160, altura: 50 }, { x: 140, y: 290, largura: 160, altura: 50 }, { x: 400, y: 295, largura: 100, altura: 50 },
++  ]);
++  assert.equal(a.y, 300);
++  assert.equal(b.y, 244);
++  assert.equal(c.y, 295);
++});
++
++test('com lugar de sobra, três balões sorteados nunca se cobrem', () => {
++  let s = 5;
++  const sorteio = () => (s = (s * 16807) % 2147483647) / 2147483647;
++  for (let i = 0; i < 2000; i++) {
++    const caixas = Array.from({ length: 3 }, () => ({ x: 100 + sorteio() * 200, y: 400 + sorteio() * 150, largura: 60 + sorteio() * 200, altura: 40 + sorteio() * 60 }));
++    separar(caixas, 0);
++    for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) assert.ok(!cobre(caixas[a], caixas[b]), JSON.stringify(caixas));
++  }
++});

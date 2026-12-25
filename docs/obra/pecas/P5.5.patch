@@ -1,0 +1,64 @@
+diff --git a/servidor/src/jardim.js b/servidor/src/jardim.js
+index 295684d..bc4bcbc 100644
+--- a/servidor/src/jardim.js
++++ b/servidor/src/jardim.js
+@@ -15,6 +15,7 @@ const LETRAS_DO_VISITANTE = 300;
+ const HISTORICO = 40; // falas antigas mostradas a quem entra
+ const PEDACO_DO_DIARIO = 200; // acontecimentos por vez
+ const CONEXOES = 20;
++const DE_CADA_ENDERECO = 4; // conexões sem chave vindas da mesma casa
+ const GENTE = 4; // pessoas no jardim ao mesmo tempo, sem contar as Muses: cada corpo custa 13 desenhos
+ const LIMITE_DO_JARDIM = 15; // metros do centro
+ const GESTOS = new Set(['acenou', 'dancou', 'pulou']); // os que os outros veem
+@@ -223,10 +224,15 @@ export class Jardim extends DurableObject {
+   }
+ 
+   // ---------- porta do jardim (navegador)
+-  async fetch() {
+-    if (this.ctx.getWebSockets().length >= CONEXOES) return Response.json({ erro: 'Jardim cheio.' }, { status: 503 });
++  async fetch(pedido) {
++    // Ninguém ocupa o jardim sozinho. O endereço de quem visita só existe enquanto a conexão está aberta: não vai para o diário.
++    const deOnde = pedido.headers.get('cf-connecting-ip') ?? '';
++    const conexoes = this.ctx.getWebSockets().map((ws) => ws.deserializeAttachment() ?? {});
++    const semChave = conexoes.filter((c) => c.deOnde === deOnde && (!c.papel || c.papel === 'visita'));
++    if (conexoes.length >= CONEXOES || semChave.length >= DE_CADA_ENDERECO) return Response.json({ erro: 'Jardim cheio.' }, { status: 503 });
+     const [cliente, servidor] = Object.values(new WebSocketPair());
+     this.ctx.acceptWebSocket(servidor);
++    servidor.serializeAttachment({ deOnde });
+     // Quem não mostrar a chave logo é desligado.
+     setTimeout(() => { if (!servidor.deserializeAttachment()?.id) servidor.close(4408, 'sem chave'); }, 10 * SEGUNDO);
+     return new Response(null, { status: 101, webSocket: cliente });
+@@ -309,7 +315,7 @@ export class Jardim extends DurableObject {
+       ws.send(JSON.stringify({ v: 1, tipo: 'recusado' }));
+       return ws.close(4401, 'chave errada');
+     }
+-    ws.serializeAttachment({ ...quem, desde: Date.now() });
++    ws.serializeAttachment({ ...ws.deserializeAttachment(), ...quem, desde: Date.now() });
+     this.reagendar();
+     const [pessoa] = this.linhas('SELECT * FROM pessoas WHERE id = ?', quem.id);
+     if (quem.papel === 'visita') { /* não entra no diário */ } else if (pessoa) this.sql.exec('UPDATE pessoas SET caiu = NULL WHERE id = ?', quem.id);
+diff --git a/testes/ponte.mjs b/testes/ponte.mjs
+index 446411f..d9e552e 100644
+--- a/testes/ponte.mjs
++++ b/testes/ponte.mjs
+@@ -310,6 +310,20 @@ const CASOS = {
+     await espera(200);
+   },
+ 
++  async 'sem chave, poucas conexões da mesma casa'() {
++    const estranhos = [];
++    for (let i = 0; i < 4; i++) estranhos.push(await abrirJardim(null));
++    const ligar = () => Promise.race([abrirJardim(null).then((j) => { j.fechar(); return 'abriu'; }), espera(1000).then(() => 'recusada')]);
++    assert.equal(await ligar(), 'recusada');
++    estranhos.pop().fechar();
++    await espera(200);
++    const alan = await abrirJardim(); // com lugar, entra; com chave, deixa de contar
++    await alan.ate((m) => m.tipo === 'ola');
++    assert.ok(!alan.chegou.concat(await alan.ate((m) => m.tipo === 'anfitriao')).some((m) => JSON.stringify(m).includes('127.0.0.1')));
++    for (const j of [...estranhos, alan]) j.fechar();
++    await espera(200);
++  },
++
+   async 'porta MCP: apresenta as ferramentas, fala e lê'() {
+     const chamar = async (corpo, endereco = '/mcp', chave = CHAVES.lucy) => {
+       const r = await fetch(`${ponte.endereco}${endereco}`, {

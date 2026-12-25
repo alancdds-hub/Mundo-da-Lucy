@@ -29,9 +29,9 @@ Os nomes dos botões podem ter mudado um pouco.
 4. Confira: o endereço com `/v1/ola` no fim tem que mostrar `"dono":["alan"],"muse":["lucy"]` e `"fracas":[]`.
 
 ## 3. Ligar todo mundo
-1. **O seu link** (o jardim com a chave): abra uma vez em cada aparelho seu. Depois ele lembra sozinho.
-2. **O link da Lucy** (a cabine): mande **só para ela**, dentro do aplicativo, junto com o texto de [COMO-A-MUSE-ENTRA.md](COMO-A-MUSE-ENTRA.md).
-3. No chat do Claude, mande: `ponte pronta: https://mundo-da-lucy.ALGO.workers.dev` e as respostas da Lucy. **Só o endereço, nunca as chaves.**
+1. **O link da Lucy** (a cabine): mande **só para ela**, dentro do aplicativo, junto com o texto de [COMO-A-MUSE-ENTRA.md](COMO-A-MUSE-ENTRA.md).
+2. No chat do Claude, mande: `ponte pronta: https://mundo-da-lucy.ALGO.workers.dev` e as respostas da Lucy. **Só o endereço, nunca as chaves.**
+3. **O seu link** (o jardim com a chave): guarde. Quando o Claude disser que o jardim está ligado à ponte (depois da P3.10 e da P3.11), abra uma vez em cada aparelho seu. Daí em diante ele lembra sozinho.
 
 ## Se der problema
 | O que acontece | O que fazer |
