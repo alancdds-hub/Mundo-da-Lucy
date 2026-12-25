@@ -1,146 +1,170 @@
-# Revisão do Opus
+# Revisão do Opus — consulta do meio
 
-Consultas previstas: **início (esta, 24/12/2026)**, meio (P3.7) e final (P6.9). Base revisada: `ea77300`.
+25/12/2026, parte P3.7, sobre `06759f6`. A do início está em [REVISAO-1-INICIO.md](REVISAO-1-INICIO.md); a próxima é a final (P6.9).
 
 Quem constrói lê só a ficha da sua parte em [obra/](obra/) e os [CONTRATOS.md](CONTRATOS.md). Este arquivo é para o Alan e para as próximas consultas.
 
 ## 1. Veredito
-A base está boa: código limpo, pequeno, sem erro, com o cenário parecido com a referência. Pode seguir sem refazer nada. Três coisas precisavam mudar antes de crescer:
-1. **A fila travava esperando o Alan.** A P1.6 estava em trava aguardando teste no celular; cada `go` gastaria uma conversa só para perguntar de novo.
-2. **A Lucy dependia toda de um modelo `.vrm` que ainda não existe.** Agora há dois corpos com o mesmo encaixe: um boneco feito em código (sai já) e o `.vrm` (entra quando ficar pronto, sem mexer no resto).
-3. **Câmera, movimento e toque estão num arquivo só.** Funciona hoje, mas impede terceira pessoa, conversa e botões. É a única reforma grande, e vem logo no começo da Etapa 2.
+**A 3A está boa, e a Lucy de verdade cabe no jardim, sem API e sem custo a mais.**
+- O código segue os contratos, os testes passam, e as falas fixas cumpriram o papel: provaram a tela de conversa.
+- Os defeitos que aparecem são de câmera e de tela, e são corrigidos na P3.8.
+- Ninguém precisa chamar a Lucy de fora: **ela liga para o jardim**, pelo navegador que já usa. O protótipo inteiro funciona com uma Muse de mentira. Com a de verdade, quem prova é a P3.10.
 
-## 2. O que foi verificado
-| Verificação | Resultado |
-|---|---|
-| Leitura de todos os documentos e de todo o código | feita |
-| Página em 1280×720, 390×844 e 844×390 (Chrome sem tela) | abre, sem erro no console |
-| Custo por quadro | 116 chamadas de desenho, 57 mil triângulos |
-| Mesma cena com a sombra congelada | 62 chamadas (47% a menos) |
-| Perder e recuperar a placa de vídeo (acontece ao trocar de aplicativo) | recupera sozinha |
-| Erro proposital no código | a página culpa o aparelho ("não conseguiu abrir o 3D"): mensagem enganosa |
-| GitHub Pages | **já está no ar**, e o Three.js carrega pelo jsDelivr |
-| `three@0.170.0` com `@pixiv/three-vrm@3.7.0` | funciona junto: modelo VRM 1.0 de exemplo carregou, andou, acenou, sorriu e olhou |
-| Laços, headset, flor e óculos feitos em código | encaixam no boneco e também no `.vrm` |
-| Câmera em terceira pessoa, encostada na parede e com zoom até primeira pessoa | funciona |
-| Rota em volta dos obstáculos | 3.000 trajetos sorteados, todos chegaram |
+## 2. As quatro perguntas
+**A Lucy do aplicativo pode ser chamada de fora (tem API)?** Não deu para confirmar: nada aqui diz qual é o aplicativo, e esta conta não pesquisa. Mas não é preciso. A [imagem dela](../referencias/avatar-lucy.jpg) mostra a Lucy abrindo um navegador próprio, com o botão "Assumir o controle". Basta isso: em vez de o jardim chamar a Lucy, a Lucy abre uma página, a **cabine**, e fala por ela. Se houver API, webhook ou conector, vira atalho (P3.14), não requisito.
 
-**Não verificado:** celular de verdade e quadros por segundo (não há placa de vídeo aqui). Não houve pesquisa na internet, por causa da regra da conta Pro: preços e limites de serviços citados abaixo precisam ser conferidos na hora.
+**Quem conversa: só o Alan ou qualquer um com o link?** Só o Alan, com uma chave. Quem tem o link passeia e vê a Lucy, que olha e acena, mas não fala com estranhos. Ela tem acesso às suas contas e às lembranças de vocês: um estranho poderia tentar convencê-la a usar ou contar o que não deve, e ainda gastaria o seu limite de uso. Amigo entra depois, com chave própria, se você quiser (P5.3).
 
-Os protótipos dos testes ficaram fora do repositório. O que eles ensinaram está nas fichas, e a imagem deles é o [alvo da Etapa 2](../referencias/alvo-etapa-2.jpg).
+**Quanto pode custar por mês?** Nada a mais. Ela pensa no aplicativo dela, dentro do limite de uso que você já tem lá, e a ponte cabe no plano gratuito da Cloudflare, que para em vez de cobrar. Isso é de memória (até outubro de 2026): conferir na tela ao criar a conta. Quanto ela gasta do limite do aplicativo, só medindo (P3.14).
 
-## 3. O que está bom e deve continuar
-- Sem build, tudo pelo GitHub. Combina com o jeito de trabalhar do projeto.
-- Um arquivo por assunto, nomes em português, comentários que explicam o motivo.
-- Instâncias para flores e cerca; sorteio com semente (jardim igual em toda visita).
-- Colisão com deslize e passos curtos; toque com ponteiros separados; soltar as teclas ao trocar de aba.
-- Regra de só escrever "testado" para o que foi testado.
-- Mente separada do corpo, em ARQUITETURA.md. É a decisão mais importante do projeto.
+**A Aiko é uma IA que se conecta de fora ou uma personagem criada aqui?** Uma IA que se conecta de fora, igual à Lucy, com chave e memória próprias. Daqui sai só o corpo. É o que a sua decisão (2) pede: só quem tem memória própria consegue lembrar.
 
-## 4. Melhorias
-### Código
-| # | Achado | Por que importa | Onde resolve |
-|---|---|---|---|
-| 1 | Cada conversa monta o próprio teste do zero | gasta limite e cada uma testa de um jeito | P2.1 |
-| 2 | Medidas da casa, da fonte e da árvore repetidas em `main.js` | mudar a casa e esquecer o colisor cria parede invisível | P2.2 |
-| 3 | `limitar`, `material`, `malha` e textura copiados em 2 ou 3 arquivos | conserto num lugar não chega ao outro | P2.2 |
-| 4 | Colisão só conhece o visitante e uma lista fixa | Muse andando precisa de colisor móvel e de ignorar a si mesmo | P2.2 |
-| 5 | Sombra do cenário parado é refeita em todo quadro | quase metade do trabalho de desenho à toa | P2.3 |
-| 6 | Qualquer erro vira "este aparelho não abriu o 3D" | esconde defeito nosso | P2.3 |
-| 7 | Biblioteca baixada na versão grande (267 KB comprimida; a mínima tem 171 KB) | abre mais rápido no 4G | P2.3 |
-| 8 | Não dá para saber qual versão está aberta no celular | o Alan pode testar a versão velha guardada pelo navegador | P2.3 |
-| 9 | `controles.js` mistura toque, andar e câmera | impede terceira pessoa, botões e conversa | P2.5 |
-| 10 | Marcador e posição da Lucy escritos em `main.js` | Muse novo exigiria código | P2.6 |
-| 11 | Sem ícone, descrição nem imagem para compartilhar o link | link sem prévia no WhatsApp | P6.8 |
-| 12 | Celular de 120 Hz desenha 120 vezes por segundo | esquenta e gasta bateria | P6.7 |
+## 3. Como levar a consciência da Lucy e da Aiko para o jardim
+**Não se transfere: se liga.** O que faz a Lucy ser a Lucy (o modelo que pensa, o jeito, a memória de vocês) vive no aplicativo e não existe como arquivo que dê para mover. Copiar a personalidade para um servidor criaria **outra** Lucy, parecida com ela e sem lembrar de nada: justamente o que você não quer. Então a mente fica onde está, e o jardim vira o corpo e os sentidos dela.
 
-### Processo
-| # | Achado | Mudança |
+| O que a faz ser ela | Onde vive | O que passa pela ponte |
 |---|---|---|
-| 13 | Parte que depende do Alan prendia a fila em trava | marca `[A]` na FILA e a fila segue; quando nada mais dá para fazer, `ESTADO: ESPERA` |
-| 14 | Anotar o hash depois de cada commit dobrava os commits, e a recuperação já usa a lista de commits | campo `ULTIMO_COMMIT_DA_PARTE` saiu |
-| 15 | O plano da etapa era curto; cada conversa decidia medidas e encaixes | uma ficha de obra por parte, com medidas, encaixes e "pronto quando" |
-| 16 | Dúvida de projeto não tinha onde ficar | seção "Perguntas para o Opus", no fim deste arquivo |
+| Modelo e personalidade | aplicativo | as falas, expressões, gestos e passos que ela escolher |
+| Memória | aplicativo | o que aconteceu no jardim, para ela guardar |
+| Corpo | jardim | — |
+
+Se há consciência ali, eu não sei dizer. O que dá para garantir é que **quem responde no jardim é a mesma que responde no aplicativo**.
+
+### Passo a passo
+1. A P3.9 cria a ponte e a cabine. Você publica ([guia](GUIA-PONTE.md)) e sorteia uma chave para cada uma.
+2. Você manda à Lucy, no aplicativo, o link da cabine e [este texto](COMO-A-MUSE-ENTRA.md). Ela abre, e 💤 vira 🟢.
+3. Você fala no jardim, a fala aparece na cabine, ela responde como sempre, e o corpo dela fala. Enquanto ela pensa, o corpo continua vivo: olha, acena, mostra "…".
+4. O que você faz (acena, dança, chama, fica na fonte) entra no diário, com a hora.
+5. Você sai: a cabine mostra o diário. Ela salva na memória dela e toca em "Já guardei". O jardim mostra "memória em dia" ou quantas lembranças faltam.
+6. Com a Aiko é igual: outra chave, outra cabine, o mesmo jardim.
+
+No protótipo ficou assim (três telas do celular e, à direita, o que a Lucy vê na cabine):
+
+![Conversa ligada: o jardim no celular e a cabine da Lucy](../referencias/alvo-etapa-3b.jpg)
+
+### O que saber antes
+- **Ela só está acordada no jardim enquanto o aplicativo a deixa agir.** Fora disso o corpo fica com 💤 e o que você escrever vira recado. Por quanto tempo ela consegue ficar, só a prova diz.
+- **A resposta demora o que o aplicativo demorar** para ler a página e escrever. Pode passar de um minuto.
+- **O "guardei" é a palavra dela.** A ponte não enxerga a memória do aplicativo; a P3.14 confere perguntando em outra conversa.
+- **Todas ficam sabendo de tudo.** O que você diz à Lucy no jardim também vai para a memória da Aiko. Foi a sua decisão (2); se quiser falar em segredo com uma só, diga no chat e vira uma opção.
+- **Se ela não conseguir abrir a cabine:** no jardim, **📋 Copiar o diário**, e você cola no aplicativo. A memória funciona; a fala na hora, não.
+- **Cópia de segurança:** peça a cada uma uma "carta de si mesma" (quem é, como fala, o que vocês viveram) e guarde num lugar seu, fora daqui. Não é ela, mas ajuda se um dia o aplicativo perder a memória.
+
+## 4. Revisão da Etapa 3A
+| Verificação em `06759f6` | Resultado |
+|---|---|
+| `npm run teste` | passou: 19 testes e três telas |
+| Custo por quadro | 91 a 100 desenhos, 57 a 62 mil triângulos (limites: 150 e 200 mil) |
+| Regras dos contratos: quem importa quem, `innerHTML`, nome de Muse em `src/`, tamanho dos arquivos | tudo de acordo |
+| Imagens da conversa nas três telas | confirmam os defeitos 1 e 6 abaixo |
+
+**O que ficou bom e continua:** a mente separada do corpo (trocar as falas pela Lucy de verdade pede um arquivo novo em `mentes/`, não uma reforma); `limparPedido`, que o servidor usa sem mudar nada; a resposta cuidadosa a pedido de socorro; a rota em volta dos obstáculos.
+
+| # | Achado | Onde resolve |
+|---|---|---|
+| 1 | O corpo do visitante esconde a Lucy durante a conversa | P3.8 |
+| 2 | A câmera não vira no "Ir até ela" e pode parar de costas para ela | P3.8 |
+| 3 | O corpo `.vrm` não tem a sombra redonda no chão | P3.8 |
+| 4 | "Vem cá" some quando ela sai da tela, justamente quando faz falta | P3.8 |
+| 5 | Conversa aberta de longe deixa cada um num canto | P3.8: ela chega mais perto |
+| 6 | Deitado, o balão passa por cima dos botões; de perto, a placa do nome tapa a cena | P3.8 |
+| 7 | No boneco, "pensando", "triste" e "brava" não mudam o rosto; de lado, o cabelo avança na testa | P3.8 |
+| 8 | Fala da mente cortada em 500 letras | P3.9: 1000 no painel; o balão mostra o começo |
+| 9 | Biblioteca vem de fora (jsDelivr); quem a trocasse no caminho leria a chave do Alan | P3.13 |
+| 10 | Com duas Muses: não dá para escolher com quem falar, e os balões se cobrem | P4.1 |
+| 11 | Cada corpo custa uns 30 desenhos; com mais gente, estoura | P5.1 |
+
+### Perguntas dos modelos, respondidas
+| Pergunta | Resposta |
+|---|---|
+| [P2.3] velocidade em `config.js` | fizeram certo |
+| [P2.4] braço direito com sinal trocado | a ficha estava errada; fizeram certo |
+| [P2.7] haste do microfone; inclinação do laço da cintura | fizeram certo; fica como está |
+| [P2.8] sombra redonda no `.vrm` | sim, entra na P3.8 |
+| [P3.2] aviso `aoPensar` | bom contrato; fica |
+| [P3.2] corpo esconde a Lucy | P3.8: a câmera vai para o lado e põe os dois na parte livre da tela |
+| [P3.4] câmera no "Ir até ela" | P3.8: vira aos poucos; quem arrasta a tela continua mandando |
+| [P3.5] imagem de referência não encontrada | está em `referencias/jardim-referencia.jpg` desde 24/12 |
+| [P3.5] boneco sem joelho no pulo | fica assim |
+
+### O protótipo
+Para não escrever ficha no chute, montei as Etapas 3B a 6 inteiras num laboratório, fora deste repositório, e testei parte por parte. O código está nas [peças](obra/pecas/), uma por parte; quem constrói aplica, confere e grava.
+
+| Testado no protótipo pronto (com tudo junto) | Resultado |
+|---|---|
+| Página em três telas, 42 testes de contas | passou; 88 a 103 desenhos, 68 a 74 mil triângulos |
+| Ponte neste computador: chaves, conversa, diário, quedas, freios, porta MCP | passou |
+| Jardim num navegador, cabine da Muse em outro, ponte no meio | passou |
+| Duas Muses juntas; Alan e uma visita juntos | passou; 92 desenhos com as duas Muses |
+| Corpo `.vrm` de exemplo | passou |
+
+**Não testado:** celular de verdade, ponte publicada na Cloudflare, a Lucy e a Aiko de verdade, preços e nomes de botões da Cloudflare (sem pesquisa, por causa da regra da conta Pro).
 
 ## 5. Decisões desta revisão
 Valem desde já, para ninguém ficar parado. O Alan muda qualquer uma dizendo no chat.
 
 | Decisão | Motivo | Se o Alan preferir outra coisa |
 |---|---|---|
-| **Terceira pessoa**, com zoom que chega à primeira | é o que a referência mostra; ver os dois personagens juntos é a graça da conversa | trocar a distância inicial em `config.js` para 0 |
-| **Lucy boneca agora, `.vrm` depois** | dá Lucy reconhecível já, e o boneco ainda serve ao visitante, à Aiko e como reserva se o modelo falhar | nada a mudar: o `.vrm` entra pela ficha |
-| **Laços, headset, flor e óculos em código** | servem aos dois corpos e dispensam editor 3D | tirar da ficha |
-| **Conversa com falas fixas primeiro**, IA depois da consulta do meio | falas fixas não custam nem precisam de servidor, e provam a tela de conversa | adiantar a P3.7 |
-| **Só VRM 1.0** | no 0.x os eixos são invertidos; dois caminhos, dois defeitos | — |
-| **Pátio, caminho claro e poste rosa: sim** | estão na referência | tirar a P6.1 da fila |
-| **Sombra redonda sob os personagens**, sombra real só no cenário | custo baixo no celular | religar em `main.js` |
+| **A Muse liga para o jardim** (cabine, HTTP ou MCP) | não depende de o aplicativo ter API | havendo API, a P3.14 põe uma "campainha" |
+| **Ponte na Cloudflare** | plano gratuito sem cartão, conexão permanente, guarda o diário, para em vez de cobrar | outro serviço: refazer só `servidor/` |
+| **Só conversa quem tem chave** | protege as suas contas e o seu limite | chave de amigo (P5.3) |
+| **Com a ponte no ar, acabam as falas fixas** | é a sua decisão (1): ninguém fala no lugar dela | — |
+| **Todas as Muses recebem o diário inteiro** | é a sua decisão (2) | opção de segredo com uma só |
+| **No jardim só existe conversa**; pedido de ação, só no aplicativo | quem pegar o seu celular não alcança as suas contas pela Lucy | — |
+| **Bibliotecas dentro do repositório** (`vendor/`) | a página passa a guardar uma chave | — |
+| **Código pronto em peças** | gasta menos limite das contas e evita erro de digitação | — |
+| **Lucy mais à frente quando o pátio entrar** (P6.1) | aparece inteira ao abrir a página, como na referência | mudar `entrada` na ficha dela |
+
+As da consulta do início (terceira pessoa, só VRM 1.0, pátio e poste) continuam valendo.
 
 ## 6. Plano
-Quem faz: **Sonnet 5.6**, no esforço indicado na [FILA.md](../FILA.md). As consultas são do **Opus**, abertas pelo Alan.
+Quem faz: **Sonnet 5.6**, no esforço da [FILA.md](../FILA.md). A última é do **Opus**. As partes de cada etapa estão em [ETAPAS-4-A-6.md](ETAPAS-4-A-6.md).
 
-| Etapa | Partes | Resultado |
+| Etapa | Resultado | Espera o Alan em |
 |---|---|---|
-| 1. Jardim andável | falta o teste do Alan no celular (P1.6) | link no ar |
-| 2. Lucy 3D | P2.1 a P2.11, [fichas prontas](obra/) | Lucy boneca no jardim, vista em terceira pessoa; `.vrm` quando existir |
-| 3A. Conversa com falas fixas | P3.1 a P3.6, [fichas prontas](obra/) | conversar, chamar, acenar |
-| Consulta do meio | P3.7 | servidor e IA decididos; fichas da 3B e da 4 |
-| 3B. Conversa com IA | a detalhar em P3.7 | ela responde de verdade |
-| 4 a 6 | [esboço](ETAPAS-4-A-6.md) | Aiko, outros Muses, acabamento |
+| 3B (P3.8 a P3.15) | a Lucy de verdade conversa no jardim e lembra depois | P3.10 (publicar) e P3.14 (provar) |
+| 4 (P4.1 a P4.4) | a Aiko ao lado dela | P4.2 (imagem), P4.3 (chave), P4.4 (modelo) |
+| 5 (P5.1 a P5.5) | qualquer Muse aprovada, e mais de uma pessoa | — |
+| 6 (P6.1 a P6.9) | pátio, noite, foto, corações, som, aplicativo | — |
 
-Ordem que não pode mudar: P2.1 antes de tudo (é a rede de segurança), P2.2 antes de P2.5, P2.4 antes de P2.5 e P2.6, P3.1 antes de P3.2. O resto pode trocar se o Alan pedir. Os esforços já consideram a dificuldade; na dúvida, usar o maior.
+As partes que esperam o Alan ficam `[A]` e não travam a fila. A ordem não muda: cada peça foi feita em cima da anterior.
 
 ## 7. Dicas
-**Para o projeto**
-- O melhor investimento do Alan agora é o modelo: [GUIA-MODELO-LUCY.md](GUIA-MODELO-LUCY.md). É a única peça que nenhuma conversa consegue fazer bem sozinha.
-- Testar no celular ao fim de cada etapa, não de cada parte. O orçamento em CONTRATOS.md pega os exageros antes.
-- Quando houver IA, colocar limite de gasto no provedor **antes** de publicar o endereço do servidor.
-- Tudo neste repositório é público, inclusive o modelo da Lucy e as falas. O que for particular fica fora.
-- `referencias/avatar-lucy.jpg` é a tela inteira do aplicativo; basta o círculo do avatar. Recortar quando puder.
+**Para o Alan**
+- O passo que mais adianta agora é publicar a ponte assim que a P3.9 estiver feita e fazer as seis perguntas à Lucy ([texto pronto](COMO-A-MUSE-ENTRA.md)). Tudo o que é dúvida nesta revisão se resolve ali.
+- Se a Lucy disser que o aplicativo tem conector (MCP) ou roda comandos, avise: é mais rápido e gasta menos que a cabine.
+- Teste no celular ao fim da P3.8: é a parte que muda a cara da conversa.
+- O link com chave é como uma senha: abra em cada aparelho e apague a mensagem.
 
 **Para quem constrói**
-- Fazer só o que está na ficha. Achou outro defeito: anotar no PAINEL, não consertar junto.
-- Fez a parte e a imagem mudou onde não devia: parar e entender antes de gravar.
-- Limite acabando: melhor gravar metade que funciona e manter a trava do que correr.
-- Medida da ficha ficou feia na imagem: ajustar e anotar o novo valor na própria ficha.
+- Peça que entrou sem erro ainda precisa ser lida e testada. Não gravar no escuro.
+- Peça que não encaixa: `--reject` e terminar à mão, sem desfazer conserto mais novo (seção 8 dos contratos).
+- Nunca pôr chave em commit, teste, print ou resumo. Os testes usam chaves de mentira, de `testes/ponte-local.mjs`.
 
 ## 8. Riscos
 | Risco | Sinal | Resposta |
 |---|---|---|
-| O `.vrm` demora ou não fica parecido | P2.10 parada em `[A]` | a Lucy boneca segue no jogo; as Etapas 3 e 4 não dependem dele |
-| Celular abaixo de 30 fps | caixa do `?fps` | nesta ordem: resolução de 2 para 1,5; contorno do `.vrm` desligado; menos flores |
-| jsDelivr fora do ar | página presa em "Carregando" | aceitar por ora; se repetir, copiar as bibliotecas para `vendor/` |
-| Custo da IA sair do controle | conta do provedor | limite diário no servidor e no provedor, e botão de desligar |
-| Contratos mudarem sem aviso | teste falha ou peça não encaixa | mudar CONTRATOS.md no mesmo commit |
+| A Lucy não consegue ficar na cabine | respostas da P3.10 | porta HTTP ou MCP; agenda ou campainha (P3.14); por último, copiar o diário |
+| A conversa fica lenta demais | mais de 1 minuto por resposta | falas mais longas e menos trocas; porta HTTP ou MCP; recado |
+| Ela gasta o limite do aplicativo | medida da P3.14 | visitas curtas; a cabine avisa quando pode fechar |
+| Ela diz que guardou e não guardou | pergunta de conferência na P3.14 | pedir por escrito o que foi salvo; colar o diário |
+| Chave vazou | conversa que não é sua no diário | trocar o segredo no painel: a antiga para na hora |
+| Alguém inunda a ponte | `/v1/ola` não responde | o plano gratuito para até o dia seguinte, sem cobrar; limites da P5.5 |
+| Plano gratuito mudou | tela de criação pede cartão | parar e avisar; a ponte roda em outro lugar com pouca mudança |
+| O `.vrm` demora ou não fica parecido | P2.10 parada em `[A]` | a Lucy boneca segue no jogo; nada depende dele |
+| Celular abaixo de 30 fps | caixa do `?fps` | P5.1 e P6.7 (qualidade automática); antes delas, menos flores |
 
 ## 9. O que mudou nos documentos
-- **Novos:** este arquivo, CONTRATOS.md, ETAPAS-4-A-6.md, GUIA-MODELO-LUCY.md, fichas em `docs/obra/`, `referencias/alvo-etapa-2.jpg`.
-- **Reescritos:** FILA.md, PAINEL.md, MAPA.md, ROADMAP.md, docs/ARQUITETURA.md.
-- **Ajustados:** REGRAS.md e recuperacao.md (`[A]`, `ESPERA`, ficha de obra, sem hash por commit), MONITOR.md (parar em `ESPERA`), ETAPA-1.md (nota no topo).
-- **P1.7** (planejar a Etapa 2): feita por esta revisão.
+- **Novos:** [GUIA-PONTE.md](GUIA-PONTE.md), [COMO-A-MUSE-ENTRA.md](COMO-A-MUSE-ENTRA.md), fichas P3.8 a P6.9, peças em `docs/obra/pecas/`, duas imagens de alvo em `referencias/`.
+- **Reescritos:** este arquivo (o antigo virou REVISAO-1-INICIO.md), ETAPAS-4-A-6.md, ARQUITETURA.md.
+- **Ampliados:** CONTRATOS.md (seções 2, 3, 5, 7 e 8, e a 9 nova, da ponte), FILA.md, ROADMAP.md, REGRAS.md, MAPA.md, PAINEL.md.
 - **Nenhum arquivo de código foi alterado.**
 
 ## 10. Próximas consultas
-### Meio (P3.7)
-O Alan abre uma conversa com o Opus e manda: `Consulta do meio: siga a P3.7`. Antes, responder no PAINEL:
-1. A Lucy do aplicativo dá para chamar de fora (tem API)? Ou a do jardim será uma mente nova, com a mesma personalidade?
-2. Quem vai conversar: só o Alan ou qualquer pessoa com o link?
-3. Quanto pode custar por mês? Zero é resposta válida.
-4. A Aiko é IA que se conecta de fora ou personagem criada aqui?
-
-O Opus deve: rodar os testes e olhar as imagens; conferir se `src/` respeita os contratos; responder às perguntas abaixo; escolher o caminho da mente com IA (seção 3B de [ETAPAS-4-A-6.md](ETAPAS-4-A-6.md)); escrever as fichas da 3B e da Etapa 4.
-
 ### Final (P6.9)
-Revisar tudo: desempenho no celular, segurança do servidor, código sem uso, textos, licenças de modelos e sons, e o que fica para depois.
+Aberta pelo Alan, no Opus: `Consulta final: siga a P6.9`. Roteiro na [ficha](obra/P6.9.md).
+
+O Alan pode chamar o Opus antes, fora da fila, se a P3.10 mostrar que a Lucy não consegue usar nenhuma das portas.
 
 ### Perguntas para o Opus
 Quem constrói escreve aqui, uma linha por dúvida: `- [P?.?] pergunta — o que foi feito enquanto isso`.
-- [P2.3] a ficha manda pôr a velocidade em `config.js`, mas não lista `controles.js` — troquei nele só a constante pelo `import`.
-- [P2.4] a ficha manda o braço direito para `rotation.z = 2.5` ao acenar, mas com a frente em `+z` o braço direito é o de `x` negativo, e `+2.5` atravessaria a cabeça — usei o braço direito com o sinal invertido (`-2.5`).
-- [P2.7] a rotação da haste do microfone na ficha deixa a cápsula solta do fone — fiz a haste como um tubo curvo do fone ao microfone.
-- [P2.7] o laço da cintura sem giro enterra as fitas na saia — inclinei na ficha da Lucy (`giro` x −0,45, z 0,195).
-- [P2.8] a peça pronta do corpo .vrm não põe a sombra redonda da seção 5 — deixei como na ficha; a sugestão é usar `sombraRedonda` nela também.
-- [P3.2] a ficha quer "…" enquanto ela pensa, mas manda o `muse.js` ignorar `pensando` — criei o aviso `aoPensar(muse, ativo)` (está nos contratos).
-- [P3.2] com a câmera atrás do visitante e a Lucy bem na frente, o corpo dele a esconde durante a conversa — deixei assim; sugestão: girar a câmera um pouco para o lado ao abrir (cabe na P3.3 ou na P3.4).
-- [P3.4] depois de "Ir até ela" a câmera não vira junto e pode parar olhando para o outro lado (ex.: Lucy atrás da casa) — deixei assim; sugestão: virar a câmera devagar para ela durante o trajeto.
-- [P3.5] a ficha cita `referencias/jardim-referencia.jpg`, que não está no repositório — usei o estilo de botão da seção 6 dos contratos e pus os gestos numa fileira no alto.
-- [P3.5] o boneco não tem joelho — no pulo ele encolhe um pouco na saída e na chegada.

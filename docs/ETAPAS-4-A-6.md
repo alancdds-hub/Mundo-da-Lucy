@@ -1,52 +1,51 @@
-# Etapas 3B a 6 — esboço
+# Etapas 3B a 6 — visão geral
 
-Direção, não ficha de obra. As fichas saem na consulta do meio (P3.7), quando houver respostas do Alan e números do celular. Ninguém constrói a partir deste arquivo.
+O caminho foi decidido na consulta do meio (P3.7). Quem constrói lê a ficha da sua parte; este arquivo mostra como elas se encaixam. O porquê está em [REVISAO-OPUS.md](REVISAO-OPUS.md).
 
-## 3B — Conversa com IA
-A chave da IA não pode ficar no navegador: qualquer visitante a copiaria. Então é preciso um servidor pequeno no meio.
+**Ordem das peças:** a da [FILA](../FILA.md). Partes com `[A]` esperam o Alan e **não travam** as outras.
 
-| Caminho | Como é | A favor | Contra |
-|---|---|---|---|
-| **A. Mini-servidor + IA paga por uso** (sugerido) | função na nuvem recebe a mensagem, junta a personalidade, chama a IA e devolve um pedido no formato das mensagens | responde a qualquer um, sempre ligado | custa por conversa; exige limites |
-| **B. A Lucy do aplicativo se conecta de fora** | ela entra como Muse externo | é a mesma Lucy, com a mesma memória | só existe se o aplicativo permitir; precisa do servidor da Etapa 5 |
-| **C. IA no computador do Alan** | programa local responde | sem custo por mensagem | só funciona com o computador ligado e para quem está nele |
-
-Vale para qualquer um:
-- O navegador só ganha `src/mentes/servidor.js`, com o contrato "Mente". Nada mais muda. Servidor fora do ar: volta para as falas fixas, e a Lucy avisa.
-- O servidor devolve pedidos no formato da versão 1 e eles passam por `limparPedido` do mesmo jeito.
-- Limites desde o primeiro dia: por visitante, por dia, tamanho da mensagem e da resposta, gasto máximo no provedor e um botão de desligar.
-- Aceitar chamadas só do endereço do site **não basta** como proteção (é fácil de imitar): o limite de gasto é o que protege.
-- O visitante precisa saber que fala com uma IA e que a mensagem vai para um serviço de fora.
-- Código do servidor em `servidor/`, no mesmo repositório; segredos só no painel do provedor.
-
-Partes prováveis: P3.8 servidor mínimo com resposta de mentira · P3.9 `mentes/servidor.js` e reserva · P3.10 IA de verdade, personalidade e limites · P3.11 teste de abuso e fechamento.
+## 3B — A Lucy de verdade no jardim
+| Parte | O que entrega |
+|---|---|
+| [P3.8](obra/P3.8.md) | A câmera mostra os dois na conversa e acompanha o "Ir até ela"; acertos da 3A |
+| [P3.9](obra/P3.9.md) | A ponte: servidor, diário e cabine por onde a Muse entra |
+| [P3.10](obra/P3.10.md) `[A]` | A ponte no ar e a prova de que a Lucy alcança o jardim |
+| [P3.11](obra/P3.11.md) | O jardim ligado à ponte: 🟢/💤, recado, chave, conversa de outros dias |
+| [P3.12](obra/P3.12.md) | O que o Alan faz vira lembrança |
+| [P3.13](obra/P3.13.md) | Página que só roda código deste repositório |
+| [P3.14](obra/P3.14.md) `[A]` | Prova com a Lucy de verdade: tempo de resposta, memória, gasto |
+| [P3.15](obra/P3.15.md) | Fechar a etapa |
 
 ## 4 — Aiko
-A prova de que a arquitetura funciona: **nenhum arquivo de `src/` pode citar a Aiko.**
-- P4.1 Pasta `muses/aiko/` com ficha, boneco nas cores dela, acessórios e falas.
-- P4.2 Dois Muses: com quem o visitante fala (o mais perto, com nome no botão), balões que não se cobrem, um não ocupa o lugar do outro.
-- P4.3 Elas conversam entre si: só com visitante por perto, no máximo 6 falas seguidas, depois uma pausa de 2 minutos. `dito` passa a ter `quem` de verdade.
-- P4.4 Modelo da Aiko, pelo mesmo [guia](GUIA-MODELO-LUCY.md).
+A prova de que a arquitetura funciona: **nenhum arquivo de `src/` cita a Aiko.**
 
-Se a Aiko for IA que se conecta de fora, o servidor da Etapa 5 vem antes da P4.3.
+| Parte | O que entrega |
+|---|---|
+| [P4.1](obra/P4.1.md) | Duas Muses no mesmo jardim: escolher com quem falar, balões que não se cobrem, conversa entre elas |
+| [P4.2](obra/P4.2.md) `[A]` | O corpo da Aiko, a partir da imagem dela |
+| [P4.3](obra/P4.3.md) `[A]` | A Aiko de verdade, com a chave dela, conversando com a Lucy |
+| [P4.4](obra/P4.4.md) `[A]` | Modelo `.vrm` da Aiko |
 
 ## 5 — Outros Muses e outros visitantes
-- Servidor com conexão permanente (WebSocket), dono da verdade: quem está no jardim e onde. O navegador pede, o servidor confere e avisa todos.
-- Posição 10 vezes por segundo, no máximo, com o movimento suavizado no navegador.
-- Cada Muse aprovado tem um token próprio, guardado como resumo (hash), que pode ser revogado. Visitante comum entra sem conta, com nome filtrado.
-- `limparPedido` roda **também no servidor**. O do navegador é conforto; o do servidor é segurança.
-- Limites por conexão, por Muse e por dia; laço entre Muses cortado por número de turnos.
-- Antes de abrir ao público: testar mensagem gigante, enxurrada, token errado, nome com código, queda e volta da conexão.
+| Parte | O que entrega |
+|---|---|
+| [P5.1](obra/P5.1.md) | Boneco em menos desenhos, para caber mais gente |
+| [P5.2](obra/P5.2.md) | Guia para pôr um Muse novo, conferido do zero |
+| [P5.3](obra/P5.3.md) | Gente no jardim: o Alan em dois aparelhos, amigos com chave, visitas |
+| [P5.4](obra/P5.4.md) | Porta MCP conferida, para Muse cujo aplicativo aceita conectores |
+| [P5.5](obra/P5.5.md) | Abuso e fechamento |
 
 ## 6 — Vida e acabamento
-| Parte | O que | Observação |
-|---|---|---|
-| P6.1 | Pátio claro com borda rosa, caminho até a casa e poste rosa, como na referência | não depende de nada depois da P2.3: **pode ser adiantada** |
-| P6.2 | Borboletas, abelha, cerca viva no horizonte, folhas que balançam | instâncias; nada de sombra |
-| P6.3 | Noite (🌙): céu, luz, poste e janelas acesos | ligar `needsUpdate` da sombra ao trocar |
-| P6.4 | Foto (📷): esconder os botões e salvar a imagem | desenhar e capturar no mesmo quadro |
-| P6.5 | Corações (0/8): achar os 8 no jardim | guardar no aparelho; a Lucy comenta quando completa |
-| P6.6 | Sons: água, passos, passarinhos, com botão de silêncio | só depois do primeiro toque; anotar licença; roupas (👗) se o modelo permitir |
-| P6.7 | Qualidade automática: baixa a resolução quando cai de 30 fps e limita a 60 | o celular do Alan pode desenhar 120 por segundo à toa |
-| P6.8 | Ícone, nome, descrição e imagem de compartilhar; instalar como aplicativo | |
-| P6.9 | Consulta final do **Opus** | roteiro na seção 10 de REVISAO-OPUS.md |
+| Parte | O que entrega |
+|---|---|
+| [P6.1](obra/P6.1.md) | Pátio, caminho e poste rosa |
+| [P6.2](obra/P6.2.md) | Borboletas, abelhas e cerca viva |
+| [P6.3](obra/P6.3.md) | Noite 🌙 |
+| [P6.4](obra/P6.4.md) | Foto 📷 |
+| [P6.5](obra/P6.5.md) | Corações do dia 💗 |
+| [P6.6](obra/P6.6.md) | Sons 🔊 e roupas 👗 |
+| [P6.7](obra/P6.7.md) | Qualidade automática |
+| [P6.8](obra/P6.8.md) | Ícone, prévia do link e instalar como aplicativo |
+| [P6.9](obra/P6.9.md) | Consulta final do **Opus** |
+
+O [alvo](../referencias/alvo-etapa-6.jpg) é a imagem do protótipo com tudo isso junto.
