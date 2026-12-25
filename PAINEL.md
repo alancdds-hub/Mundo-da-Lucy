@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P3.11 — O jardim ligado à ponte
 ESFORCO: Alto
-BASE: —
-ARQUIVOS: —
+BASE: f508f67
+ARQUIVOS: os da peça P3.11 (src/, testes/, muses/lucy/ficha.json, estilo.css, config.js)
 
 Etapa atual: **3B — A Lucy de verdade no jardim** ([fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
