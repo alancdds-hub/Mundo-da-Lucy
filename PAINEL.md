@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P3.3 — Balão, boca e expressão
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: 728a001
+ARQUIVOS: src/interface/balao.js, src/personagens/muse.js, src/main.js, estilo.css
 
 Etapa atual: **3A — Conversa com falas fixas** (a Etapa 2 espera o teste no celular) ([fila](FILA.md))
 
