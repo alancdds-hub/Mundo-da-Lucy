@@ -15,10 +15,12 @@ Vale para todo código a partir da P2.1. Cada ficha em [docs/obra/](obra/) diz *
 src/main.js                     monta tudo e roda o laço (sem regra de jogo aqui)
 src/ligacao-conversa.js         quem está perto; liga o painel de conversa aos Muses
 src/ligacao-passeio.js          liga "Vem cá" e "Ir até ela" aos Muses e ao visitante
+src/ligacao-gestos.js           liga os botões e as teclas 1, 2 e 3 aos gestos
 src/config.js                   números que o Alan pode querer mudar
 src/comum/numeros.js            limitar, suavizar, suavizarAngulo
 src/comum/formas.js             material, malha, caixa, instancias, sorteador, textura, sombraRedonda
 src/comum/rota.js               seguir pontos; percebe quando travou
+src/comum/gestos.js             tempo e pose dos gestos, para os dois corpos
 src/mundo/*.js                  cenário
 src/jogador/entrada.js          teclado, mouse e toque → intenção
 src/jogador/visitante.js        posição e corpo do visitante
@@ -83,7 +85,7 @@ criarEntrada(tela) → {
 ### Visitante e câmera
 ```js
 criarVisitante({ corpo, colisao, x, z }) → { posicao, colisor, corpo, atualizar(dt, lado, frente, giroDaCamera), seguir(pontos, olharNoFim), parar() }
-criarCamera(camera, { distancia, inclinacao }) → { olhar, girar(x, y), aproximar(metros), atualizar(dt, posicao, tapaVisao), mostraCorpo }
+criarCamera(camera, { distancia, inclinacao }) → { olhar, girar(x, y), aproximar(metros), atualizar(dt, posicao, tapaVisao), mostraCorpo, primeiraPessoa }
 ```
 
 ### Corpo

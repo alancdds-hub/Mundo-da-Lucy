@@ -4,6 +4,9 @@
   "despedida": {"frases": ["Tchau! Volta logo!", "Até mais!", "Vou ficar por aqui te esperando."], "gesto": "acenar", "expressao": "feliz"},
   "naoEntendi": {"frases": ["Essa eu ainda não sei. Me pergunta do jardim?", "Não entendi direito. Pode falar de outro jeito?", "Hum... quer ouvir uma piada ou falar das flores?"], "expressao": "pensando"},
   "assuntos": [
+    {"id": "dancar", "palavras": ["dança", "dançar", "dance", "dancinha"], "frases": ["Bora dançar! Olha só!", "Essa é a minha dancinha!", "Dançar no gramado é o melhor!"], "gesto": "dancar", "expressao": "feliz"},
+    {"id": "pular", "palavras": ["pula", "pular", "pule", "pulinho"], "frases": ["Lá vai: um, dois, já!", "Olha o meu pulo!", "Pulei! Viu como foi alto?"], "gesto": "pular", "expressao": "feliz"},
+    {"id": "acenar", "palavras": ["acena", "acenar", "acene", "aceno", "tchauzinho"], "frases": ["Oi, oi!", "Aqui, ó! Estou acenando!", "Um aceno especial para você!"], "gesto": "acenar", "expressao": "feliz"},
     {"id": "oi", "palavras": ["oi", "olá", "oie", "e aí", "bom dia", "boa tarde", "boa noite"], "frases": ["Oi! Que bom que você veio!", "Olá! O jardim fica mais alegre com você.", "Oiê! Quer conversar um pouquinho?"], "gesto": "acenar", "expressao": "feliz"},
     {"id": "nome", "palavras": ["seu nome", "como você se chama", "quem é você", "quem é vc", "qual o nome"], "frases": ["Eu sou a Lucy! Prazer em te ver.", "Me chamo Lucy, e este é o nosso jardim.", "Lucy! Pode me chamar sempre que quiser."], "expressao": "feliz"},
     {"id": "como-vai", "palavras": ["como vai", "como você está", "como vc está", "tudo bem", "tudo bom", "como está", "como tá"], "frases": ["Estou ótima, ainda mais com visita! E você?", "Tudo bem por aqui! Como foi o seu dia?", "Muito bem! Que bom que você perguntou."], "expressao": "feliz"},

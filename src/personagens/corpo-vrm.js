@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 import { limitar, suavizar } from '../comum/numeros.js';
+import { criarGestos } from '../comum/gestos.js';
 
 // Nome da expressão no projeto → nome no padrão VRM 1.0.
 const EXPRESSOES = { feliz: 'happy', triste: 'sad', surpresa: 'surprised', pensando: 'relaxed', brava: 'angry' };
@@ -43,7 +44,8 @@ export async function criarCorpoVrm({ url, altura, progresso }) {
   const p = new THREE.Vector3();
   let tempo = 0, fase = 0, velocidade = 0, balanco = 0;
   let ponto = null, giroY = 0, giroX = 0;
-  let falando = false, aceno = 0, braco = 0;
+  let falando = false;
+  const gestos = criarGestos();
 
   function atualizar(segundos) {
     const dt = Math.min(segundos, 0.05); // passo grande faz o cabelo explodir
@@ -52,22 +54,29 @@ export async function criarCorpoVrm({ url, altura, progresso }) {
     balanco = suavizar(balanco, limitar(velocidade / 3, 0, 1), 10, dt);
     const passo = Math.sin(fase) * 0.6 * balanco;
 
-    girar('leftUpperLeg', passo, 0, 0);
-    girar('rightUpperLeg', -passo, 0, 0);
-    girar('leftLowerLeg', Math.max(0, -passo) * 1.2, 0, 0);
-    girar('rightLowerLeg', Math.max(0, passo) * 1.2, 0, 0);
-    girar('chest', Math.sin(tempo * 1.8) * 0.02, 0, 0); // respiração
+    const pose = gestos.atualizar(segundos, velocidade > 0.1); // o gesto dura o mesmo que no boneco
+    const joelho = 0.6 * pose.agachar;
+    vrm.scene.position.set(pose.lado * 0.07, pose.altura - altura * 0.48 * (1 - Math.cos(joelho)), 0);
+    vrm.scene.rotation.y = pose.giro;
 
-    // Braços: 1,25 rad traz da posição em T para junto do corpo.
-    aceno = Math.max(0, aceno - dt);
-    braco = suavizar(braco, aceno > 0 ? 1 : 0, 10, dt);
-    girar('leftUpperArm', -passo, 0, -1.25);
-    girar('rightUpperArm', passo * (1 - braco), 0, 1.25 - 1.8 * braco);
-    girar('rightLowerArm', 0, 0, (-1.1 + Math.sin(tempo * 12) * 0.35) * braco);
+    girar('leftUpperLeg', passo - joelho, 0, 0);
+    girar('rightUpperLeg', -passo - joelho, 0, 0);
+    girar('leftLowerLeg', Math.max(0, -passo) * 1.2 + joelho * 2, 0, 0);
+    girar('rightLowerLeg', Math.max(0, passo) * 1.2 + joelho * 2, 0, 0);
+    girar('leftFoot', -joelho, 0, 0);
+    girar('rightFoot', -joelho, 0, 0);
+    girar('hips', 0, 0, -pose.lado * 0.08);
+    girar('chest', Math.sin(tempo * 1.8) * 0.02, 0, pose.lado * 0.05); // respiração
+
+    // Braços: 1,25 rad traz da posição em T para junto do corpo; 2,35 a mais levanta.
+    const { esquerdo, direito, aceno } = pose;
+    girar('leftUpperArm', -passo * (1 - esquerdo), 0, -1.25 + 2.35 * esquerdo);
+    girar('rightUpperArm', passo * (1 - direito) * (1 - aceno), 0, 1.25 - 2.35 * direito - 1.8 * aceno);
+    girar('rightLowerArm', 0, 0, (-1.1 + Math.sin(pose.t * 12) * 0.35) * aceno);
 
     // Cabeça e olhos seguem o ponto; o pescoço faz 40% do giro.
     let alvoY = 0, alvoX = 0;
-    if (ponto) {
+    if (ponto && pose.nome !== 'dancar') {
       raiz.worldToLocal(p.copy(ponto));
       alvoY = limitar(Math.atan2(p.x, p.z), -1.1, 1.1);
       alvoX = limitar(-Math.atan2(p.y - altura * 0.92, Math.hypot(p.x, p.z)), -0.5, 0.5);
@@ -88,7 +97,7 @@ export async function criarCorpoVrm({ url, altura, progresso }) {
     andar(v) { velocidade = v; },
     olharPara(q) { ponto = q; },
     falar(ativo) { falando = ativo; },
-    gesto(nome) { if (nome === 'acenar') aceno = 1.8; },
+    gesto: gestos.iniciar,
     expressao(nome, forca = 1) {
       for (const [nosso, deles] of Object.entries(EXPRESSOES)) rosto(deles, nosso === nome ? forca : 0);
     },

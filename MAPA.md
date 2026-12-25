@@ -26,7 +26,9 @@
 | src/ligacao-conversa.js | Quem está perto; liga o painel de conversa aos Muses |
 | src/interface/conversa.js e .css | Botão "Conversar" e painel de mensagens |
 | src/ligacao-passeio.js | De qual Muse os botões falam; "Vem cá" e "Ir até ela" |
-| src/interface/botoes.js | Botões "Vem cá" e "Ir até ela" (estilo em conversa.css) |
+| src/interface/botoes.js | Botões de passeio, de gestos e o 👁 (estilo em conversa.css) |
+| src/ligacao-gestos.js | Botões e teclas 1, 2 e 3: o visitante faz o gesto e o Muse perto responde |
+| src/comum/gestos.js | Tempo e pose de acenar, dançar e pular, para os dois corpos |
 | src/interface/balao.js | Balão de fala sobre a cabeça do Muse (estilo em estilo.css) |
 | src/config.js | Versão, velocidade e altura dos olhos |
 | src/comum/numeros.js | limitar, suavizar, suavizarAngulo |
@@ -59,6 +61,7 @@
 | testes/vrm.mjs | Testa o corpo .vrm com o modelo de exemplo (`node vrm.mjs`) |
 | testes/troca.mjs | Testa a troca do boneco pelo modelo, com ficha de teste (`node troca.mjs`) |
 | testes/caminho.test.js | Teste do caminho |
+| testes/gestos.test.js | Teste dos gestos |
 | testes/colisao.test.js | Teste da colisão |
 | testes/fichas.test.js | Teste das fichas |
 | testes/package.json (e lock) | Dependências só dos testes |

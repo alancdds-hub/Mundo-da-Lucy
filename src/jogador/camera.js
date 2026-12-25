@@ -45,5 +45,7 @@ export function criarCamera(camera, { distancia = 3.4, inclinacao = 0.22 } = {})
     atualizar,
     aproximar(metros) { desejada = limitar(desejada + metros, 0, 6); },
     get mostraCorpo() { return atual > PERTO; },
+    // Pelo que foi pedido, não pelo que a parede deixa.
+    get primeiraPessoa() { return desejada <= PERTO; },
   };
 }

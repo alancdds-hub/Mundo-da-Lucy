@@ -3,12 +3,13 @@
 import * as THREE from 'three';
 import { material, sombraRedonda } from '../comum/formas.js';
 import { limitar, suavizar } from '../comum/numeros.js';
+import { criarGestos } from '../comum/gestos.js';
 
 const ALTURA_BASE = 1.5; // montado nesta altura e depois escalado
 const RAIO_CABECA = 0.27;
 const BRACO_ABERTO = 0.25;
 const OLHO_ABERTO = 1.25;
-const DURACAO_ACENO = 1.6;
+const BRACO_NO_ALTO = 2.5;
 const PADRAO = {
   altura: ALTURA_BASE, pele: '#ffdcc4', cabelo: '#3b2a20', roupa: '#2f73c4', detalhe: '#fdfaf4',
   sapato: '#333333', olhos: '#222222', calca: '#2b3d63', saia: false,
@@ -110,14 +111,15 @@ export function criarBoneco(aparencia = {}) {
   let tempo = Math.random() * 10; // para não piscarem todos juntos
   let falando = false;
   let expressaoAtual = 'neutra';
-  let aceno = null; // segundos desde o começo do gesto
+  const gestos = criarGestos();
+  const escala = a.altura / ALTURA_BASE;
   let alvoDoOlhar = null;
   const ponto = new THREE.Vector3();
 
   function olhar(dt) {
     let giro = 0;
     let inclinacao = 0;
-    if (alvoDoOlhar) {
+    if (alvoDoOlhar && !dancando) {
       raiz.updateWorldMatrix(true, false);
       raiz.worldToLocal(ponto.copy(alvoDoOlhar));
       giro = limitar(Math.atan2(ponto.x, ponto.z), -1.1, 1.1);
@@ -128,6 +130,8 @@ export function criarBoneco(aparencia = {}) {
     cabeca.rotation.x = suavizar(cabeca.rotation.x, inclinacao, 6, dt);
   }
 
+  let dancando = false;
+
   function atualizar(dt) {
     tempo += dt;
     fase += velocidade * dt * 4.2;
@@ -137,7 +141,13 @@ export function criarBoneco(aparencia = {}) {
       perna.rotation.x = s * passo;
       braco.rotation.x = -s * passo;
     }
-    corpo.position.y = Math.abs(Math.sin(fase)) * 0.03 * balanco;
+    const pose = gestos.atualizar(dt, velocidade > 0.1);
+    dancando = pose.nome === 'dancar';
+    corpo.position.y = Math.abs(Math.sin(fase)) * 0.03 * balanco + pose.altura;
+    corpo.position.x = pose.lado * 0.07 * escala;
+    corpo.rotation.y = pose.giro;
+    corpo.scale.y = escala * (1 - 0.12 * pose.agachar); // o boneco não tem joelho: encolhe
+    tronco.rotation.z = -pose.lado * 0.1;
     tronco.scale.y = 1 + Math.sin(tempo * 1.8) * 0.008;
 
     const piscando = tempo % 3.7 < 0.12;
@@ -150,11 +160,17 @@ export function criarBoneco(aparencia = {}) {
       0.3
     );
 
-    if (aceno !== null) aceno += dt;
-    if (aceno >= DURACAO_ACENO) aceno = null;
-    // Levanta para fora do corpo (sinal do lado) e sem o balanço do passo.
-    direito.braco.rotation.z = direito.s * (aceno === null ? BRACO_ABERTO : 2.5 + Math.sin(aceno * 12) * 0.3);
-    if (aceno !== null) direito.braco.rotation.x = 0;
+    // Levanta o braço para fora do corpo (sinal do lado).
+    for (const { s, braco } of lados) {
+      const alto = s < 0 ? pose.direito : pose.esquerdo;
+      braco.rotation.z = s * (BRACO_ABERTO + (BRACO_NO_ALTO - BRACO_ABERTO) * alto);
+      if (alto) braco.rotation.x *= 1 - alto;
+    }
+    if (pose.aceno) {
+      const aberto = BRACO_NO_ALTO + Math.sin(pose.t * 12) * 0.3;
+      direito.braco.rotation.z = direito.s * (BRACO_ABERTO + (aberto - BRACO_ABERTO) * pose.aceno);
+      direito.braco.rotation.x *= 1 - pose.aceno; // sem o balanço do passo
+    }
 
     olhar(dt);
   }
@@ -167,7 +183,7 @@ export function criarBoneco(aparencia = {}) {
     andar(v) { velocidade = v; },
     olharPara(alvo) { alvoDoOlhar = alvo; },
     falar(ativo) { falando = ativo; },
-    gesto(nome) { if (nome === 'acenar') aceno = 0; }, // dançar e pular: P3.5
+    gesto: gestos.iniciar,
     expressao(nome) { expressaoAtual = nome; },
     assentar() {}, // só o corpo .vrm precisa
     atualizar,

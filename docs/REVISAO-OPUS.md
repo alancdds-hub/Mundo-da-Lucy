@@ -142,3 +142,5 @@ Quem constrói escreve aqui, uma linha por dúvida: `- [P?.?] pergunta — o que
 - [P3.2] a ficha quer "…" enquanto ela pensa, mas manda o `muse.js` ignorar `pensando` — criei o aviso `aoPensar(muse, ativo)` (está nos contratos).
 - [P3.2] com a câmera atrás do visitante e a Lucy bem na frente, o corpo dele a esconde durante a conversa — deixei assim; sugestão: girar a câmera um pouco para o lado ao abrir (cabe na P3.3 ou na P3.4).
 - [P3.4] depois de "Ir até ela" a câmera não vira junto e pode parar olhando para o outro lado (ex.: Lucy atrás da casa) — deixei assim; sugestão: virar a câmera devagar para ela durante o trajeto.
+- [P3.5] a ficha cita `referencias/jardim-referencia.jpg`, que não está no repositório — usei o estilo de botão da seção 6 dos contratos e pus os gestos numa fileira no alto.
+- [P3.5] o boneco não tem joelho — no pulo ele encolhe um pouco na saída e na chegada.

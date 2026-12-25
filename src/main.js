@@ -12,6 +12,7 @@ import { carregarFichas } from './personagens/fichas.js';
 import { criarMuse } from './personagens/muse.js';
 import { criarLigacaoDaConversa } from './ligacao-conversa.js';
 import { criarLigacaoDoPasseio } from './ligacao-passeio.js';
+import { criarLigacaoDosGestos } from './ligacao-gestos.js';
 import { criarBaloes } from './interface/balao.js';
 import { VERSAO, VISITANTE } from './config.js';
 
@@ -103,6 +104,9 @@ function iniciar(renderizador) {
   const passeio = criarLigacaoDoPasseio({
     muses, visitante, colisao, camera, conversaAberta: () => conversa.aberta,
   });
+  const gestos = criarLigacaoDosGestos({
+    muses, visitante, camera: terceiraPessoa, conversaAberta: () => conversa.aberta,
+  });
   // O que um Muse diz vai para o painel e para o balão.
   const aoMuse = {
     aoFalar(muse, texto, segundos) {
@@ -128,6 +132,7 @@ function iniciar(renderizador) {
     for (const objeto of objetos) objeto.atualizar?.(dt);
     for (const muse of muses) muse.atualizar(dt, visitante);
     conversa.atualizar(dt);
+    gestos.atualizar(dt);
     terceiraPessoa.atualizar(dt, visitante.posicao, tapaVisao);
     visitante.corpo.raiz.visible = terceiraPessoa.mostraCorpo;
     renderizador.render(cena, camera);
