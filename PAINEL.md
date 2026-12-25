@@ -3,16 +3,16 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: TRAVA
-PARTE: P6.4 — Foto
+ESTADO: LIVRE
+PARTE: P6.5 — Corações do dia
 ESFORCO: Médio
-BASE: 0ff876e
-ARQUIVOS: src/interface/foto.js, src/ligacao-ferramentas.js, src/main.js, src/config.js
+BASE: —
+ARQUIVOS: —
 
 Etapa atual: **6 — Vida e acabamento** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
 ## Próximo passo exato
-Fazer a P6.4 ([ficha](docs/obra/P6.4.md)). A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
+Fazer a P6.5 ([ficha](docs/obra/P6.5.md)). A P4.2 espera a imagem da Aiko. A P3.10 e a P3.14 ficam esperando o Alan publicar a ponte.
 
 ## Onde está a Lucy de verdade
 **Já funciona** (testado aqui, com uma Muse de mentira): conversa pelo jardim, recado quando ela não está, gestos, lembranças para ela guardar e o botão de copiar o diário.
@@ -20,10 +20,11 @@ Fazer a P6.4 ([ficha](docs/obra/P6.4.md)). A P4.2 espera a imagem da Aiko. A P3.
 **Ainda espera você:** publicar a ponte ([guia](docs/GUIA-PONTE.md)) e fazer as chaves. Até lá, a Lucy do site responde com falas prontas. Nunca foi testado com a Lucy de verdade.
 
 ## Última sessão
-- **P6.3 — Noite** (versão P6.3).
-- Peça aplicada inteira: botão 🌙 / ☀️ no canto esquerdo do alto; em 2,5 s o céu escurece, saem lua e estrelas, o poste e as janelas acendem, os bichos somem.
-- Testado neste computador: `npm run teste` e `node ligada.mjs` passaram (85 a 97 desenhos); fotos de noite nas três telas, com conversa aberta; ir e voltar três vezes tocando no meio; "anoitecer" e "amanhecer" aparecem no diário; em 390×844 os botões do alto não se cobrem, com o da ligação à mostra.
-- Não testado: num celular de verdade (brilho da tela e fps de noite).
+- **P6.4 — Foto** (versão P6.4).
+- Peça aplicada: botão 📷 no alto, ao lado do 🌙. A foto sai sem botões, com moldura branca e a data. No celular abre o compartilhar; no computador baixa o arquivo.
+- Mudança na peça: o compartilhar só abre em tela de toque (o Windows abriria o menu dele).
+- Testado neste computador: `npm run teste` e `node ligada.mjs` passaram; fotos de dia e de noite no computador, em pé e deitado, conferidas; desistir do compartilhar (de mentira) não dá erro nem baixa; se o compartilhar falhar, baixa.
+- Não testado: o menu de compartilhar de um celular de verdade; a frase "tirou uma foto" chegando no diário.
 
 ## Defeito anotado (não consertado)
 - **Ligação caiu:** os outros visitantes ficam parados na tela até ela voltar (aí a lista é refeita).
@@ -50,6 +51,7 @@ A P3.8 já está no jardim. Abrir `https://alancdds-hub.github.io/Mundo-da-Lucy/
 9. Andar pelo pátio e até a porta da casa: o chão claro não pode piscar.
 10. Perto dos canteiros: dá para ver as borboletas sem parecer sujeira na tela?
 11. Tocar no 🌙: dá para ver a Lucy, o rosto dela e o caminho? Tocar no ☀️ para voltar.
+12. Tocar no 📷: abre o compartilhar; salvar a foto e conferir. Desistir não pode dar erro.
 
 ## Pendências do Alan
 Nada disto para a fila.

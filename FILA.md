@@ -65,7 +65,7 @@ Quem faz: **Sonnet 5.6** no esforço indicado, menos onde está escrito Opus.
 - [x] P6.1 — Pátio, caminho e poste — Esforço: Médio — [ficha](docs/obra/P6.1.md)
 - [x] P6.2 — Borboletas, abelhas e cerca viva — Esforço: Médio — [ficha](docs/obra/P6.2.md)
 - [x] P6.3 — Noite — Esforço: Alto — [ficha](docs/obra/P6.3.md)
-- [ ] P6.4 — Foto — Esforço: Médio — [ficha](docs/obra/P6.4.md)
+- [x] P6.4 — Foto — Esforço: Médio — [ficha](docs/obra/P6.4.md)
 - [ ] P6.5 — Corações do dia — Esforço: Médio — [ficha](docs/obra/P6.5.md)
 - [ ] P6.6 — Sons e roupas — Esforço: Alto — [ficha](docs/obra/P6.6.md)
 - [ ] P6.7 — Qualidade automática — Esforço: Médio — [ficha](docs/obra/P6.7.md)

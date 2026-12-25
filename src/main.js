@@ -94,7 +94,7 @@ function iniciar(renderizador) {
     muses, visitante, camera: terceiraPessoa, conversaAberta: () => conversa.aberta, aoFazer: lembrancas.fezGesto,
   });
   const ferramentas = criarLigacaoDasFerramentas({
-    objetos,
+    objetos, tela: renderizador.domElement,
     contar: (nome, valor = null) => ligacao.ponte?.fez(nome, null, valor),
   });
   // O que um Muse diz vai para o painel e para o balão.
@@ -144,6 +144,7 @@ function iniciar(renderizador) {
     terceiraPessoa.atualizar(dt, visitante.posicao, tapaVisao);
     visitante.corpo.raiz.visible = terceiraPessoa.mostraCorpo;
     renderizador.render(cena, camera);
+    ferramentas.fotografar();
     baloes.atualizar(camera, muses, dt);
     passeio.atualizar();
     medir();
