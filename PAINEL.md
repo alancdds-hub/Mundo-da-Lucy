@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P5.2 — Pôr um Muse novo, do zero
 ESFORCO: Médio
-BASE: —
-ARQUIVOS: —
+BASE: 5f42355
+ARQUIVOS: docs/GUIA-MUSE-NOVO.md, docs/CONTRATOS.md, MAPA.md
 
 Etapa atual: **5 — Outros Muses e outros visitantes** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
