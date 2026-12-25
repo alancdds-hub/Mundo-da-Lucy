@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P3.4 — "Ir até ela" e "Vem cá"
 ESFORCO: Alto
-BASE: —
-ARQUIVOS: —
+BASE: aef82eceaa64bd32b034e53c3abb2fd166f74eb6
+ARQUIVOS: src/personagens/caminho.js, testes/caminho.test.js, muse.js, visitante.js, interface, main.js, config.js
 
 Etapa atual: **3A — Conversa com falas fixas** (a Etapa 2 espera o teste no celular) ([fila](FILA.md))
 
