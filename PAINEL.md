@@ -3,11 +3,11 @@
 **Atualizado:** 25/12/2026
 
 ## Estado
-ESTADO: LIVRE
+ESTADO: TRAVA
 PARTE: P5.3 — Gente no jardim
 ESFORCO: Alto
-BASE: —
-ARQUIVOS: —
+BASE: 3648e3852ec0b66a60c89c5bfc681b4cf03eff01
+ARQUIVOS: servidor/src/jardim.js, src/ (ligacao-gente, jogador/outros, comum/seguidor, personagens/muse, mentes/ponte, ligacao-ponte, interface/medidor, main), testes/
 
 Etapa atual: **5 — Outros Muses e outros visitantes** (a 4 espera o Alan; [fila](FILA.md), [visão geral](docs/ETAPAS-4-A-6.md))
 
