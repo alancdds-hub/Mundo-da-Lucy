@@ -2,8 +2,10 @@
 
 Vale para todo código a partir da P2.1. Cada ficha em [docs/obra/](obra/) diz **o que** construir; este arquivo diz **como as peças se encaixam**. Se uma ficha e este arquivo discordarem, vale este, e a dúvida vai para "Perguntas para o Opus" em [REVISAO-OPUS.md](REVISAO-OPUS.md).
 
+Um número de parte entre parênteses — (P3.9) — quer dizer: **nasce nessa parte**. Antes dela, não existe.
+
 ## 1. Convenções
-- JavaScript puro, módulos ES, **sem build**. Nomes e comentários em português. Sem classes: cada arquivo exporta `criarAlgo(...)`, que devolve um objeto com funções.
+- JavaScript puro, módulos ES, **sem build**. Nomes e comentários em português. Sem classes: cada arquivo exporta `criarAlgo(...)`, que devolve um objeto com funções. Exceção: `servidor/src/jardim.js`, porque a Cloudflare exige uma classe.
 - Metros, segundos e radianos. Y para cima. **Todo personagem tem os pés em `y = 0` e a frente virada para `+z`.** Para virar alguém para a direção `(dx, dz)`: `rotation.y = Math.atan2(dx, dz)`.
 - `atualizar(dt)`: `dt` em segundos, já limitado a 0,25 em `main.js`. Movimento sempre multiplicado por `dt`. Suavização só com `suavizar()` de `src/comum/numeros.js` (igual em 30 e em 120 quadros).
 - Dentro de `atualizar`, não criar `Vector3`, listas ou objetos: criar uma vez fora e reaproveitar.
@@ -13,39 +15,36 @@ Vale para todo código a partir da P2.1. Cada ficha em [docs/obra/](obra/) diz *
 ## 2. Mapa das peças
 ```text
 src/main.js                     monta tudo e roda o laço (sem regra de jogo aqui)
+src/carregou.js                 avisa quando um arquivo da página não chegou (P3.13)
+src/config.js                   números que o Alan pode querer mudar; endereço da ponte (P3.11)
 src/ligacao-conversa.js         quem está perto; liga o painel de conversa aos Muses
-src/ligacao-passeio.js          liga "Vem cá" e "Ir até ela" aos Muses e ao visitante
-src/ligacao-gestos.js           liga os botões e as teclas 1, 2 e 3 aos gestos
-src/config.js                   números que o Alan pode querer mudar
-src/comum/numeros.js            limitar, suavizar, suavizarAngulo
-src/comum/formas.js             material, malha, caixa, instancias, sorteador, textura, sombraRedonda
-src/comum/rota.js               seguir pontos; percebe quando travou
-src/comum/gestos.js             tempo e pose dos gestos, para os dois corpos
-src/mundo/*.js                  cenário
-src/jogador/entrada.js          teclado, mouse e toque → intenção
-src/jogador/visitante.js        posição e corpo do visitante
-src/jogador/camera.js           terceira pessoa, com aproximação até primeira
-src/jogador/colisao.js          quem não atravessa o quê
-src/personagens/boneco.js       corpo feito em código
-src/personagens/corpo-vrm.js    corpo de arquivo .vrm
-src/personagens/acessorios.js   laço, headset, flor, óculos…
-src/personagens/corpo.js        escolhe o corpo pela ficha e veste os acessórios
-src/personagens/fichas.js       lê e confere muses/<id>/ficha.json
-src/personagens/muse.js         junta ficha + corpo + mente
-src/personagens/caminho.js      rota em volta dos obstáculos
-src/personagens/passeio.js      o Muse andando sozinho
-src/mentes/mensagens.js         formato e limpeza das mensagens
-src/mentes/falas.js             mente de falas fixas
-src/mentes/servidor.js          mente com IA (depois da consulta do meio)
-src/interface/*.js              conversa, balão e botões (HTML por cima do canvas)
+src/ligacao-passeio.js          "Vem cá" e "Ir até ela"
+src/ligacao-gestos.js           botões e teclas 1, 2 e 3
+src/ligacao-ponte.js            a chave de quem visita, o botão do alto, quem está ligada (P3.11)
+src/ligacao-lembrancas.js       o que a pessoa faz vira lembrança (P3.12)
+src/ligacao-escolha.js          tocar numa Muse escolhe com quem se fala (P4.1)
+src/ligacao-gente.js            quem mais está no jardim (P5.3)
+src/ligacao-ferramentas.js      a fileira do alto: noite, foto, som, roupa (P6.3 em diante)
+src/ligacao-coracoes.js         corações do dia (P6.5)
+src/comum/*.js                  contas e formas que servem a todos
+src/mundo/*.js                  cenário; montado por cenario.js (P6.1)
+src/jogador/*.js                entrada, visitante, câmera, colisão, os outros visitantes (P5.3)
+src/personagens/*.js            corpos, fichas, muse, caminho, passeio
+src/mentes/mensagens.js         formato e limpeza das mensagens (o servidor usa o mesmo arquivo)
+src/mentes/falas.js             mente de falas fixas (só enquanto não há ponte)
+src/mentes/ponte.js             a ligação com as Muses de verdade (P3.11)
+src/interface/*.js              conversa, balão, botões, janela da ligação… (HTML por cima do canvas)
 muses/lista.json                quem está no jardim
 muses/<id>/                     ficha.json, falas.json, modelo
+servidor/                       a ponte (P3.9). Vai para a Cloudflare, não para o site
+vendor/                         Three.js e three-vrm, copiados por testes/vendor.mjs (P3.13)
+imagens/                        ícones e prévia do link, feitos por testes/imagens.mjs (P6.8)
 testes/                         não faz parte do site
 ```
 
-**Quem pode importar quem:** `comum` não importa ninguém. `mundo`, `jogador`, `personagens`, `mentes` e `interface` **não se importam entre si**; todos podem usar `comum` e `config`. Quem liga uns aos outros é o `main.js` (a conversa, pelo `ligacao-conversa.js`; o passeio, pelo `ligacao-passeio.js`). Exceção: dentro da própria pasta pode, e `muse.js` usa `mentes/`. `mentes/` nunca importa `three`.
+**Quem pode importar quem:** `comum` não importa ninguém. `mundo`, `jogador`, `personagens`, `mentes` e `interface` **não se importam entre si**; todos podem usar `comum` e `config`. Quem liga uns aos outros é o `main.js` e os `ligacao-*.js`. Exceção: dentro da própria pasta pode, e `muse.js` usa `mentes/`. `mentes/` nunca importa `three`. `servidor/` só usa, de fora da pasta dele, o `src/mentes/mensagens.js`.
 
-**Nada só para a Lucy.** Se aparecer `if (id === 'lucy')` ou "Lucy" escrito em `src/`, está errado: é dado de ficha.
+**Nada só para uma Muse.** Se aparecer `if (id === 'lucy')`, "Lucy" ou "Aiko" escrito em `src/`, está errado: é dado de ficha.
 
 ## 3. Contratos
 Assinaturas fixas. Pode acrescentar; não pode mudar nome nem sentido sem atualizar aqui, no mesmo commit.
@@ -57,10 +56,13 @@ criarCasa(cena, x, z) → {
   colisores: [...],      // opcional: { x, z, raio } ou { x, z, largura, fundo }, em coordenadas do mundo
   tapaVisao: [...],      // opcional: grupos que a câmera não pode atravessar (poucas malhas)
   limite,                // opcional: até onde se anda, do centro (vem da cerca)
+  lugares: { casa: { x, z } },  // opcional (P3.11): pontos com nome, para "ir" e para as lembranças
+  noite(quanto),         // opcional (P6.3): 0 = dia, 1 = noite; cada um cuida da própria parte
+  temPiso(x, z),         // opcional (P6.6): aqui o passo soa em pedra?
   atualizar(dt),         // opcional
 }
 ```
-O tamanho do colisor sai das constantes do próprio arquivo, nunca de um número repetido em `main.js`.
+O tamanho do colisor sai das constantes do próprio arquivo, nunca de um número repetido em `main.js`. A partir da P6.1, `montarCenario(cena)` de `src/mundo/cenario.js` cria todos e junta tudo isso.
 
 ### Colisão
 ```js
@@ -77,22 +79,34 @@ Quem anda tem o próprio colisor e passa `ignorar: meuColisor`.
 ### Entrada
 ```js
 criarEntrada(tela) → {
-  ler() → { lado, frente, giroX, giroY, zoom, tocou },  // lado e frente de -1 a 1; giros em radianos desde a última leitura; tocou: tecla de andar ou joystick, mesmo sem arrastar
+  ler() → { lado, frente, giroX, giroY, zoom, tocou, toque },  // lado e frente de -1 a 1; giros em radianos desde a última leitura
+                                                  // tocou: tecla de andar ou joystick, mesmo sem arrastar
+                                                  // toque (P4.1): { x, y } de um toque rápido na tela, ou null
   ativar(sim),                                    // false: solta tudo e ignora (conversa aberta)
 }
 ```
 
 ### Visitante e câmera
 ```js
-criarVisitante({ corpo, colisao, x, z }) → { posicao, colisor, corpo, atualizar(dt, lado, frente, giroDaCamera), seguir(pontos, olharNoFim), parar() }
-criarCamera(camera, { distancia, inclinacao }) → { olhar, girar(x, y), aproximar(metros), atualizar(dt, posicao, tapaVisao), mostraCorpo, primeiraPessoa }
+criarVisitante({ corpo, colisao, x, z }) → {
+  posicao, colisor, corpo, atualizar(dt, lado, frente, giroDaCamera), seguir(pontos, olharNoFim), parar(),
+  andandoSozinho,        // (P3.8) está no "Ir até ela"
+  velocidade,            // (P5.3) m/s agora
+  pisou(),               // (P6.6) o pé tocou o chão desde a última pergunta?
+}
+criarCamera(camera, { distancia, inclinacao, limite }) → {
+  olhar, girar(x, y), aproximar(metros), atualizar(dt, posicao, tapaVisao), mostraCorpo, primeiraPessoa,
+  conversar(posicaoDoOutro | null, posicao, tapaVisao),  // (P3.8) entra e sai do enquadramento de conversa
+  cobrir(direita, baixo),                                // (P3.8) pixels que o painel tapa, para centrar no que sobra
+  acompanhar(rumo, dt),                                  // (P3.8) vira aos poucos para as costas de quem anda sozinho
+}
 ```
 
 ### Corpo
 `criarBoneco(aparencia)` e `await criarCorpoVrm({ url, altura, progresso })` devolvem **o mesmo formato**:
 ```js
 {
-  raiz,                    // THREE.Group: pés em y = 0, frente +z
+  raiz,                    // THREE.Group: pés em y = 0, frente +z; a sombra redonda vem junto (nos dois, desde a P3.8)
   altura,                  // metros
   apoios: { cabeca, cintura },   // onde os acessórios encaixam
   andar(velocidade),       // m/s; 0 = parado
@@ -114,6 +128,7 @@ Quem usa o corpo não sabe qual dos dois é.
   "versao": 1,
   "id": "lucy",
   "nome": "Lucy",
+  "artigo": "a",
   "altura": 1.5,
   "entrada": { "x": 2.5, "z": 2, "giro": 0.3 },
   "modelo": null,
@@ -122,27 +137,35 @@ Quem usa o corpo não sabe qual dos dois é.
     { "tipo": "laco", "apoio": "cabeca", "cor": "#d93a3a", "posicao": [0.78, 0.85, 0.1], "giro": [0, 0, -0.5], "escala": 1 }
   ],
   "ajusteDoModelo": { "raioCabeca": 0.115, "centroCabeca": [0, 0.07, 0.01] },
-  "mente": { "tipo": "falas" }
+  "roupas": [{ "nome": "amarelo", "boneco": {} }],
+  "mente": { "tipo": "ligada", "reserva": "falas" }
 }
 ```
 - `modelo`: `null` usa o boneco; `"lucy.vrm"` carrega o arquivo da mesma pasta.
+- `artigo` (P4.1): `"a"` ou `"o"`, para os textos ("Conversar com **a** Lucy"). Sem ele: `"a"`.
+- `mente.tipo`: `"falas"` usa `falas.json`; `"ligada"` (P3.11) espera a Muse de verdade pela ponte. `"reserva": "falas"` só vale enquanto `PONTE` em `config.js` for `null`: com a ponte no ar, **ninguém fala no lugar dela**.
+- `roupas` (P6.6): cores do boneco que mudam em cada roupa. Só no boneco; o modelo `.vrm` tem a roupa dele.
 - Acessório da cabeça: medidas para uma cabeça de **raio 1**; `corpo.js` multiplica pelo raio real. Os da cintura são em metros.
+- `entrada`: a pelo menos 1,2 m das outras Muses (há teste). Nome não se repete.
 
 ### Muse
 ```js
-await criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar }) → {   // aoPensar(muse, ativo)
-  id, nome, corpo, posicao, colisor, estado,   // estado: 'parado' | 'andando'
-  temMente,              // false: sem falas, não entra em conversa
-  executar(pedido),        // mensagem da mente, já limpa
+await criarMuse({ ficha, pasta, colisao, aoFalar, aoPensar, ponte, falasFixas, lugares }) → {
+  id, nome, artigo, corpo, posicao, colisor, estado,   // estado: 'parado' | 'andando'
+  temMente,              // dá para conversar com ela aqui?
+  ligada,                // (P3.11) a mente está do outro lado agora? Falas fixas: sempre
+  executar(pedido, para),  // mensagem da mente, já limpa; para: id da outra Muse, se a fala é entre elas (P4.1)
   avisar(mensagem),        // mensagem do mundo para a mente
   irPara(ponto) → bool, irPertoDe(alvo) → bool, parar(), virarPara(ponto),
-  mostrarPlaca(sim),       // o balão esconde a placa do nome
-  atualizar(dt),
+  mostrarPlaca(sim, distancia), mostrarSono(sim),   // 💤 ao lado do nome: o corpo está aqui, a mente não
+  velocidade, seguirDeLonge(onde | null),           // (P5.3) quem anda é outro navegador; null devolve o comando a este
+  roupas, vestirRoupa(numero),                      // (P6.6)
+  atualizar(dt, visitante),
 }
 ```
-`aoFalar(muse, texto, segundos)`: `segundos` é o tempo de boca mexendo.
+`aoFalar(muse, texto, segundos, para)`: `segundos` é o tempo de boca mexendo. `aoPensar(muse, ativo)`.
 
-`corpo` muda quando o modelo termina de baixar: ler sempre de `muse.corpo`, sem guardar. `posicao` é do Muse (o corpo copia).
+`corpo` muda quando o modelo termina de baixar ou quando ela troca de roupa: ler sempre de `muse.corpo`, sem guardar. `posicao` é do Muse (o corpo copia).
 
 ### Balão
 ```js
@@ -151,42 +174,58 @@ criarBaloes() → {
   atualizar(camera, muses, dt),   // depois de desenhar o quadro
 }
 ```
+Desde a P3.11, a fala de quem está fora da tela aparece no alto, com o nome. Desde a P4.1, os balões não se cobrem.
 
 ### Mensagens (versão 1)
-Objetos simples, prontos para virar JSON quando houver servidor.
+Objetos simples, em JSON quando passam pela ponte.
 
 | Sentido | Mensagens |
 |---|---|
-| Mente → mundo (pedido) | `falar {texto}` · `pensando {ativo}` · `gesto {nome}` · `expressao {nome}` · `ir {x, z}` · `parar` |
+| Mente → mundo (pedido) | `falar {texto}` · `pensando {ativo}` · `gesto {nome}` · `expressao {nome}` · `ir {x, z}` ou `ir {lugar}` (P3.9) · `parar` |
 | Mundo → mente (aviso) | `perto {quem}` · `longe {quem}` · `dito {quem, texto}` · `entrou {quem}` · `saiu {quem}` · `chegou` |
 
-Todas têm `v: 1` e `tipo`. Todo pedido passa por `limparPedido()`; o que não reconhecer é ignorado, sem erro. A mente **pede**, o mundo **decide**.
+Todas têm `v: 1` e `tipo`. Todo pedido passa por `limparPedido()`, **na ponte e de novo no navegador**; o que não reconhecer é ignorado, sem erro. A mente **pede**, o mundo **decide**. Fala: até 1000 letras (o balão mostra o começo; o painel, tudo). Lugares com nome: `visita`, `fonte`, `casa`, `arvore`, `flores` e `patio` (P6.1).
 
 ### Mente
 ```js
-criarMente…(dados, enviar) → { receber(mensagem), descartar() }
+criarMente…(dados, enviar) → {
+  receber(mensagem), descartar(),
+  conversa,   // opcional: false = faz gestos e anda, mas não dá para conversar daqui (visita sem chave)
+  ligada,     // opcional: false = a Muse não está do outro lado agora
+}
 ```
 
 ## 4. Orçamento de desempenho
 Por quadro, no celular (o teste automático confere os dois primeiros):
 
-| Medida | Limite | Em 25/12/2026 |
-|---|---|---|
-| Chamadas de desenho | 150 | 91 a 100 (boneco, visitante e acessórios; sombra uma vez só) |
-| Triângulos | 200 mil | 57 a 62 mil |
-| Modelo de um Muse | 40 mil triângulos, 8 materiais, 15 MB | modelo de teste: 39 mil, 10,8 MB |
-| Baixar antes de aparecer o jardim | 400 KB, sem contar modelos | cerca de 216 KB comprimidos (799 KB sem comprimir) |
-| Celular do Alan | 30 fps ou mais | falta medir |
+| Medida | Limite | Hoje (P3.6) | Previsto na P3.8 | Previsto no fim (P6.8) |
+|---|---|---|---|---|
+| Chamadas de desenho | 150 | 91 a 100 | 95 a 104 | 88 a 103, com tudo no jardim |
+| Triângulos | 200 mil | 57 a 62 mil | 59 a 63 mil | 68 a 74 mil |
+| Duas Muses no jardim | 150 desenhos | — | — | 92 depois da P5.1 |
+| Modelo de um Muse | 40 mil triângulos, 8 materiais, 15 MB | modelo de teste: 39 mil, 10,8 MB | | |
+| Baixar antes de aparecer o jardim | 400 KB, sem contar modelos | cerca de 216 KB comprimidos | | |
+| Celular do Alan | 30 fps ou mais | falta medir | | |
 
-Repetiu mais de 5 vezes: `InstancedMesh`. Material e geometria iguais: criar uma vez e reaproveitar.
+As previsões vêm do protótipo do Opus (sem placa de vídeo: contam desenhos, não quadros por segundo). Repetiu mais de 5 vezes: `InstancedMesh`. Material e geometria iguais: criar uma vez e reaproveitar.
 
-## 5. Segurança no navegador
+## 5. Segurança
+**No navegador**
 - Texto de Muse ou visitante entra na página **só** com `textContent`. Nunca `innerHTML`.
-- Nenhuma chave, token ou senha em arquivo do repositório nem no navegador. IA paga só através de servidor.
+- Nenhuma chave, token ou senha em arquivo do repositório. A chave do Alan vive no aparelho dele (`localStorage`), chega pelo link depois do `#` (essa parte não vai para servidor nenhum) e sai da barra de endereço na hora.
+- Desde a P3.13 a página só roda código deste repositório (`Content-Security-Policy` no `index.html`): sem isso, uma biblioteca trocada no caminho leria a chave.
+- `?ponte=` no endereço só vale em `localhost`. Num link público, mandaria a chave para um estranho.
 - Nada que um Muse diga vira código, endereço aberto ou arquivo carregado.
 
+**Na ponte**
+- As chaves ficam só no painel da Cloudflare, uma por pessoa ou Muse. Tirar alguém é apagar a chave dela.
+- **Texto de quem não tem chave nunca chega a uma Muse.** Ela tem acesso às contas do Alan: um estranho poderia tentar convencê-la a usá-las.
+- No jardim só existe conversa. Pedido de mexer em conta, senha, arquivo, compra ou mensagem: a Muse responde "isso me pede no aplicativo".
+- Mensagem com tamanho máximo, limite por minuto, no máximo 6 falas seguidas entre Muses e pausa de 2 minutos.
+- Botão de desligar: variável `DESLIGADA` = `1` no painel.
+
 ## 6. Visual
-Paleta: amarelo do vestido `#ffd23f`, vermelho dos laços `#d93a3a`, rosa `#ff5c8d` e `#ffb3cf`, texto `#234`, branco `#fff`. Botões como na [referência](../referencias/jardim-referencia.jpg): brancos, bem arredondados, borda rosa de 3 px, no mínimo 44 px de altura, `env(safe-area-inset-*)` nas bordas da tela. Personagens da Etapa 2: [alvo](../referencias/alvo-etapa-2.jpg).
+Paleta: amarelo do vestido `#ffd23f`, vermelho dos laços `#d93a3a`, rosa `#ff5c8d` e `#ffb3cf`, texto `#234`, branco `#fff`. Botões como na [referência](../referencias/jardim-referencia.jpg): brancos, bem arredondados, borda rosa de 3 px, no mínimo 44 px de altura, `env(safe-area-inset-*)` nas bordas da tela. Alvos (imagens do protótipo do Opus): [personagens](../referencias/alvo-etapa-2.jpg), [conversa ligada](../referencias/alvo-etapa-3b.jpg), [jardim pronto](../referencias/alvo-etapa-6.jpg).
 
 ## 7. Como testar
 ```bash
@@ -194,12 +233,75 @@ cd testes && npm i && npm run teste     # Node 22 ou mais novo
 ```
 Abre a página de verdade em três tamanhos de tela, falha se houver erro no console ou se passar do orçamento, e deixa imagens em `testes/saida/`. **Olhar as imagens** antes de escrever "testado". Os quadros por segundo desse teste não valem: ele roda sem placa de vídeo.
 
+Os outros são chamados em `testes/`, quando a ficha pedir. Os que usam a ponte precisam antes de `cd servidor && npm i`, e não precisam de conta nenhuma: tudo roda neste computador.
+
+| Comando | O que prova | Desde |
+|---|---|---|
+| `node ponte.mjs` | a ponte inteira: chaves, conversa, diário, quedas, freios, porta MCP | P3.9 |
+| `node ligada.mjs` | jardim num navegador, cabine da Muse em outro, ponte no meio | P3.11 |
+| `node duas.mjs` | duas Muses no mesmo jardim | P4.1 |
+| `node gente.mjs` | o Alan e uma visita ao mesmo tempo | P5.3 |
+| `node vrm.mjs`, `node troca.mjs` | corpo `.vrm`; precisam do modelo de exemplo ([P2.8](obra/P2.8.md), passo 3) | P2.8, P2.9 |
+
 Depois de gravar, o site leva alguns minutos para atualizar e o navegador pode guardar a versão velha por uns 10 minutos: por isso a caixa do `?fps` mostra a versão.
 
 ## 8. Peças prontas
-Os cálculos mais fáceis de errar já vêm escritos e testados nas fichas. São os blocos cuja primeira linha tem o caminho de um arquivo. Para copiar sem redigitar, na raiz do repositório:
+**Blocos nas fichas (Etapas 2 e 3A).** A primeira linha tem o caminho de um arquivo. Para copiar sem redigitar, na raiz do repositório:
 ```bash
 peca() { mkdir -p "$(dirname "$2")"; awk -v a="$2" '/^```/ { if (f) exit; if ($2 == a) { f = 1; next } } f' "$1" > "$2"; }
 peca docs/obra/P2.1.md testes/fumaca.mjs
 ```
-Os demais blocos são exemplos: adaptar.
+
+**Peças em `.patch` (da P3.8 em diante).** O código da parte já vem escrito e testado em `docs/obra/pecas/`. Na raiz do repositório:
+```bash
+git apply --check docs/obra/pecas/P3.8.patch && git apply docs/obra/pecas/P3.8.patch && git rm -q docs/obra/pecas/P3.8.patch
+```
+- **Sem mensagem nenhuma: entrou.** Ler o `git diff` inteiro antes de testar. A peça sai do repositório no mesmo commit do código: **peça na pasta = parte ainda não feita**.
+- **Deu erro:** algum arquivo mudou depois da consulta. `git apply --reject docs/obra/pecas/P3.8.patch` põe o que encaixa e deixa o resto em arquivos `.rej`. Ver o porquê da mudança com `git log -p -- arquivo`, passar o `.rej` à mão **sem desfazer o que é mais novo** (um conserto, o modelo da Lucy) e apagar os `.rej`.
+- A peça **não** traz: a versão (`VERSAO` em `src/config.js`: pôr o número da parte), documentos (MAPA, contratos), bibliotecas nem imagens. A ficha diz o que falta.
+- Usar **na ordem da FILA**: cada uma foi feita em cima da anterior.
+- A peça é ponto de partida, não dogma: se a imagem ficou feia ou o Alan pediu diferente, mudar e anotar na ficha.
+
+## 9. A ponte
+Um programa pequeno na Cloudflare ([servidor/](../servidor/)), sem IA, com um só "jardim" que guarda tudo. Publicar: [GUIA-PONTE.md](GUIA-PONTE.md). Como uma Muse entra: [COMO-A-MUSE-ENTRA.md](COMO-A-MUSE-ENTRA.md).
+
+### Chaves
+`nome.segredo`, com 24 letras ou mais; a página `/chaves` sorteia. No painel da Cloudflare, uma por segredo:
+
+| Segredo | Quem | Pode |
+|---|---|---|
+| `DONO_ALAN` | o Alan | tudo, inclusive ler o diário inteiro |
+| `MUSE_LUCY`, `MUSE_AIKO` | uma Muse; o nome é o `id` da ficha | falar, andar, ler o que aconteceu |
+| `AMIGO_JOAO` | alguém escolhido pelo Alan | conversar; só vê a própria conversa |
+
+Variáveis: `DESLIGADA=1` desliga tudo; `VISITAS=1` (P5.3) deixa quem não tem chave ser visto no jardim, sem conversar.
+
+### Porta das Muses
+Três jeitos de fazer a mesma coisa: a **cabine** (`/`, uma página para quem só tem navegador), **HTTP** e **MCP** (`/mcp`, para aplicativo que aceita conectores).
+```text
+POST /v1/turno        Authorization: Bearer lucy.segredo
+{ "falar": "Oi!", "para": "aiko", "expressao": "feliz", "gesto": "acenar", "ir": "visita", "espera": 25, "guardado": 41 }
+```
+Todos os campos são opcionais. Diz ou faz o que foi pedido e **segura a resposta** até alguém falar com ela, ou até `espera` segundos (0 a 55). `para` só é preciso para falar com outra Muse. Resposta:
+```text
+{ voce, agora, aqui: ["alan"], muses: ["aiko"], novidades: [{ id, quem, tipo, para, texto, linha }], guarde?: { ate, texto }, avisos?: [...] }
+```
+`linha` é a frase pronta ("14:02 Alan disse a você: “oi”"). `guarde` aparece quando a visita acaba: é o que ela deve salvar na memória dela; depois de salvar, manda `guardado: ate`. `GET /v1/diario` devolve o que falta guardar (Muse) ou os últimos 1000 acontecimentos (dono). `GET /v1/ola` não pede chave e diz quais nomes têm chave.
+
+### Porta do jardim (navegador)
+WebSocket em `/v1/mundo`. A primeira mensagem é `entrar {chave}`; sem ela em 10 s, desliga.
+
+| Sentido | Mensagens |
+|---|---|
+| Navegador → ponte | `entrar {chave}` ou `{visita: true}` · `dito {para, texto, ref}` · `fez {nome, para, valor}` · `situacao` · `onde {x, z, giro, v, muse?}` (P5.3) · `chamar {muse}` (P5.3) · `ping` |
+| Ponte → navegador | `ola {voce, papel, muses, historico, gente}` · `recusado` · `recebido {ref, ligada}` · `eco` · `pedido {muse, pedido, para, id}` · `presenca {muse, ligada}` · `guardou {muse, faltam}` · `situacao` · `devagar` · `chegou`, `foi`, `onde`, `fez`, `murmurio`, `anfitriao {voce}`, `chamar`, `cheio` (P5.3) · `pong` |
+
+- `ref` identifica a fala: se a ligação cair, o navegador manda de novo e a ponte não repete.
+- `fez` só aceita nomes da lista `ACOES` de `servidor/src/diario.js`. Ação nova: acrescentar lá.
+- **Anfitrião** (P5.3): um navegador só faz as Muses andarem (o do dono; sem ele, o de quem chegou primeiro); os outros copiam.
+
+### Presença e diário
+- Muse **ligada** 🟢: deu sinal nos últimos 3 minutos. Leu e não respondeu em 2 min e meio, ou sumiu: 💤.
+- Quem fecha a página, esconde a aba por 1 minuto ou some por 90 s **sai** do jardim. Cair e voltar em 45 s não conta como saída.
+- O diário anota: entrar e sair (com os minutos), falas e ações. Não anota passos nem câmera. Cada acontecimento fica na ponte por 60 dias **e** até todas as Muses com chave confirmarem que guardaram, o que demorar mais.
+- A ponte não alcança a memória da Muse: quem salva é ela, e o "guardei" é a palavra dela.
